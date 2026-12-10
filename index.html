@@ -407,7 +407,7 @@
       }
     }
 
-    // 2. CORAZÓN UN POCO MÁS GORDITO (NO TANTO, SOLO UN POCO: grosor 0.85 a 1.00)
+    // 2. CORAZÓN UN POCO MÁS GORDITO
     const corazonParticulas = [];
     for (let i = 0; i < 3100; i++) {
       const t = Math.random() * Math.PI * 2;
@@ -419,7 +419,7 @@
       const incl = -0.18;
       const x = x0 * Math.cos(incl) - y0 * Math.sin(incl);
       const y = x0 * Math.sin(incl) + y0 * Math.cos(incl) - 28;
-      const z = (Math.random() - 0.5) * 34;
+      const z = (Math.random() - 0.5) * 28;
 
       const coloresCorazon = ['#38bdf8', '#7dd3fc', '#bae6fd', '#e0f2fe'];
       corazonParticulas.push({
@@ -430,7 +430,7 @@
       });
     }
 
-    // 3. 4 BRAZOS CON VOLUMEN 3D REAL ARRIBA Y ABAJO
+    // 3. 4 BRAZOS CON ELEVACIÓN 3D REBAJADA A UN PUNTO INTERMEDIO SUAVE (NI PLANO NI MUY LEVANTADO)
     const galaxiaParticulas = [];
     const brazos = 4;
     const totalParticulas = 11800;
@@ -455,9 +455,10 @@
       const dispAngular = g1 * anchoCinta;
       const angulo = anguloBrazo + giro + dispAngular;
 
+      // Elevación 3D moderada (rebajada más de la mitad respecto a antes)
       const gVertical = (Math.random() + Math.random() - 1);
-      const espesor3D = 125 - progreso * 30;
-      const oleaje3D = Math.sin(radio * 0.014 + brazoIdx * 1.6) * 28 + Math.cos(angulo * 2) * 14;
+      const espesor3D = 54 - progreso * 14;
+      const oleaje3D = Math.sin(radio * 0.015 + brazoIdx * 1.6) * 12 + Math.cos(angulo * 2) * 6;
       const altura3D = 12 + gVertical * espesor3D + oleaje3D;
 
       galaxiaParticulas.push({
@@ -466,7 +467,7 @@
         y: altura3D,
         vel: 0.002,
         faseFlotar: Math.random() * Math.PI * 2,
-        amplitudFlotar: 5 + Math.random() * 11,
+        amplitudFlotar: 2.5 + Math.random() * 5.0,
         color: paleta[Math.floor(Math.random() * paleta.length)],
         size: Math.random() * 1.05 + 0.4,
         alpha: 0.78 + Math.random() * 0.22
@@ -474,11 +475,12 @@
       creadas++;
     }
 
+    // Bolitas chiquitas sueltas flotando suavemente a altura moderada
     for (let i = 0; i < 850; i++) {
       const progreso = Math.pow(Math.random(), 0.88);
       const radio = 95 + progreso * 500;
       const angulo = Math.random() * Math.PI * 2;
-      const altura3D = 10 + (Math.random() - 0.5) * 170;
+      const altura3D = 10 + (Math.random() - 0.5) * 75;
 
       galaxiaParticulas.push({
         radio,
@@ -486,7 +488,7 @@
         y: altura3D,
         vel: 0.002,
         faseFlotar: Math.random() * Math.PI * 2,
-        amplitudFlotar: 6 + Math.random() * 12,
+        amplitudFlotar: 3 + Math.random() * 5.5,
         color: paleta[Math.floor(Math.random() * paleta.length)],
         size: Math.random() * 0.65 + 0.3,
         alpha: 0.55 + Math.random() * 0.35
@@ -547,13 +549,11 @@
       tiempo += 0.04;
       zoom += (targetZoom - zoom) * 0.14;
 
-      // Fondo más oscuro (#000206) para que resalte el reflejo de luz del corazón
       ctx.fillStyle = 'rgba(0, 2, 6, 0.62)';
       ctx.fillRect(0, 0, width, height);
 
       const latido = 1 + Math.sin(tiempo * 2.2) * 0.065;
 
-      // Reflejo de luz suave proyectado desde el corazón sobre el fondo oscuro (late al ritmo del corazón)
       const centroReflejo = proyectar(0, -28, 0);
       if (centroReflejo.escala > 0) {
         const radioReflejo = (270 + Math.sin(tiempo * 2.2) * 28) * Math.min(centroReflejo.escala, 1.8);
@@ -571,7 +571,6 @@
         ctx.fill();
       }
 
-      // Estrellas del fondo oscuro con brillo suave
       for (const ef of estrellasFondo) {
         const alpha = 0.24 + Math.sin(tiempo + ef.fase) * 0.20;
         ctx.fillStyle = ef.color;
@@ -588,7 +587,7 @@
         rotY += 0.0022;
       }
 
-      // 1. Los 4 brazos con las bolitas flotando en 3D (las más cercanas al corazón reciben un poco más de reflejo)
+      // 1. Los 4 brazos con elevación 3D moderada
       for (const p of galaxiaParticulas) {
         p.angulo += p.vel;
         const gx = Math.cos(p.angulo) * p.radio;
@@ -603,9 +602,9 @@
       }
       ctx.globalAlpha = 1;
 
-      // 2. Corazón un poco más gordito 3D con brillo saliendo de cada bolita
+      // 2. Corazón un poco más gordito 3D
       for (const c of corazonParticulas) {
-        const yFlotanteC = c.y * latido + Math.sin(tiempo * 1.1 + c.faseFlotar) * 3.5;
+        const yFlotanteC = c.y * latido + Math.sin(tiempo * 1.1 + c.faseFlotar) * 2.5;
         const pos = proyectar(c.x * latido, yFlotanteC, c.z * latido);
         if (pos.escala > 0 && pos.x > -60 && pos.x < width + 60 && pos.y > -60 && pos.y < height + 60) {
           const tamanoC = Math.max(0.62, Math.min(c.size * Math.pow(pos.escala, 0.65), 8.8));
@@ -928,7 +927,7 @@
           imgURL: urlFinal,
           radio: 110 + Math.random() * 380,
           angulo: Math.random() * Math.PI * 2,
-          y: 12 + (Math.random() - 0.5) * 85,
+          y: 12 + (Math.random() - 0.5) * 45,
           vel: 0.002,
           color: colorAleatorio
         });
