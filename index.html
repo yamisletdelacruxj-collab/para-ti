@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Galaxia Celeste 🩵</title>
+  <title>Galaxia Azul 🩵</title>
   <style>
     * {
       box-sizing: border-box;
@@ -14,7 +14,7 @@
 
     body {
       overflow: hidden;
-      background-color: #000003;
+      background-color: #000004;
       color: white;
       user-select: none;
       touch-action: none;
@@ -32,16 +32,16 @@
       top: 15px;
       right: 15px;
       z-index: 20;
-      background: rgba(125, 211, 252, 0.85);
+      background: rgba(56, 189, 248, 0.88);
       color: #021226;
-      border: 1px solid #ffffff;
+      border: 1px solid #bae6fd;
       padding: 9px 15px;
       border-radius: 25px;
       font-weight: bold;
       font-size: 12px;
       cursor: pointer;
       backdrop-filter: blur(8px);
-      box-shadow: 0 0 18px rgba(186, 230, 253, 0.75);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.75);
     }
 
     #controles-zoom {
@@ -58,7 +58,7 @@
       width: 38px;
       height: 38px;
       border-radius: 50%;
-      border: 1px solid rgba(186, 230, 253, 0.7);
+      border: 1px solid rgba(125, 211, 252, 0.75);
       background: rgba(5, 16, 36, 0.75);
       color: #e0f2fe;
       font-size: 20px;
@@ -68,12 +68,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 12px rgba(125, 211, 252, 0.35);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
     }
 
     .btn-zoom:active {
       transform: scale(0.92);
-      background: rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.45);
     }
 
     #panel {
@@ -83,7 +83,7 @@
       width: 270px;
       z-index: 20;
       background: rgba(5, 16, 36, 0.92);
-      border: 1px solid rgba(186, 230, 253, 0.65);
+      border: 1px solid rgba(125, 211, 252, 0.65);
       border-radius: 14px;
       padding: 14px;
       backdrop-filter: blur(12px);
@@ -100,7 +100,7 @@
     #panel h3 {
       font-size: 14px;
       text-align: center;
-      color: #e0f2fe;
+      color: #bae6fd;
       margin-bottom: 10px;
     }
 
@@ -108,7 +108,7 @@
       width: 100%;
       padding: 8px 10px;
       border-radius: 8px;
-      border: 1px solid rgba(186, 230, 253, 0.45);
+      border: 1px solid rgba(125, 211, 252, 0.45);
       background: rgba(255, 255, 255, 0.08);
       color: white;
       margin-bottom: 8px;
@@ -121,10 +121,10 @@
       width: 100%;
       padding: 8px;
       text-align: center;
-      border: 1px dashed #bae6fd;
+      border: 1px dashed #7dd3fc;
       border-radius: 8px;
-      background: rgba(186, 230, 253, 0.16);
-      color: #f0f9ff;
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
       font-weight: bold;
       font-size: 12px;
       cursor: pointer;
@@ -136,7 +136,7 @@
       padding: 9px;
       border: none;
       border-radius: 8px;
-      background: linear-gradient(90deg, #7dd3fc, #e0f2fe);
+      background: linear-gradient(90deg, #38bdf8, #bae6fd);
       color: #021226;
       font-weight: bold;
       font-size: 12px;
@@ -154,7 +154,7 @@
       text-align: center;
       z-index: 10;
       font-size: 11px;
-      color: rgba(224, 242, 254, 0.6);
+      color: rgba(186, 230, 253, 0.6);
       pointer-events: none;
     }
   </style>
@@ -203,54 +203,73 @@
     let distanciaPellizcoInicial = null;
     let zoomInicialPellizco = 1.15;
 
-    // 1. ESTRELLAS DEL FONDO
+    // 1. ESTRELLAS NÍTIDAS + LUCECITAS SUAVES EN LOS ESPACIOS VACÍOS
     const estrellasFondo = [];
-    for (let i = 0; i < 520; i++) {
+    for (let i = 0; i < 680; i++) {
       estrellasFondo.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        size: Math.random() * 1.9 + 0.5,
+        size: Math.random() * 1.8 + 0.45,
         fase: Math.random() * Math.PI * 2,
-        color: Math.random() > 0.25 ? '#ffffff' : '#bae6fd'
+        color: Math.random() > 0.3 ? '#ffffff' : '#7dd3fc'
       });
     }
 
-    // 2. PLANETAS REALISTAS EN 3D (RENDERIZADO PÍXEL A PÍXEL CON RELIEVE Y LUZ SOLAR REAL)
+    // Lucecitas tenues dispersas en los espacios vacíos del fondo para quitar el vacío
+    const lucecitasEspacio = [];
+    for (let i = 0; i < 140; i++) {
+      lucecitasEspacio.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 2.5 + Math.random() * 4.5,
+        fase: Math.random() * Math.PI * 2,
+        color: Math.random() > 0.4 ? '56, 189, 248' : '186, 230, 253'
+      });
+    }
+
+    // 2. PLANETAS ULTRARREALISTAS EN 3D (ALTA DEFINICIÓN CON RELIEVE, CRÁTERES Y ATMÓSFERA)
     function generarEsferaRealista(tipo, radio) {
-      const escala = 2;
+      const escala = 3; // Alta resolución 3x para máximo realismo
       const R = Math.round(radio * escala);
-      const pad = Math.round(R * 1.35);
+      const pad = Math.round(R * 1.38);
       const size = pad * 2;
       const off = document.createElement('canvas');
       off.width = size;
       off.height = size;
       const c = off.getContext('2d');
 
-      // Resplandor atmosférico exterior
       if (tipo === 'tierra') {
-        const halo = c.createRadialGradient(pad, pad, R * 0.9, pad, pad, R * 1.28);
-        halo.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
-        halo.addColorStop(0.5, 'rgba(14, 165, 233, 0.2)');
+        const halo = c.createRadialGradient(pad, pad, R * 0.92, pad, pad, R * 1.32);
+        halo.addColorStop(0, 'rgba(56, 189, 248, 0.65)');
+        halo.addColorStop(0.5, 'rgba(14, 165, 233, 0.25)');
         halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
         c.fillStyle = halo;
         c.beginPath();
-        c.arc(pad, pad, R * 1.28, 0, Math.PI * 2);
+        c.arc(pad, pad, R * 1.32, 0, Math.PI * 2);
+        c.fill();
+      } else if (tipo === 'luna') {
+        const halo = c.createRadialGradient(pad, pad, R * 0.92, pad, pad, R * 1.25);
+        halo.addColorStop(0, 'rgba(226, 232, 240, 0.32)');
+        halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        c.fillStyle = halo;
+        c.beginPath();
+        c.arc(pad, pad, R * 1.25, 0, Math.PI * 2);
         c.fill();
       } else if (tipo === 'jupiter') {
-        const halo = c.createRadialGradient(pad, pad, R * 0.92, pad, pad, R * 1.2);
-        halo.addColorStop(0, 'rgba(253, 186, 116, 0.28)');
+        const halo = c.createRadialGradient(pad, pad, R * 0.92, pad, pad, R * 1.24);
+        halo.addColorStop(0, 'rgba(253, 186, 116, 0.34)');
         halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
         c.fillStyle = halo;
         c.beginPath();
-        c.arc(pad, pad, R * 1.2, 0, Math.PI * 2);
+        c.arc(pad, pad, R * 1.24, 0, Math.PI * 2);
         c.fill();
       }
 
       const imgData = c.getImageData(0, 0, size, size);
       const data = imgData.data;
 
-      // Dirección de la luz del sol (arriba a la izquierda y al frente)
-      const lx = -0.58, ly = -0.52, lz = 0.62;
+      // Luz solar lateral-frontal para volumen tridimensional profundo
+      const lx = -0.62, ly = -0.48, lz = 0.62;
 
       for (let py = 0; py < size; py++) {
         for (let px = 0; px < size; px++) {
@@ -260,117 +279,109 @@
           if (d2 > 1.0) continue;
 
           const dz = Math.sqrt(1.0 - d2);
-          // Coordenadas esféricas 3D reales
           const lat = Math.asin(dy);
           const lon = Math.atan2(dx, dz);
 
-          // Intensidad de luz solar + penumbra suave
           let luz = dx * lx + dy * ly + dz * lz;
-          luz = Math.max(0.04, Math.min(1.15, luz * 1.15 + 0.12));
-
-          // Efecto Fresnel en el borde de la esfera
+          luz = Math.max(0.03, Math.min(1.18, luz * 1.18 + 0.10));
           const borde = 1.0 - dz;
 
           let r = 0, g = 0, b = 0;
 
           if (tipo === 'tierra') {
-            // Ruido fractal multi-capa para continentes y océanos realistas
-            const n1 = Math.sin(lon * 2.3 + 0.5) * Math.cos(lat * 2.5 - 0.3);
-            const n2 = Math.sin(lon * 5.7 - lat * 4.2 + 1.2) * 0.45;
-            const n3 = Math.cos(lon * 11.3 + lat * 9.8) * 0.22;
-            const elevacion = n1 + n2 + n3;
+            const n1 = Math.sin(lon * 2.2 + 0.6) * Math.cos(lat * 2.4 - 0.2);
+            const n2 = Math.sin(lon * 5.8 - lat * 4.5 + 1.1) * 0.48;
+            const n3 = Math.cos(lon * 12.5 + lat * 10.2) * 0.25;
+            const n4 = Math.sin(lon * 24.0 - lat * 21.0) * 0.12;
+            const elevacion = n1 + n2 + n3 + n4;
 
-            // Capa de nubes independientes
-            const nube1 = Math.sin(lon * 3.8 + lat * 6.2 + 2.1);
-            const nube2 = Math.cos(lon * 8.5 - lat * 7.4) * 0.5;
-            const densidadNube = Math.max(0, (nube1 + nube2 - 0.55) * 1.6);
+            const nube1 = Math.sin(lon * 3.5 + lat * 6.5 + 2.3);
+            const nube2 = Math.cos(lon * 9.2 - lat * 7.8) * 0.55;
+            const nube3 = Math.sin(lon * 18.0 + lat * 15.0) * 0.25;
+            const densidadNube = Math.max(0, (nube1 + nube2 + nube3 - 0.52) * 1.65);
 
-            if (Math.abs(lat) > 1.28 + n3 * 0.15) {
-              // Casquetes polares helados
-              r = 240; g = 248; b = 255;
-            } else if (elevacion > 0.12) {
-              // Continentes (bosques verdes, llanuras y montañas ocre)
-              const alturaTierra = Math.min(1, (elevacion - 0.12) * 1.8);
-              r = 28 + alturaTierra * 115;
-              g = 95 + alturaTierra * 45;
-              b = 38 + alturaTierra * 22;
+            if (Math.abs(lat) > 1.26 + n3 * 0.16) {
+              r = 244; g = 250; b = 255;
+            } else if (elevacion > 0.10) {
+              const alt = Math.min(1, (elevacion - 0.10) * 1.9);
+              r = 24 + alt * 125;
+              g = 92 + alt * 48;
+              b = 34 + alt * 20;
             } else {
-              // Océanos profundos con brillo especular del sol
-              const prof = Math.min(1, Math.abs(elevacion - 0.12) * 1.5);
-              r = 14 - prof * 8;
-              g = 85 - prof * 45;
-              b = 175 - prof * 75;
+              const prof = Math.min(1, Math.abs(elevacion - 0.10) * 1.6);
+              r = 12 - prof * 7;
+              g = 82 - prof * 46;
+              b = 182 - prof * 78;
             }
 
-            // Mezclar nubes blancas
             if (densidadNube > 0) {
-              const alphaN = Math.min(0.88, densidadNube);
-              r = r * (1 - alphaN) + 252 * alphaN;
+              const alphaN = Math.min(0.9, densidadNube);
+              r = r * (1 - alphaN) + 253 * alphaN;
               g = g * (1 - alphaN) + 254 * alphaN;
               b = b * (1 - alphaN) + 255 * alphaN;
             }
 
-            // Brillo azul atmosférico en el limbo
-            const atm = Math.pow(borde, 3.2) * 0.65;
+            const atm = Math.pow(borde, 3.0) * 0.72;
             r = Math.min(255, r * luz + 56 * atm * luz);
             g = Math.min(255, g * luz + 189 * atm * luz);
             b = Math.min(255, b * luz + 248 * atm * luz);
 
           } else if (tipo === 'luna') {
-            // Mares lunares y relieve rocoso
-            const mar = Math.sin(lon * 2.6 - 0.4) * Math.cos(lat * 2.4 + 0.6) + Math.sin(lon * 5.2 + lat * 4.1) * 0.35;
-            const grano = Math.sin(lon * 18.0) * Math.cos(lat * 18.0) * 12;
-            let tono = mar > 0.15 ? 115 : 178;
-            tono += grano;
+            // Mares basálticos realistas + rugosidad micrométrica
+            const mar = Math.sin(lon * 2.5 - 0.45) * Math.cos(lat * 2.3 + 0.55) + Math.sin(lon * 5.4 + lat * 4.3) * 0.38;
+            const rugosidad = Math.sin(lon * 22.0 + lat * 19.0) * 9 + Math.cos(lon * 38.0 - lat * 35.0) * 5;
+            let tono = mar > 0.12 ? 105 : 185;
+            tono += rugosidad;
 
-            // Cráteres circulares reales
+            // 12 cráteres realistas con relieve interno y borde brillante
             const crateres = [
-              { la: -0.35, lo: -0.25, rad: 0.24 },
-              { la: 0.28, lo: 0.18, rad: 0.30 },
+              { la: -0.35, lo: -0.25, rad: 0.23 },
+              { la: 0.28, lo: 0.18, rad: 0.28 },
               { la: 0.12, lo: -0.45, rad: 0.18 },
               { la: -0.15, lo: 0.38, rad: 0.20 },
               { la: 0.48, lo: -0.15, rad: 0.16 },
-              { la: -0.48, lo: 0.15, rad: 0.15 }
+              { la: -0.48, lo: 0.15, rad: 0.15 },
+              { la: 0.02, lo: 0.04, rad: 0.13 },
+              { la: -0.22, lo: -0.02, rad: 0.11 },
+              { la: 0.38, lo: 0.38, rad: 0.12 },
+              { la: -0.38, lo: -0.45, rad: 0.11 },
+              { la: 0.22, lo: -0.24, rad: 0.10 },
+              { la: -0.05, lo: 0.52, rad: 0.12 }
             ];
             for (const cr of crateres) {
-              const distC = Math.hypot((lat - cr.la) * 1.1, (lon - cr.lo) * Math.cos(lat));
+              const distC = Math.hypot((lat - cr.la) * 1.08, (lon - cr.lo) * Math.cos(lat));
               if (distC < cr.rad) {
-                tono -= 28 * (1 - distC / cr.rad);
-              } else if (distC < cr.rad * 1.22) {
-                tono += 22;
+                tono -= 34 * (1 - distC / cr.rad);
+              } else if (distC < cr.rad * 1.24) {
+                tono += 26 * (1 - (distC - cr.rad) / (cr.rad * 0.24));
               }
             }
 
             r = Math.max(0, Math.min(255, tono * luz));
             g = Math.max(0, Math.min(255, (tono + 2) * luz));
-            b = Math.max(0, Math.min(255, (tono + 6) * luz));
+            b = Math.max(0, Math.min(255, (tono + 5) * luz));
 
           } else if (tipo === 'jupiter') {
-            // Bandas turbulentas horizontales + Gran Mancha Roja
-            const turb = Math.sin(lon * 6.0 + Math.sin(lat * 12.0) * 0.8) * 0.04;
+            const turb = Math.sin(lon * 6.5 + Math.sin(lat * 13.0) * 0.85) * 0.045 + Math.cos(lon * 14.0) * 0.015;
             const latT = lat + turb;
             const banda = Math.sin(latT * 11.5);
-            const subBanda = Math.cos(latT * 23.0) * 0.35;
+            const subBanda = Math.cos(latT * 24.0) * 0.38;
             const patron = banda + subBanda;
 
             if (patron > 0.35) {
-              // Zonas claras crema-marfil
-              r = 242; g = 224; b = 192;
+              r = 245; g = 228; b = 198;
             } else if (patron > -0.25) {
-              // Cinturones ocre-dorado
-              r = 208; g = 152; b = 94;
+              r = 212; g = 154; b = 95;
             } else {
-              // Cinturones marrón rojizo intenso
-              r = 154; g = 88; b = 46;
+              r = 152; g = 84; b = 42;
             }
 
-            // Gran Mancha Roja en el hemisferio sur
-            const dMancha = Math.hypot((lat - 0.36) * 2.1, (lon - 0.28) * 1.15);
+            const dMancha = Math.hypot((lat - 0.36) * 2.1, (lon - 0.26) * 1.15);
             if (dMancha < 0.28) {
               const fM = 1 - dMancha / 0.28;
-              r = r * (1 - fM) + 205 * fM;
-              g = g * (1 - fM) + 78 * fM;
-              b = b * (1 - fM) + 42 * fM;
+              r = r * (1 - fM) + 210 * fM;
+              g = g * (1 - fM) + 74 * fM;
+              b = b * (1 - fM) + 38 * fM;
             }
 
             r = Math.min(255, r * luz);
@@ -386,7 +397,6 @@
         }
       }
 
-      // Mezclar los píxeles de la esfera sin borrar el halo exterior
       const temp = document.createElement('canvas');
       temp.width = size;
       temp.height = size;
@@ -397,9 +407,9 @@
     }
 
     const planetasLejanos = [
-      { tipo: 'tierra', xPct: 0.14, yPct: 0.19, r: 24, flotarFase: 0.2 },
-      { tipo: 'luna', xPct: 0.24, yPct: 0.12, r: 10.5, flotarFase: 1.5 },
-      { tipo: 'jupiter', xPct: 0.85, yPct: 0.21, r: 33, flotarFase: 2.7 }
+      { tipo: 'tierra', xPct: 0.14, yPct: 0.19, r: 26, flotarFase: 0.2 },
+      { tipo: 'luna', xPct: 0.24, yPct: 0.12, r: 12, flotarFase: 1.5 },
+      { tipo: 'jupiter', xPct: 0.85, yPct: 0.21, r: 35, flotarFase: 2.7 }
     ].map(p => ({ ...p, tex: generarEsferaRealista(p.tipo, p.r) }));
 
     function dibujarPlanetaLejano(p, tiempo) {
@@ -410,9 +420,9 @@
       ctx.drawImage(p.tex.img, px - drawW / 2, py - drawH / 2, drawW, drawH);
     }
 
-    // 3. CORAZÓN HUECO 3D DELGADO Y FINO
+    // 3. CORAZÓN HUECO 3D DELGADO EN COLOR CASI AZUL INTENSO Y NEÓN
     const corazonParticulas = [];
-    for (let i = 0; i < 2300; i++) {
+    for (let i = 0; i < 2500; i++) {
       const t = Math.random() * Math.PI * 2;
       const grosor = 0.91 + Math.random() * 0.09;
       const escalaBase = 4.6;
@@ -420,11 +430,12 @@
       const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * grosor * escalaBase - 25;
       const z = (Math.random() - 0.5) * 20;
 
-      const coloresCorazon = ['#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc'];
+      // Tonos azul brillante y azul cielo intenso (casi azul puro)
+      const coloresCorazon = ['#0284c7', '#0ea5e9', '#38bdf8', '#2563eb', '#60a5fa'];
       corazonParticulas.push({
         x, y, z,
         color: coloresCorazon[Math.floor(Math.random() * coloresCorazon.length)],
-        size: Math.random() * 1.6 + 0.6
+        size: Math.random() * 1.7 + 0.65
       });
     }
 
@@ -493,9 +504,31 @@
       tiempo += 0.04;
       zoom += (targetZoom - zoom) * 0.14;
 
-      ctx.fillStyle = 'rgba(0, 0, 3, 0.45)';
+      ctx.fillStyle = 'rgba(0, 0, 4, 0.45)';
       ctx.fillRect(0, 0, width, height);
 
+      // Brillo ambiental celeste suave arriba y alrededor de la galaxia
+      const brilloSuperior = ctx.createRadialGradient(width * 0.5, height * 0.22, 10, width * 0.5, height * 0.35, width * 0.65);
+      brilloSuperior.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
+      brilloSuperior.addColorStop(0.5, 'rgba(14, 165, 233, 0.05)');
+      brilloSuperior.addColorStop(1, 'rgba(0, 0, 4, 0)');
+      ctx.fillStyle = brilloSuperior;
+      ctx.fillRect(0, 0, width, height);
+
+      // Lucecitas suaves en los espacios vacíos
+      for (const luc of lucecitasEspacio) {
+        const op = 0.08 + Math.sin(tiempo * 0.9 + luc.fase) * 0.06;
+        if (op <= 0) continue;
+        const gLuc = ctx.createRadialGradient(luc.x, luc.y, 0.2, luc.x, luc.y, luc.r);
+        gLuc.addColorStop(0, `rgba(${luc.color}, ${op * 2.2})`);
+        gLuc.addColorStop(1, `rgba(${luc.color}, 0)`);
+        ctx.fillStyle = gLuc;
+        ctx.beginPath();
+        ctx.arc(luc.x, luc.y, luc.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Estrellas nítidas del fondo
       for (const ef of estrellasFondo) {
         const alpha = 0.45 + Math.sin(tiempo + ef.fase) * 0.4;
         ctx.fillStyle = ef.color;
@@ -506,6 +539,7 @@
       }
       ctx.globalAlpha = 1;
 
+      // Planetas realistas a lo lejos
       for (const pl of planetasLejanos) {
         dibujarPlanetaLejano(pl, tiempo);
       }
@@ -514,12 +548,14 @@
         rotY += 0.0022;
       }
 
+      // Brillo azul intenso alrededor del corazón y parte superior de la espiral
       const centro = proyectar(0, -25, 0);
       if (centro.escala > 0) {
-        const glowR = 140 * centro.escala;
-        const grad = ctx.createRadialGradient(centro.x, centro.y, 5, centro.x, centro.y, glowR);
-        grad.addColorStop(0, 'rgba(186, 230, 253, 0.28)');
-        grad.addColorStop(1, 'rgba(0, 0, 3, 0)');
+        const glowR = 190 * centro.escala;
+        const grad = ctx.createRadialGradient(centro.x, centro.y - 10 * centro.escala, 5, centro.x, centro.y, glowR);
+        grad.addColorStop(0, 'rgba(56, 189, 248, 0.42)');
+        grad.addColorStop(0.5, 'rgba(14, 165, 233, 0.16)');
+        grad.addColorStop(1, 'rgba(0, 0, 4, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(centro.x, centro.y, glowR, 0, Math.PI * 2);
@@ -528,6 +564,7 @@
 
       const latido = 1 + Math.sin(tiempo * 2.2) * 0.07;
 
+      // 1. Polvo estelar en 4 brazos con volumen 3D
       for (const p of galaxiaParticulas) {
         p.angulo += p.vel;
         const gx = Math.cos(p.angulo) * p.radio;
@@ -541,6 +578,7 @@
         }
       }
 
+      // 2. Corazón hueco delgado en color casi azul
       for (const c of corazonParticulas) {
         const pos = proyectar(c.x * latido, c.y * latido, c.z * latido);
         if (pos.escala > 0 && pos.x > -60 && pos.x < width + 60 && pos.y > -60 && pos.y < height + 60) {
@@ -551,6 +589,7 @@
         }
       }
 
+      // 3. Frases e imágenes unidas que agregues
       const renderItems = [];
       for (const item of elementosEspiral) {
         item.angulo += item.vel;
