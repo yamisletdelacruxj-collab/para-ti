@@ -20,19 +20,11 @@
       touch-action: none;
     }
 
-    #canvas-planetas {
+    canvas {
       display: block;
       position: fixed;
       inset: 0;
       z-index: 1;
-      pointer-events: none;
-    }
-
-    #galaxia {
-      display: block;
-      position: fixed;
-      inset: 0;
-      z-index: 2;
     }
 
     #btn-menu {
@@ -169,7 +161,6 @@
 </head>
 <body>
 
-  <canvas id="canvas-planetas"></canvas>
   <canvas id="galaxia"></canvas>
 
   <button id="btn-menu">✨ Agregar texto / imagen</button>
@@ -191,101 +182,7 @@
 
   <div id="ayuda-gestos">Mueve libremente hacia todos los lados • Acércate hasta entrar al corazón</div>
 
-  <!-- Three.js para renderizar planetas fotorrealistas en 3D real -->
-  <script src="https://cloudflare.com"></script>
-
   <script>
-    // ==========================================
-    // CAPA 1: PLANETAS FOTORREALISTAS EN 3D (TIERRA, LUNA Y JÚPITER)
-    // ==========================================
-    const pCanvas = document.getElementById('canvas-planetas');
-    const pScene = new THREE.Scene();
-    const pCamera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
-    pCamera.position.z = 100;
-
-    const pRenderer = new THREE.WebGLRenderer({ canvas: pCanvas, alpha: true, antialias: true });
-    pRenderer.setSize(window.innerWidth, window.innerHeight);
-    pRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-    // Iluminación solar realista
-    const luzSolar = new THREE.DirectionalLight(0xffffff, 1.35);
-    luzSolar.position.set(-60, 40, 80);
-    pScene.add(luzSolar);
-    pScene.add(new THREE.AmbientLight(0x1e293b, 0.35));
-
-    const texLoader = new THREE.TextureLoader();
-    texLoader.setCrossOrigin('anonymous');
-
-    // Texturas reales de alta resolución de la Tierra, la Luna y Júpiter
-    const texTierra = texLoader.load('https://githubusercontent.com');
-    const texBumpTierra = texLoader.load('https://githubusercontent.com');
-    const texNubesTierra = texLoader.load('https://githubusercontent.com');
-    const texLuna = texLoader.load('https://githubusercontent.com');
-    const texJupiter = texLoader.load('https://wikimedia.org');
-
-    // Grupo Tierra + Nubes + Halo atmosférico (arriba a la izquierda, a lo lejos)
-    const grupoTierra = new THREE.Group();
-    const meshTierra = new THREE.Mesh(
-      new THREE.SphereGeometry(5.2, 48, 48),
-      new THREE.MeshPhongMaterial({
-        map: texTierra,
-        normalMap: texBumpTierra,
-        normalScale: new THREE.Vector2(0.8, 0.8),
-        shininess: 18
-      })
-    );
-    const meshNubes = new THREE.Mesh(
-      new THREE.SphereGeometry(5.32, 48, 48),
-      new THREE.MeshPhongMaterial({
-        map: texNubesTierra,
-        transparent: true,
-        opacity: 0.75,
-        depthWrite: false
-      })
-    );
-    grupoTierra.add(meshTierra);
-    grupoTierra.add(meshNubes);
-    grupoTierra.rotation.z = 0.41; // Inclinación axial real de la Tierra (23.5°)
-    pScene.add(grupoTierra);
-
-    // La Luna (arriba a la izquierda, cerca de la Tierra pero separada)
-    const meshLuna = new THREE.Mesh(
-      new THREE.SphereGeometry(1.85, 36, 36),
-      new THREE.MeshStandardMaterial({
-        map: texLuna,
-        bumpMap: texLuna,
-        bumpScale: 0.08,
-        roughness: 0.9
-      })
-    );
-    pScene.add(meshLuna);
-
-    // Júpiter fotorrealista (arriba a la derecha, gigante a lo lejos)
-    const meshJupiter = new THREE.Mesh(
-      new THREE.SphereGeometry(7.8, 48, 48),
-      new THREE.MeshStandardMaterial({
-        map: texJupiter,
-        roughness: 0.75
-      })
-    );
-    meshJupiter.rotation.z = 0.05;
-    pScene.add(meshJupiter);
-
-    // Posicionar planetas según el tamaño de pantalla
-    function actualizarPosicionesPlanetas() {
-      const aspecto = window.innerWidth / window.innerHeight;
-      const anchoVisible = 2 * Math.tan((45 * Math.PI) / 360) * 100 * aspecto;
-      const altoVisible = 2 * Math.tan((45 * Math.PI) / 360) * 100;
-
-      grupoTierra.position.set(-anchoVisible * 0.36, altoVisible * 0.30, 0);
-      meshLuna.position.set(-anchoVisible * 0.25, altoVisible * 0.37, 5);
-      meshJupiter.position.set(anchoVisible * 0.35, altoVisible * 0.28, -5);
-    }
-    actualizarPosicionesPlanetas();
-
-    // ==========================================
-    // CAPA 2: TU GALAXIA CELESTE (INTACTA)
-    // ==========================================
     const canvas = document.getElementById('galaxia');
     const ctx = canvas.getContext('2d');
 
@@ -306,6 +203,7 @@
     let distanciaPellizcoInicial = null;
     let zoomInicialPellizco = 1.15;
 
+    // 1. ESTRELLAS DEL FONDO
     const estrellasFondo = [];
     for (let i = 0; i < 520; i++) {
       estrellasFondo.push({
@@ -317,6 +215,202 @@
       });
     }
 
+    // 2. PLANETAS REALISTAS EN 3D (RENDERIZADO PÍXEL A PÍXEL CON RELIEVE Y LUZ SOLAR REAL)
+    function generarEsferaRealista(tipo, radio) {
+      const escala = 2;
+      const R = Math.round(radio * escala);
+      const pad = Math.round(R * 1.35);
+      const size = pad * 2;
+      const off = document.createElement('canvas');
+      off.width = size;
+      off.height = size;
+      const c = off.getContext('2d');
+
+      // Resplandor atmosférico exterior
+      if (tipo === 'tierra') {
+        const halo = c.createRadialGradient(pad, pad, R * 0.9, pad, pad, R * 1.28);
+        halo.addColorStop(0, 'rgba(56, 189, 248, 0.55)');
+        halo.addColorStop(0.5, 'rgba(14, 165, 233, 0.2)');
+        halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        c.fillStyle = halo;
+        c.beginPath();
+        c.arc(pad, pad, R * 1.28, 0, Math.PI * 2);
+        c.fill();
+      } else if (tipo === 'jupiter') {
+        const halo = c.createRadialGradient(pad, pad, R * 0.92, pad, pad, R * 1.2);
+        halo.addColorStop(0, 'rgba(253, 186, 116, 0.28)');
+        halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        c.fillStyle = halo;
+        c.beginPath();
+        c.arc(pad, pad, R * 1.2, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      const imgData = c.getImageData(0, 0, size, size);
+      const data = imgData.data;
+
+      // Dirección de la luz del sol (arriba a la izquierda y al frente)
+      const lx = -0.58, ly = -0.52, lz = 0.62;
+
+      for (let py = 0; py < size; py++) {
+        for (let px = 0; px < size; px++) {
+          const dx = (px - pad) / R;
+          const dy = (py - pad) / R;
+          const d2 = dx * dx + dy * dy;
+          if (d2 > 1.0) continue;
+
+          const dz = Math.sqrt(1.0 - d2);
+          // Coordenadas esféricas 3D reales
+          const lat = Math.asin(dy);
+          const lon = Math.atan2(dx, dz);
+
+          // Intensidad de luz solar + penumbra suave
+          let luz = dx * lx + dy * ly + dz * lz;
+          luz = Math.max(0.04, Math.min(1.15, luz * 1.15 + 0.12));
+
+          // Efecto Fresnel en el borde de la esfera
+          const borde = 1.0 - dz;
+
+          let r = 0, g = 0, b = 0;
+
+          if (tipo === 'tierra') {
+            // Ruido fractal multi-capa para continentes y océanos realistas
+            const n1 = Math.sin(lon * 2.3 + 0.5) * Math.cos(lat * 2.5 - 0.3);
+            const n2 = Math.sin(lon * 5.7 - lat * 4.2 + 1.2) * 0.45;
+            const n3 = Math.cos(lon * 11.3 + lat * 9.8) * 0.22;
+            const elevacion = n1 + n2 + n3;
+
+            // Capa de nubes independientes
+            const nube1 = Math.sin(lon * 3.8 + lat * 6.2 + 2.1);
+            const nube2 = Math.cos(lon * 8.5 - lat * 7.4) * 0.5;
+            const densidadNube = Math.max(0, (nube1 + nube2 - 0.55) * 1.6);
+
+            if (Math.abs(lat) > 1.28 + n3 * 0.15) {
+              // Casquetes polares helados
+              r = 240; g = 248; b = 255;
+            } else if (elevacion > 0.12) {
+              // Continentes (bosques verdes, llanuras y montañas ocre)
+              const alturaTierra = Math.min(1, (elevacion - 0.12) * 1.8);
+              r = 28 + alturaTierra * 115;
+              g = 95 + alturaTierra * 45;
+              b = 38 + alturaTierra * 22;
+            } else {
+              // Océanos profundos con brillo especular del sol
+              const prof = Math.min(1, Math.abs(elevacion - 0.12) * 1.5);
+              r = 14 - prof * 8;
+              g = 85 - prof * 45;
+              b = 175 - prof * 75;
+            }
+
+            // Mezclar nubes blancas
+            if (densidadNube > 0) {
+              const alphaN = Math.min(0.88, densidadNube);
+              r = r * (1 - alphaN) + 252 * alphaN;
+              g = g * (1 - alphaN) + 254 * alphaN;
+              b = b * (1 - alphaN) + 255 * alphaN;
+            }
+
+            // Brillo azul atmosférico en el limbo
+            const atm = Math.pow(borde, 3.2) * 0.65;
+            r = Math.min(255, r * luz + 56 * atm * luz);
+            g = Math.min(255, g * luz + 189 * atm * luz);
+            b = Math.min(255, b * luz + 248 * atm * luz);
+
+          } else if (tipo === 'luna') {
+            // Mares lunares y relieve rocoso
+            const mar = Math.sin(lon * 2.6 - 0.4) * Math.cos(lat * 2.4 + 0.6) + Math.sin(lon * 5.2 + lat * 4.1) * 0.35;
+            const grano = Math.sin(lon * 18.0) * Math.cos(lat * 18.0) * 12;
+            let tono = mar > 0.15 ? 115 : 178;
+            tono += grano;
+
+            // Cráteres circulares reales
+            const crateres = [
+              { la: -0.35, lo: -0.25, rad: 0.24 },
+              { la: 0.28, lo: 0.18, rad: 0.30 },
+              { la: 0.12, lo: -0.45, rad: 0.18 },
+              { la: -0.15, lo: 0.38, rad: 0.20 },
+              { la: 0.48, lo: -0.15, rad: 0.16 },
+              { la: -0.48, lo: 0.15, rad: 0.15 }
+            ];
+            for (const cr of crateres) {
+              const distC = Math.hypot((lat - cr.la) * 1.1, (lon - cr.lo) * Math.cos(lat));
+              if (distC < cr.rad) {
+                tono -= 28 * (1 - distC / cr.rad);
+              } else if (distC < cr.rad * 1.22) {
+                tono += 22;
+              }
+            }
+
+            r = Math.max(0, Math.min(255, tono * luz));
+            g = Math.max(0, Math.min(255, (tono + 2) * luz));
+            b = Math.max(0, Math.min(255, (tono + 6) * luz));
+
+          } else if (tipo === 'jupiter') {
+            // Bandas turbulentas horizontales + Gran Mancha Roja
+            const turb = Math.sin(lon * 6.0 + Math.sin(lat * 12.0) * 0.8) * 0.04;
+            const latT = lat + turb;
+            const banda = Math.sin(latT * 11.5);
+            const subBanda = Math.cos(latT * 23.0) * 0.35;
+            const patron = banda + subBanda;
+
+            if (patron > 0.35) {
+              // Zonas claras crema-marfil
+              r = 242; g = 224; b = 192;
+            } else if (patron > -0.25) {
+              // Cinturones ocre-dorado
+              r = 208; g = 152; b = 94;
+            } else {
+              // Cinturones marrón rojizo intenso
+              r = 154; g = 88; b = 46;
+            }
+
+            // Gran Mancha Roja en el hemisferio sur
+            const dMancha = Math.hypot((lat - 0.36) * 2.1, (lon - 0.28) * 1.15);
+            if (dMancha < 0.28) {
+              const fM = 1 - dMancha / 0.28;
+              r = r * (1 - fM) + 205 * fM;
+              g = g * (1 - fM) + 78 * fM;
+              b = b * (1 - fM) + 42 * fM;
+            }
+
+            r = Math.min(255, r * luz);
+            g = Math.min(255, g * luz);
+            b = Math.min(255, b * luz);
+          }
+
+          const idx = (py * size + px) * 4;
+          data[idx] = r;
+          data[idx + 1] = g;
+          data[idx + 2] = b;
+          data[idx + 3] = 255;
+        }
+      }
+
+      // Mezclar los píxeles de la esfera sin borrar el halo exterior
+      const temp = document.createElement('canvas');
+      temp.width = size;
+      temp.height = size;
+      temp.getContext('2d').putImageData(imgData, 0, 0);
+      c.drawImage(temp, 0, 0);
+
+      return { img: off, escala };
+    }
+
+    const planetasLejanos = [
+      { tipo: 'tierra', xPct: 0.14, yPct: 0.19, r: 24, flotarFase: 0.2 },
+      { tipo: 'luna', xPct: 0.24, yPct: 0.12, r: 10.5, flotarFase: 1.5 },
+      { tipo: 'jupiter', xPct: 0.85, yPct: 0.21, r: 33, flotarFase: 2.7 }
+    ].map(p => ({ ...p, tex: generarEsferaRealista(p.tipo, p.r) }));
+
+    function dibujarPlanetaLejano(p, tiempo) {
+      const px = p.xPct * width - rotY * 18 + panX * 0.08;
+      const py = p.yPct * height - rotX * 14 + panY * 0.08 + Math.sin(tiempo * 0.6 + p.flotarFase) * 4;
+      const drawW = p.tex.img.width / p.tex.escala;
+      const drawH = p.tex.img.height / p.tex.escala;
+      ctx.drawImage(p.tex.img, px - drawW / 2, py - drawH / 2, drawW, drawH);
+    }
+
+    // 3. CORAZÓN HUECO 3D DELGADO Y FINO
     const corazonParticulas = [];
     for (let i = 0; i < 2300; i++) {
       const t = Math.random() * Math.PI * 2;
@@ -334,6 +428,7 @@
       });
     }
 
+    // 4. EXACTAMENTE 4 BRAZOS ESPIRALES CON ESPESOR 3D
     const galaxiaParticulas = [];
     const brazos = 4;
     const totalParticulas = 11500;
@@ -398,15 +493,8 @@
       tiempo += 0.04;
       zoom += (targetZoom - zoom) * 0.14;
 
-      // Rotación realista continua de los planetas en 3D
-      meshTierra.rotation.y += 0.0025;
-      meshNubes.rotation.y += 0.0032;
-      meshLuna.rotation.y += 0.0015;
-      meshJupiter.rotation.y += 0.004;
-      pRenderer.render(pScene, pCamera);
-
-      // Limpiar capa 2 dejando ver los planetas 3D de fondo con estela suave
-      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = 'rgba(0, 0, 3, 0.45)';
+      ctx.fillRect(0, 0, width, height);
 
       for (const ef of estrellasFondo) {
         const alpha = 0.45 + Math.sin(tiempo + ef.fase) * 0.4;
@@ -417,6 +505,10 @@
         ctx.fill();
       }
       ctx.globalAlpha = 1;
+
+      for (const pl of planetasLejanos) {
+        dibujarPlanetaLejano(pl, tiempo);
+      }
 
       if (!arrastrando && distanciaPellizcoInicial === null) {
         rotY += 0.0022;
@@ -606,10 +698,6 @@
     window.addEventListener('resize', () => {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
-      pCamera.aspect = width / height;
-      pCamera.updateProjectionMatrix();
-      pRenderer.setSize(width, height);
-      actualizarPosicionesPlanetas();
     });
 
     const btnMenu = document.getElementById('btn-menu');
