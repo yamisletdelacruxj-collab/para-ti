@@ -14,7 +14,7 @@
 
     body {
       overflow: hidden;
-      background-color: #010206;
+      background-color: #000000;
       color: white;
       user-select: none;
       touch-action: none;
@@ -32,8 +32,8 @@
       bottom: 0;
       left: 0;
       width: 100%;
-      height: 55px;
-      background: linear-gradient(to top, rgba(56, 189, 248, 0.28), rgba(14, 165, 233, 0.06) 60%, transparent);
+      height: 45px;
+      background: linear-gradient(to top, rgba(56, 189, 248, 0.14), transparent);
       pointer-events: none;
       z-index: 5;
     }
@@ -301,19 +301,19 @@
     let distanciaPellizcoInicial = null;
     let zoomInicialPellizco = 1.15;
 
-    // 1. ESTRELLAS NÍTIDAS DEL ESPACIO
+    // 1. ESTRELLAS NÍTIDAS DEL ESPACIO NEGRO
     const estrellasFondo = [];
     for (let i = 0; i < 420; i++) {
       estrellasFondo.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        size: Math.random() * 1.7 + 0.45,
+        size: Math.random() * 1.5 + 0.4,
         fase: Math.random() * Math.PI * 2,
         color: Math.random() > 0.25 ? '#ffffff' : '#bae6fd'
       });
     }
 
-    // 3 ESTRELLAS FUGACES EN DISTINTAS PARTES (1ra: 17s, 2da: 16s, 3ra: 20s y así sucesivamente)
+    // 3 ESTRELLAS FUGACES EN DISTINTAS PARTES (1ra: 17s, 2da: 16s, 3ra: 20s)
     let estrellasFugaces = [];
 
     function crearUnaEstrellaFugaz(zona) {
@@ -417,56 +417,54 @@
       }
     }
 
-    // 2. CORAZÓN NEÓN CENTRAL EN AZUL CLARO BRILLANTE
+    // 2. CORAZÓN NEÓN PLANO CON BRILLO INTENSO (SOLO EL CORAZÓN BRILLA FUERTE)
     const corazonParticulas = [];
-    for (let i = 0; i < 3000; i++) {
+    for (let i = 0; i < 3400; i++) {
       const t = Math.random() * Math.PI * 2;
-      const grosor = 0.86 + Math.random() * 0.14;
+      const grosor = 0.87 + Math.random() * 0.13;
       const escalaBase = 4.6;
       const x0 = 16 * Math.pow(Math.sin(t), 3) * grosor * escalaBase;
       const y0 = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * grosor * escalaBase;
 
-      const incl = -0.18;
+      const incl = -0.15;
       const x = x0 * Math.cos(incl) - y0 * Math.sin(incl);
       const y = x0 * Math.sin(incl) + y0 * Math.cos(incl) - 28;
-      const z = (Math.random() - 0.5) * 22;
+      const z = (Math.random() - 0.5) * 6;
 
-      const coloresCorazon = ['#0ea5e9', '#38bdf8', '#7dd3fc', '#bae6fd'];
+      const coloresCorazon = ['#0ea5e9', '#38bdf8', '#7dd3fc', '#bae6fd', '#e0f2fe'];
       corazonParticulas.push({
         x, y, z,
         color: coloresCorazon[Math.floor(Math.random() * coloresCorazon.length)],
-        size: Math.random() * 1.85 + 0.65
+        size: Math.random() * 1.65 + 0.55
       });
     }
 
-    // 3. ÚNICAMENTE 4 BRAZOS DE LARGO INTERMEDIO (IGUAL A LA FOTO) + BOLITAS CHIQUITAS EN LOS ESPACIOS
+    // 3. ÚNICAMENTE 4 BRAZOS ANCHOS Y SUAVES CON BRILLO MUY TENUE (BRILLAN SOLO UN POQUITO)
     const galaxiaParticulas = [];
     const brazos = 4;
-    const totalParticulas = 10500;
-    const paleta = ['#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc', '#38bdf8'];
+    const totalParticulas = 18500;
+    const paleta = ['#e2e8f0', '#cbd5e1', '#e0f2fe', '#bae6fd', '#93c5fd'];
 
     let creadas = 0;
     let intentos = 0;
     while (creadas < totalParticulas && intentos < totalParticulas * 4) {
       intentos++;
       const brazoIdx = creadas % brazos;
-      const progreso = Math.pow(Math.random(), 0.85);
-      // Largo intermedio (de 80 a 560) para que los 4 brazos se vean completos y no demasiado largos
-      const radio = 80 + progreso * 480;
+      const progreso = Math.pow(Math.random(), 0.82);
+      const radio = 85 + progreso * 520;
 
-      const ondaDensidad = 0.55 + 0.45 * Math.sin(radio * 0.032 + brazoIdx * 1.9) * Math.cos(radio * 0.015 - brazoIdx);
+      const ondaDensidad = 0.58 + 0.42 * Math.sin(radio * 0.028 + brazoIdx * 1.8) * Math.cos(radio * 0.014 - brazoIdx);
       if (Math.random() > ondaDensidad) continue;
 
       const anguloBrazo = (brazoIdx / brazos) * Math.PI * 2;
-      // Curva intermedia exacta a la foto (3.15 radianes = media vuelta limpia)
-      const giro = Math.pow(progreso, 0.88) * 3.15;
+      const giro = Math.pow(progreso, 0.86) * 3.1;
 
       const g1 = (Math.random() + Math.random() + Math.random()) / 3 - 0.5;
-      const anchoCinta = 0.34 + progreso * 0.34;
+      const anchoCinta = 0.62 + progreso * 0.45;
       const dispAngular = g1 * anchoCinta;
       const angulo = anguloBrazo + giro + dispAngular;
 
-      const espesorVertical = 10 * (1 - progreso * 0.4) + 4;
+      const espesorVertical = 14 * (1 - progreso * 0.4) + 5;
       const altura3D = (Math.random() - 0.5) * espesorVertical + 36;
 
       galaxiaParticulas.push({
@@ -475,17 +473,19 @@
         y: altura3D,
         vel: 0.002,
         color: paleta[Math.floor(Math.random() * paleta.length)],
-        size: Math.random() * 1.45 + 0.42
+        size: Math.random() * 0.9 + 0.3,
+        // Opacidad suave (0.22 a 0.55) para que los brazos brillen poquito y no opaquen al corazón
+        alpha: 0.22 + Math.random() * 0.33
       });
       creadas++;
     }
 
-    // Algunas bolitas chiquitas dispersas en los espacios negros entre los brazos (como en la foto)
-    for (let i = 0; i < 950; i++) {
+    // Algunas bolitas chiquitas sueltas en los espacios negros entre brazos (tenues)
+    for (let i = 0; i < 1100; i++) {
       const progreso = Math.pow(Math.random(), 0.88);
-      const radio = 95 + progreso * 470;
+      const radio = 95 + progreso * 500;
       const angulo = Math.random() * Math.PI * 2;
-      const altura3D = (Math.random() - 0.5) * 12 + 36;
+      const altura3D = (Math.random() - 0.5) * 14 + 36;
 
       galaxiaParticulas.push({
         radio,
@@ -493,7 +493,8 @@
         y: altura3D,
         vel: 0.002,
         color: paleta[Math.floor(Math.random() * paleta.length)],
-        size: Math.random() * 0.65 + 0.35 // Bien chiquitas y discretas
+        size: Math.random() * 0.6 + 0.26,
+        alpha: 0.18 + Math.random() * 0.28
       });
     }
 
@@ -531,20 +532,13 @@
       tiempo += 0.04;
       zoom += (targetZoom - zoom) * 0.14;
 
-      ctx.fillStyle = 'rgba(1, 2, 6, 0.45)';
-      ctx.fillRect(0, 0, width, height);
-
-      const brilloAmbiental = ctx.createRadialGradient(width * 0.5, height * 0.35, 10, width * 0.5, height * 0.45, width * 0.65);
-      brilloAmbiental.addColorStop(0, 'rgba(56, 189, 248, 0.12)');
-      brilloAmbiental.addColorStop(0.55, 'rgba(14, 165, 233, 0.04)');
-      brilloAmbiental.addColorStop(1, 'rgba(1, 2, 6, 0)');
-      ctx.fillStyle = brilloAmbiental;
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
       ctx.fillRect(0, 0, width, height);
 
       for (const ef of estrellasFondo) {
-        const alpha = 0.45 + Math.sin(tiempo + ef.fase) * 0.4;
+        const alpha = 0.4 + Math.sin(tiempo + ef.fase) * 0.35;
         ctx.fillStyle = ef.color;
-        ctx.globalAlpha = Math.max(0.2, alpha);
+        ctx.globalAlpha = Math.max(0.18, alpha);
         ctx.beginPath();
         ctx.arc(ef.x, ef.y, ef.size, 0, Math.PI * 2);
         ctx.fill();
@@ -557,13 +551,31 @@
         rotY += 0.0022;
       }
 
+      // 1. Polvo fino de los 4 brazos (brillan solo un poquito, sin aura excesiva)
+      for (const p of galaxiaParticulas) {
+        p.angulo += p.vel;
+        const gx = Math.cos(p.angulo) * p.radio;
+        const gz = Math.sin(p.angulo) * p.radio;
+        const pos = proyectar(gx, p.y, gz);
+        if (pos.escala > 0 && pos.x > -60 && pos.x < width + 60 && pos.y > -60 && pos.y < height + 60) {
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          const tamanoAdaptado = p.size * Math.pow(pos.escala, 0.55);
+          ctx.arc(pos.x, pos.y, Math.max(0.4, Math.min(tamanoAdaptado, 6.5)), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // 2. Resplandor neón intenso EXCLUSIVO alrededor del corazón
       const centro = proyectar(0, -28, 0);
       if (centro.escala > 0) {
-        const glowR = 165 * centro.escala;
+        const glowR = 145 * centro.escala;
         const grad = ctx.createRadialGradient(centro.x, centro.y, 4, centro.x, centro.y, glowR);
-        grad.addColorStop(0, 'rgba(56, 189, 248, 0.42)');
-        grad.addColorStop(0.5, 'rgba(125, 211, 252, 0.14)');
-        grad.addColorStop(1, 'rgba(1, 2, 6, 0)');
+        grad.addColorStop(0, 'rgba(56, 189, 248, 0.52)');
+        grad.addColorStop(0.45, 'rgba(14, 165, 233, 0.18)');
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(centro.x, centro.y, glowR, 0, Math.PI * 2);
@@ -572,30 +584,22 @@
 
       const latido = 1 + Math.sin(tiempo * 2.2) * 0.065;
 
-      for (const p of galaxiaParticulas) {
-        p.angulo += p.vel;
-        const gx = Math.cos(p.angulo) * p.radio;
-        const gz = Math.sin(p.angulo) * p.radio;
-        const pos = proyectar(gx, p.y, gz);
-        if (pos.escala > 0 && pos.x > -60 && pos.x < width + 60 && pos.y > -60 && pos.y < height + 60) {
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          const tamanoAdaptado = p.size * Math.pow(pos.escala, 0.62);
-          ctx.arc(pos.x, pos.y, Math.max(0.45, Math.min(tamanoAdaptado, 9)), 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
+      // 3. Corazón neón brillante (con halo luminoso propio)
+      ctx.save();
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 12;
       for (const c of corazonParticulas) {
         const pos = proyectar(c.x * latido, c.y * latido, c.z * latido);
         if (pos.escala > 0 && pos.x > -60 && pos.x < width + 60 && pos.y > -60 && pos.y < height + 60) {
           ctx.fillStyle = c.color;
           ctx.beginPath();
-          ctx.arc(pos.x, pos.y, Math.max(0.65, Math.min(c.size * pos.escala, 14)), 0, Math.PI * 2);
+          ctx.arc(pos.x, pos.y, Math.max(0.6, Math.min(c.size * pos.escala, 12)), 0, Math.PI * 2);
           ctx.fill();
         }
       }
+      ctx.restore();
 
+      // 4. Imágenes y textos
       const renderItems = [];
       for (const item of elementosEspiral) {
         item.angulo += item.vel;
