@@ -14,7 +14,7 @@
 
     body {
       overflow: hidden;
-      background-color: #000206;
+      background-color: #020c18;
       color: white;
       user-select: none;
       touch-action: none;
@@ -32,8 +32,8 @@
       bottom: 0;
       left: 0;
       width: 100%;
-      height: 40px;
-      background: linear-gradient(to top, rgba(56, 189, 248, 0.08), transparent);
+      height: 55px;
+      background: linear-gradient(to top, rgba(56, 189, 248, 0.22), transparent);
       pointer-events: none;
       z-index: 5;
     }
@@ -301,15 +301,25 @@
     let distanciaPellizcoInicial = null;
     let zoomInicialPellizco = 1.15;
 
-    // 1. ESTRELLAS NÍTIDAS DEL FONDO OSCURO
+    // 1. ESTRELLAS NÍTIDAS DEL FONDO
     const estrellasFondo = [];
-    for (let i = 0; i < 380; i++) {
+    for (let i = 0; i < 420; i++) {
       estrellasFondo.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        size: Math.random() * 1.45 + 0.4,
+        size: Math.random() * 1.7 + 0.45,
         fase: Math.random() * Math.PI * 2,
         color: Math.random() > 0.25 ? '#ffffff' : '#bae6fd'
+      });
+    }
+
+    const lucecitasFondo = [];
+    for (let i = 0; i < 65; i++) {
+      lucecitasFondo.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 3 + Math.random() * 6,
+        fase: Math.random() * Math.PI * 2
       });
     }
 
@@ -419,7 +429,7 @@
       const incl = -0.18;
       const x = x0 * Math.cos(incl) - y0 * Math.sin(incl);
       const y = x0 * Math.sin(incl) + y0 * Math.cos(incl) - 28;
-      const z = (Math.random() - 0.5) * 28;
+      const z = (Math.random() - 0.5) * 18;
 
       const coloresCorazon = ['#38bdf8', '#7dd3fc', '#bae6fd', '#e0f2fe'];
       corazonParticulas.push({
@@ -430,7 +440,7 @@
       });
     }
 
-    // 3. 4 BRAZOS CON ELEVACIÓN 3D REBAJADA A UN PUNTO INTERMEDIO SUAVE (NI PLANO NI MUY LEVANTADO)
+    // 3. 4 BRAZOS CON LAS BOLITAS BAJADAS (SOLO UN POQUITO LEVANTADAS, NADA ALTO)
     const galaxiaParticulas = [];
     const brazos = 4;
     const totalParticulas = 11800;
@@ -455,10 +465,10 @@
       const dispAngular = g1 * anchoCinta;
       const angulo = anguloBrazo + giro + dispAngular;
 
-      // Elevación 3D moderada (rebajada más de la mitad respecto a antes)
+      // Bajado: solo un poquito levantadas (de 54 a 24) para que floten suave sin subirse mucho
       const gVertical = (Math.random() + Math.random() - 1);
-      const espesor3D = 54 - progreso * 14;
-      const oleaje3D = Math.sin(radio * 0.015 + brazoIdx * 1.6) * 12 + Math.cos(angulo * 2) * 6;
+      const espesor3D = 24 - progreso * 6;
+      const oleaje3D = Math.sin(radio * 0.015 + brazoIdx * 1.6) * 5 + Math.cos(angulo * 2) * 3;
       const altura3D = 12 + gVertical * espesor3D + oleaje3D;
 
       galaxiaParticulas.push({
@@ -467,7 +477,7 @@
         y: altura3D,
         vel: 0.002,
         faseFlotar: Math.random() * Math.PI * 2,
-        amplitudFlotar: 2.5 + Math.random() * 5.0,
+        amplitudFlotar: 1.5 + Math.random() * 2.5,
         color: paleta[Math.floor(Math.random() * paleta.length)],
         size: Math.random() * 1.05 + 0.4,
         alpha: 0.78 + Math.random() * 0.22
@@ -475,12 +485,12 @@
       creadas++;
     }
 
-    // Bolitas chiquitas sueltas flotando suavemente a altura moderada
+    // Bolitas chiquitas sueltas bajadas también (solo flotan un poquito)
     for (let i = 0; i < 850; i++) {
       const progreso = Math.pow(Math.random(), 0.88);
       const radio = 95 + progreso * 500;
       const angulo = Math.random() * Math.PI * 2;
-      const altura3D = 10 + (Math.random() - 0.5) * 75;
+      const altura3D = 12 + (Math.random() - 0.5) * 32;
 
       galaxiaParticulas.push({
         radio,
@@ -488,7 +498,7 @@
         y: altura3D,
         vel: 0.002,
         faseFlotar: Math.random() * Math.PI * 2,
-        amplitudFlotar: 3 + Math.random() * 5.5,
+        amplitudFlotar: 1.5 + Math.random() * 3.0,
         color: paleta[Math.floor(Math.random() * paleta.length)],
         size: Math.random() * 0.65 + 0.3,
         alpha: 0.55 + Math.random() * 0.35
@@ -549,32 +559,45 @@
       tiempo += 0.04;
       zoom += (targetZoom - zoom) * 0.14;
 
-      ctx.fillStyle = 'rgba(0, 2, 6, 0.62)';
+      // Fondo azul marino original que te gustaba (#020c18)
+      ctx.fillStyle = 'rgba(2, 12, 24, 0.55)';
       ctx.fillRect(0, 0, width, height);
 
       const latido = 1 + Math.sin(tiempo * 2.2) * 0.065;
 
+      // Reflejo ambiental celeste suave desde el corazón
       const centroReflejo = proyectar(0, -28, 0);
       if (centroReflejo.escala > 0) {
-        const radioReflejo = (270 + Math.sin(tiempo * 2.2) * 28) * Math.min(centroReflejo.escala, 1.8);
+        const radioReflejo = (290 + Math.sin(tiempo * 2.2) * 28) * Math.min(centroReflejo.escala, 1.8);
         const reflejo = ctx.createRadialGradient(
-          centroReflejo.x, centroReflejo.y, 8,
+          centroReflejo.x, centroReflejo.y, 10,
           centroReflejo.x, centroReflejo.y, radioReflejo
         );
-        reflejo.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
-        reflejo.addColorStop(0.4, 'rgba(14, 165, 233, 0.08)');
-        reflejo.addColorStop(0.75, 'rgba(2, 132, 199, 0.02)');
-        reflejo.addColorStop(1, 'rgba(0, 2, 6, 0)');
+        reflejo.addColorStop(0, 'rgba(14, 165, 233, 0.22)');
+        reflejo.addColorStop(0.5, 'rgba(2, 132, 199, 0.08)');
+        reflejo.addColorStop(1, 'rgba(2, 12, 24, 0)');
         ctx.fillStyle = reflejo;
         ctx.beginPath();
         ctx.arc(centroReflejo.x, centroReflejo.y, radioReflejo, 0, Math.PI * 2);
         ctx.fill();
       }
 
+      for (const luc of lucecitasFondo) {
+        const op = 0.06 + Math.sin(tiempo * 0.8 + luc.fase) * 0.035;
+        if (op <= 0) continue;
+        const gLuc = ctx.createRadialGradient(luc.x, luc.y, 0.5, luc.x, luc.y, luc.r);
+        gLuc.addColorStop(0, `rgba(125, 211, 252, ${op * 1.8})`);
+        gLuc.addColorStop(1, 'rgba(125, 211, 252, 0)');
+        ctx.fillStyle = gLuc;
+        ctx.beginPath();
+        ctx.arc(luc.x, luc.y, luc.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       for (const ef of estrellasFondo) {
-        const alpha = 0.24 + Math.sin(tiempo + ef.fase) * 0.20;
+        const alpha = 0.40 + Math.sin(tiempo + ef.fase) * 0.35;
         ctx.fillStyle = ef.color;
-        ctx.globalAlpha = Math.max(0.12, alpha);
+        ctx.globalAlpha = Math.max(0.18, alpha);
         ctx.beginPath();
         ctx.arc(ef.x, ef.y, ef.size, 0, Math.PI * 2);
         ctx.fill();
@@ -587,7 +610,7 @@
         rotY += 0.0022;
       }
 
-      // 1. Los 4 brazos con elevación 3D moderada
+      // 1. Los 4 brazos con las bolitas bajadas flotando un poquito
       for (const p of galaxiaParticulas) {
         p.angulo += p.vel;
         const gx = Math.cos(p.angulo) * p.radio;
@@ -595,16 +618,15 @@
         const yFlotante = p.y + Math.sin(tiempo * 0.85 + p.faseFlotar) * p.amplitudFlotar;
         const pos = proyectar(gx, yFlotante, gz);
         if (pos.escala > 0 && pos.x > -60 && pos.x < width + 60 && pos.y > -60 && pos.y < height + 60) {
-          const factorReflejo = Math.max(0.72, 1 - (p.radio - 85) / 850);
           const tamanoAdaptado = Math.max(0.45, Math.min(p.size * Math.pow(pos.escala, 0.55), 5.5));
-          dibujarBolitaConBrilloPropio(pos.x, pos.y, tamanoAdaptado, p.color, p.alpha * factorReflejo);
+          dibujarBolitaConBrilloPropio(pos.x, pos.y, tamanoAdaptado, p.color, p.alpha);
         }
       }
       ctx.globalAlpha = 1;
 
-      // 2. Corazón un poco más gordito 3D
+      // 2. Corazón un poco más gordito con brillo saliendo de cada bolita
       for (const c of corazonParticulas) {
-        const yFlotanteC = c.y * latido + Math.sin(tiempo * 1.1 + c.faseFlotar) * 2.5;
+        const yFlotanteC = c.y * latido + Math.sin(tiempo * 1.1 + c.faseFlotar) * 1.8;
         const pos = proyectar(c.x * latido, yFlotanteC, c.z * latido);
         if (pos.escala > 0 && pos.x > -60 && pos.x < width + 60 && pos.y > -60 && pos.y < height + 60) {
           const tamanoC = Math.max(0.62, Math.min(c.size * Math.pow(pos.escala, 0.65), 8.8));
@@ -927,7 +949,7 @@
           imgURL: urlFinal,
           radio: 110 + Math.random() * 380,
           angulo: Math.random() * Math.PI * 2,
-          y: 12 + (Math.random() - 0.5) * 45,
+          y: 12 + (Math.random() - 0.5) * 22,
           vel: 0.002,
           color: colorAleatorio
         });
