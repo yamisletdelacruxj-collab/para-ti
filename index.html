@@ -301,7 +301,7 @@
     let distanciaPellizcoInicial = null;
     let zoomInicialPellizco = 1.15;
 
-    // 1. ESTRELLAS NÍTIDAS + DESTELLOS AZULES SUAVES DEL FONDO (IGUAL A TU CAPTURA)
+    // 1. ESTRELLAS NÍTIDAS DEL FONDO
     const estrellasFondo = [];
     for (let i = 0; i < 420; i++) {
       estrellasFondo.push({
@@ -314,7 +314,7 @@
     }
 
     const lucecitasFondo = [];
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < 65; i++) {
       lucecitasFondo.push({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -323,111 +323,107 @@
       });
     }
 
-    // SOLO 2 ESTRELLAS FUGACES EN SU COLOR ORIGINAL (1ra: cada 35s, 2da: cada 20s)
-    let estrellasFugaces = [];
+    // SOLO 1 ESTRELLA FUGAZ CADA 25 SEGUNDOS
+    let estrellaFugaz = null;
 
-    function crearUnaEstrellaFugaz(zona) {
-      if (estrellasFugaces.length >= 2) return;
+    function crearEstrellaFugaz() {
+      if (estrellaFugaz) return;
 
-      let inicioX, inicioY, angulo;
+      const desdeIzq = Math.random() > 0.5;
+      const inicioX = desdeIzq ? -60 : width + 60;
+      const inicioY = height * (0.08 + Math.random() * 0.20);
       const velocidad = (width / 110) + 5.8;
+      const angulo = desdeIzq
+        ? (0.20 + Math.random() * 0.14)
+        : (Math.PI - (0.20 + Math.random() * 0.14));
 
-      if (zona === 1) {
-        inicioX = -60;
-        inicioY = height * (0.07 + Math.random() * 0.14);
-        angulo = 0.22 + Math.random() * 0.12;
-      } else {
-        inicioX = width + 60;
-        inicioY = height * (0.14 + Math.random() * 0.18);
-        angulo = Math.PI - (0.20 + Math.random() * 0.14);
-      }
-
-      estrellasFugaces.push({
+      estrellaFugaz = {
         x: inicioX,
         y: inicioY,
         vx: Math.cos(angulo) * velocidad,
         vy: Math.sin(angulo) * velocidad,
         longitudCola: Math.min(250, width * 0.23),
         chispas: []
-      });
+      };
     }
 
-    setInterval(() => crearUnaEstrellaFugaz(1), 35000);
-    setInterval(() => crearUnaEstrellaFugaz(2), 20000);
+    // Aparece 1 sola estrella fugaz cada 25 segundos (25000 ms)
+    setInterval(crearEstrellaFugaz, 25000);
 
-    function actualizarYDibujarEstrellasFugaces() {
-      for (let idx = estrellasFugaces.length - 1; idx >= 0; idx--) {
-        const ef = estrellasFugaces[idx];
-        ef.x += ef.vx;
-        ef.y += ef.vy;
+    function actualizarYDibujarEstrellaFugaz() {
+      if (!estrellaFugaz) return;
 
-        if (Math.random() > 0.3) {
-          ef.chispas.push({
-            x: ef.x + (Math.random() - 0.5) * 6,
-            y: ef.y + (Math.random() - 0.5) * 6,
-            vida: 1,
-            size: Math.random() * 1.8 + 0.6
-          });
+      const ef = estrellaFugaz;
+      ef.x += ef.vx;
+      ef.y += ef.vy;
+
+      if (Math.random() > 0.3) {
+        ef.chispas.push({
+          x: ef.x + (Math.random() - 0.5) * 6,
+          y: ef.y + (Math.random() - 0.5) * 6,
+          vida: 1,
+          size: Math.random() * 1.8 + 0.6
+        });
+      }
+
+      const mag = Math.hypot(ef.vx, ef.vy);
+      const dirX = ef.vx / mag;
+      const dirY = ef.vy / mag;
+
+      const colaX = ef.x - dirX * ef.longitudCola;
+      const colaY = ef.y - dirY * ef.longitudCola;
+
+      ctx.save();
+
+      const gradCola = ctx.createLinearGradient(ef.x, ef.y, colaX, colaY);
+      gradCola.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      gradCola.addColorStop(0.25, 'rgba(254, 249, 195, 0.85)');
+      gradCola.addColorStop(0.65, 'rgba(253, 224, 71, 0.32)');
+      gradCola.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+      ctx.strokeStyle = gradCola;
+      ctx.lineWidth = 3.1;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ef.x, ef.y);
+      ctx.lineTo(colaX, colaY);
+      ctx.stroke();
+
+      const glow = ctx.createRadialGradient(ef.x, ef.y, 0.5, ef.x, ef.y, 15);
+      glow.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      glow.addColorStop(0.4, 'rgba(254, 240, 138, 0.8)');
+      glow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(ef.x, ef.y, 15, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let i = ef.chispas.length - 1; i >= 0; i--) {
+        const ch = ef.chispas[i];
+        ch.vida -= 0.035;
+        if (ch.vida <= 0) {
+          ef.chispas.splice(i, 1);
+          continue;
         }
-
-        const mag = Math.hypot(ef.vx, ef.vy);
-        const dirX = ef.vx / mag;
-        const dirY = ef.vy / mag;
-
-        const colaX = ef.x - dirX * ef.longitudCola;
-        const colaY = ef.y - dirY * ef.longitudCola;
-
-        ctx.save();
-
-        const gradCola = ctx.createLinearGradient(ef.x, ef.y, colaX, colaY);
-        gradCola.addColorStop(0, 'rgba(255, 255, 255, 1)');
-        gradCola.addColorStop(0.25, 'rgba(254, 249, 195, 0.85)');
-        gradCola.addColorStop(0.65, 'rgba(253, 224, 71, 0.32)');
-        gradCola.addColorStop(1, 'rgba(255, 255, 255, 0)');
-
-        ctx.strokeStyle = gradCola;
-        ctx.lineWidth = 3.1;
-        ctx.lineCap = 'round';
+        ctx.fillStyle = `rgba(254, 249, 195, ${ch.vida})`;
         ctx.beginPath();
-        ctx.moveTo(ef.x, ef.y);
-        ctx.lineTo(colaX, colaY);
-        ctx.stroke();
-
-        const glow = ctx.createRadialGradient(ef.x, ef.y, 0.5, ef.x, ef.y, 15);
-        glow.addColorStop(0, 'rgba(255, 255, 255, 1)');
-        glow.addColorStop(0.4, 'rgba(254, 240, 138, 0.8)');
-        glow.addColorStop(1, 'rgba(253, 224, 71, 0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(ef.x, ef.y, 15, 0, Math.PI * 2);
+        ctx.arc(ch.x, ch.y, ch.size * ch.vida, 0, Math.PI * 2);
         ctx.fill();
+      }
 
-        for (let i = ef.chispas.length - 1; i >= 0; i--) {
-          const ch = ef.chispas[i];
-          ch.vida -= 0.035;
-          if (ch.vida <= 0) {
-            ef.chispas.splice(i, 1);
-            continue;
-          }
-          ctx.fillStyle = `rgba(254, 249, 195, ${ch.vida})`;
-          ctx.beginPath();
-          ctx.arc(ch.x, ch.y, ch.size * ch.vida, 0, Math.PI * 2);
-          ctx.fill();
-        }
+      ctx.restore();
 
-        ctx.restore();
-
-        if (ef.x < -350 || ef.x > width + 350 || ef.y > height + 350) {
-          estrellasFugaces.splice(idx, 1);
-        }
+      if (ef.x < -350 || ef.x > width + 350 || ef.y > height + 350) {
+        estrellaFugaz = null;
       }
     }
 
-    // 2. CORAZÓN EN AZUL CLARO LUMINOSO (IDÉNTICO AL DE TU CAPTURA)
+    // 2. CORAZÓN DELGADO (SIN LUZ POR LOS BORDES, SOLO BRILLO EN CADA BOLITA)
     const corazonParticulas = [];
-    for (let i = 0; i < 3000; i++) {
+    for (let i = 0; i < 2400; i++) {
       const t = Math.random() * Math.PI * 2;
-      const grosor = 0.86 + Math.random() * 0.14;
+      // Contorno más delgado (0.94 a 1.0)
+      const grosor = 0.94 + Math.random() * 0.06;
       const escalaBase = 4.6;
       const x0 = 16 * Math.pow(Math.sin(t), 3) * grosor * escalaBase;
       const y0 = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * grosor * escalaBase;
@@ -435,21 +431,21 @@
       const incl = -0.18;
       const x = x0 * Math.cos(incl) - y0 * Math.sin(incl);
       const y = x0 * Math.sin(incl) + y0 * Math.cos(incl) - 28;
-      const z = (Math.random() - 0.5) * 18;
+      const z = (Math.random() - 0.5) * 10;
 
-      const coloresCorazon = ['#0ea5e9', '#38bdf8', '#7dd3fc', '#bae6fd'];
+      const coloresCorazon = ['#38bdf8', '#7dd3fc', '#bae6fd', '#e0f2fe'];
       corazonParticulas.push({
         x, y, z,
         color: coloresCorazon[Math.floor(Math.random() * coloresCorazon.length)],
-        size: Math.random() * 1.85 + 0.65
+        size: Math.random() * 1.45 + 0.55
       });
     }
 
-    // 3. TUS 4 BRAZOS SIN CAMBIAR (EXACTAMENTE IGUALES A TU CAPTURA)
+    // 3. 4 BRAZOS UN POCO MÁS DELGADOS Y MENOS CARGADOS, CON BRILLO PROPIO EN CADA BOLITA
     const galaxiaParticulas = [];
     const brazos = 4;
-    const totalParticulas = 18500;
-    const paleta = ['#ffffff', '#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc'];
+    const totalParticulas = 11800; // Menos cargado
+    const paleta = ['#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc'];
 
     let creadas = 0;
     let intentos = 0;
@@ -466,11 +462,12 @@
       const giro = Math.pow(progreso, 0.86) * 3.1;
 
       const g1 = (Math.random() + Math.random() + Math.random()) / 3 - 0.5;
-      const anchoCinta = 0.62 + progreso * 0.45;
+      // Un poquito más delgaditos (0.42 + 0.30)
+      const anchoCinta = 0.42 + progreso * 0.30;
       const dispAngular = g1 * anchoCinta;
       const angulo = anguloBrazo + giro + dispAngular;
 
-      const espesorVertical = 14 * (1 - progreso * 0.4) + 5;
+      const espesorVertical = 11 * (1 - progreso * 0.4) + 4;
       const altura3D = (Math.random() - 0.5) * espesorVertical + 36;
 
       galaxiaParticulas.push({
@@ -479,18 +476,18 @@
         y: altura3D,
         vel: 0.002,
         color: paleta[Math.floor(Math.random() * paleta.length)],
-        size: Math.random() * 1.0 + 0.35,
-        alpha: 0.68 + Math.random() * 0.32
+        size: Math.random() * 1.05 + 0.4,
+        alpha: 0.78 + Math.random() * 0.22
       });
       creadas++;
     }
 
-    // Bolitas chiquitas sueltas en los espacios entre brazos
-    for (let i = 0; i < 1100; i++) {
+    // Algunas bolitas chiquitas sueltas en los espacios entre brazos
+    for (let i = 0; i < 750; i++) {
       const progreso = Math.pow(Math.random(), 0.88);
       const radio = 95 + progreso * 500;
       const angulo = Math.random() * Math.PI * 2;
-      const altura3D = (Math.random() - 0.5) * 14 + 36;
+      const altura3D = (Math.random() - 0.5) * 12 + 36;
 
       galaxiaParticulas.push({
         radio,
@@ -498,8 +495,8 @@
         y: altura3D,
         vel: 0.002,
         color: paleta[Math.floor(Math.random() * paleta.length)],
-        size: Math.random() * 0.65 + 0.28,
-        alpha: 0.5 + Math.random() * 0.4
+        size: Math.random() * 0.65 + 0.3,
+        alpha: 0.55 + Math.random() * 0.35
       });
     }
 
@@ -532,24 +529,42 @@
       };
     }
 
+    // Dibuja una bolita cuyo brillo sale de ella misma (centro blanco luminoso + halo suave propio)
+    function dibujarBolitaConBrilloPropio(x, y, r, color, alpha) {
+      if (r >= 1.1) {
+        const g = ctx.createRadialGradient(x, y, r * 0.15, x, y, r * 2.1);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.45, color);
+        g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
     let tiempo = 0;
     function animar() {
       tiempo += 0.04;
       zoom += (targetZoom - zoom) * 0.14;
 
-      // Fondo azul marino profundo como en tu captura
       ctx.fillStyle = 'rgba(2, 12, 24, 0.55)';
       ctx.fillRect(0, 0, width, height);
 
-      // Resplandor ambiental celeste con vida en el espacio (igual a tu captura)
       const brilloAmbiental = ctx.createRadialGradient(width * 0.45, height * 0.38, 10, width * 0.48, height * 0.45, width * 0.68);
-      brilloAmbiental.addColorStop(0, 'rgba(14, 165, 233, 0.22)');
-      brilloAmbiental.addColorStop(0.5, 'rgba(2, 132, 199, 0.08)');
+      brilloAmbiental.addColorStop(0, 'rgba(14, 165, 233, 0.18)');
+      brilloAmbiental.addColorStop(0.5, 'rgba(2, 132, 199, 0.06)');
       brilloAmbiental.addColorStop(1, 'rgba(2, 12, 24, 0)');
       ctx.fillStyle = brilloAmbiental;
       ctx.fillRect(0, 0, width, height);
 
-      // Destellos suaves en el fondo
       for (const luc of lucecitasFondo) {
         const op = 0.08 + Math.sin(tiempo * 0.8 + luc.fase) * 0.05;
         if (op <= 0) continue;
@@ -572,61 +587,38 @@
       }
       ctx.globalAlpha = 1;
 
-      actualizarYDibujarEstrellasFugaces();
+      actualizarYDibujarEstrellaFugaz();
 
       if (!arrastrando && distanciaPellizcoInicial === null) {
         rotY += 0.0022;
       }
 
-      // 1. Los 4 brazos (sin cambiar)
+      // 1. Los 4 brazos (cada bolita brilla por sí misma)
       for (const p of galaxiaParticulas) {
         p.angulo += p.vel;
         const gx = Math.cos(p.angulo) * p.radio;
         const gz = Math.sin(p.angulo) * p.radio;
         const pos = proyectar(gx, p.y, gz);
         if (pos.escala > 0 && pos.x > -60 && pos.x < width + 60 && pos.y > -60 && pos.y < height + 60) {
-          ctx.globalAlpha = p.alpha;
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          const tamanoAdaptado = p.size * Math.pow(pos.escala, 0.55);
-          ctx.arc(pos.x, pos.y, Math.max(0.45, Math.min(tamanoAdaptado, 6.8)), 0, Math.PI * 2);
-          ctx.fill();
+          const tamanoAdaptado = Math.max(0.45, Math.min(p.size * Math.pow(pos.escala, 0.55), 5.5));
+          dibujarBolitaConBrilloPropio(pos.x, pos.y, tamanoAdaptado, p.color, p.alpha);
         }
       }
       ctx.globalAlpha = 1;
 
-      // 2. Resplandor celeste alrededor del corazón (como en tu captura)
-      const centro = proyectar(0, -28, 0);
-      if (centro.escala > 0) {
-        const glowR = 175 * centro.escala;
-        const grad = ctx.createRadialGradient(centro.x, centro.y, 4, centro.x, centro.y, glowR);
-        grad.addColorStop(0, 'rgba(56, 189, 248, 0.52)');
-        grad.addColorStop(0.5, 'rgba(14, 165, 233, 0.2)');
-        grad.addColorStop(1, 'rgba(2, 12, 24, 0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(centro.x, centro.y, glowR, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
       const latido = 1 + Math.sin(tiempo * 2.2) * 0.065;
 
-      // 3. Corazón azul claro luminoso
-      ctx.save();
-      ctx.shadowColor = '#38bdf8';
-      ctx.shadowBlur = 12;
+      // 2. Corazón delgado sin luz exterior en los bordes (el brillo sale de las mismas bolitas)
       for (const c of corazonParticulas) {
         const pos = proyectar(c.x * latido, c.y * latido, c.z * latido);
         if (pos.escala > 0 && pos.x > -60 && pos.x < width + 60 && pos.y > -60 && pos.y < height + 60) {
-          ctx.fillStyle = c.color;
-          ctx.beginPath();
-          ctx.arc(pos.x, pos.y, Math.max(0.65, Math.min(c.size * pos.escala, 14)), 0, Math.PI * 2);
-          ctx.fill();
+          const tamanoC = Math.max(0.6, Math.min(c.size * Math.pow(pos.escala, 0.65), 8.5));
+          dibujarBolitaConBrilloPropio(pos.x, pos.y, tamanoC, c.color, 0.95);
         }
       }
-      ctx.restore();
+      ctx.globalAlpha = 1;
 
-      // 4. Imágenes y textos
+      // 3. Imágenes y textos
       const renderItems = [];
       for (const item of elementosEspiral) {
         item.angulo += item.vel;
