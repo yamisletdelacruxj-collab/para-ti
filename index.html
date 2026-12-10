@@ -215,7 +215,6 @@
       });
     }
 
-    // Lucecitas tenues dispersas en los espacios vacíos del fondo para quitar el vacío
     const lucecitasEspacio = [];
     for (let i = 0; i < 140; i++) {
       lucecitasEspacio.push({
@@ -227,9 +226,9 @@
       });
     }
 
-    // 2. PLANETAS ULTRARREALISTAS EN 3D (ALTA DEFINICIÓN CON RELIEVE, CRÁTERES Y ATMÓSFERA)
+    // 2. PLANETAS REALISTAS EN 3D (TIERRA, LUNA Y JÚPITER)
     function generarEsferaRealista(tipo, radio) {
-      const escala = 3; // Alta resolución 3x para máximo realismo
+      const escala = 3;
       const R = Math.round(radio * escala);
       const pad = Math.round(R * 1.38);
       const size = pad * 2;
@@ -268,7 +267,6 @@
       const imgData = c.getImageData(0, 0, size, size);
       const data = imgData.data;
 
-      // Luz solar lateral-frontal para volumen tridimensional profundo
       const lx = -0.62, ly = -0.48, lz = 0.62;
 
       for (let py = 0; py < size; py++) {
@@ -327,13 +325,11 @@
             b = Math.min(255, b * luz + 248 * atm * luz);
 
           } else if (tipo === 'luna') {
-            // Mares basálticos realistas + rugosidad micrométrica
             const mar = Math.sin(lon * 2.5 - 0.45) * Math.cos(lat * 2.3 + 0.55) + Math.sin(lon * 5.4 + lat * 4.3) * 0.38;
             const rugosidad = Math.sin(lon * 22.0 + lat * 19.0) * 9 + Math.cos(lon * 38.0 - lat * 35.0) * 5;
             let tono = mar > 0.12 ? 105 : 185;
             tono += rugosidad;
 
-            // 12 cráteres realistas con relieve interno y borde brillante
             const crateres = [
               { la: -0.35, lo: -0.25, rad: 0.23 },
               { la: 0.28, lo: 0.18, rad: 0.28 },
@@ -420,7 +416,7 @@
       ctx.drawImage(p.tex.img, px - drawW / 2, py - drawH / 2, drawW, drawH);
     }
 
-    // 3. CORAZÓN HUECO 3D DELGADO EN COLOR CASI AZUL INTENSO Y NEÓN
+    // 3. CORAZÓN HUECO 3D DELGADO EN TONO INTERMEDIO AZUL CON BLANCO
     const corazonParticulas = [];
     for (let i = 0; i < 2500; i++) {
       const t = Math.random() * Math.PI * 2;
@@ -430,8 +426,8 @@
       const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * grosor * escalaBase - 25;
       const z = (Math.random() - 0.5) * 20;
 
-      // Tonos azul brillante y azul cielo intenso (casi azul puro)
-      const coloresCorazon = ['#0284c7', '#0ea5e9', '#38bdf8', '#2563eb', '#60a5fa'];
+      // Mezcla intermedia equilibrada entre azul claro/cielo y blanco luminoso
+      const coloresCorazon = ['#38bdf8', '#7dd3fc', '#bae6fd', '#e0f2fe', '#ffffff'];
       corazonParticulas.push({
         x, y, z,
         color: coloresCorazon[Math.floor(Math.random() * coloresCorazon.length)],
@@ -439,11 +435,13 @@
       });
     }
 
-    // 4. EXACTAMENTE 4 BRAZOS ESPIRALES CON ESPESOR 3D
+    // 4. EXACTAMENTE 4 BRAZOS ESPIRALES + BOLITAS DISPERSAS EN LOS ESPACIOS ENTRE BRAZOS
     const galaxiaParticulas = [];
     const brazos = 4;
     const totalParticulas = 11500;
+    const paleta = ['#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc', '#a5f3fc'];
 
+    // Corrientes principales de los 4 brazos
     for (let i = 0; i < totalParticulas; i++) {
       const progreso = Math.pow(Math.random(), 0.88);
       const radio = 75 + progreso * 780;
@@ -457,16 +455,32 @@
       const espesorVertical = 55 * (1 - progreso * 0.55) + 18;
       const altura3D = (Math.random() - 0.5) * espesorVertical + Math.sin(radio * 0.015) * 14 + 35;
 
-      const paleta = ['#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc', '#a5f3fc'];
-      const color = paleta[Math.floor(Math.random() * paleta.length)];
+      galaxiaParticulas.push({
+        radio,
+        angulo,
+        y: altura3D,
+        vel: 0.002,
+        color: paleta[Math.floor(Math.random() * paleta.length)],
+        size: Math.random() * 1.8 + 0.55
+      });
+    }
+
+    // Bolitas sueltas repartidas suavemente en los espacios negros entre los brazos
+    for (let i = 0; i < 1800; i++) {
+      const progreso = Math.pow(Math.random(), 0.85);
+      const radio = 85 + progreso * 760;
+      const angulo = Math.random() * Math.PI * 2; // Cualquier ángulo para cubrir los huecos entre brazos
+
+      const espesorVertical = 48 * (1 - progreso * 0.5) + 16;
+      const altura3D = (Math.random() - 0.5) * espesorVertical + Math.sin(radio * 0.015) * 14 + 35;
 
       galaxiaParticulas.push({
         radio,
         angulo,
         y: altura3D,
         vel: 0.002,
-        color,
-        size: Math.random() * 1.8 + 0.55
+        color: paleta[Math.floor(Math.random() * paleta.length)],
+        size: Math.random() * 1.6 + 0.5
       });
     }
 
@@ -507,7 +521,6 @@
       ctx.fillStyle = 'rgba(0, 0, 4, 0.45)';
       ctx.fillRect(0, 0, width, height);
 
-      // Brillo ambiental celeste suave arriba y alrededor de la galaxia
       const brilloSuperior = ctx.createRadialGradient(width * 0.5, height * 0.22, 10, width * 0.5, height * 0.35, width * 0.65);
       brilloSuperior.addColorStop(0, 'rgba(56, 189, 248, 0.14)');
       brilloSuperior.addColorStop(0.5, 'rgba(14, 165, 233, 0.05)');
@@ -515,7 +528,6 @@
       ctx.fillStyle = brilloSuperior;
       ctx.fillRect(0, 0, width, height);
 
-      // Lucecitas suaves en los espacios vacíos
       for (const luc of lucecitasEspacio) {
         const op = 0.08 + Math.sin(tiempo * 0.9 + luc.fase) * 0.06;
         if (op <= 0) continue;
@@ -528,7 +540,6 @@
         ctx.fill();
       }
 
-      // Estrellas nítidas del fondo
       for (const ef of estrellasFondo) {
         const alpha = 0.45 + Math.sin(tiempo + ef.fase) * 0.4;
         ctx.fillStyle = ef.color;
@@ -539,7 +550,6 @@
       }
       ctx.globalAlpha = 1;
 
-      // Planetas realistas a lo lejos
       for (const pl of planetasLejanos) {
         dibujarPlanetaLejano(pl, tiempo);
       }
@@ -548,13 +558,12 @@
         rotY += 0.0022;
       }
 
-      // Brillo azul intenso alrededor del corazón y parte superior de la espiral
       const centro = proyectar(0, -25, 0);
       if (centro.escala > 0) {
         const glowR = 190 * centro.escala;
         const grad = ctx.createRadialGradient(centro.x, centro.y - 10 * centro.escala, 5, centro.x, centro.y, glowR);
-        grad.addColorStop(0, 'rgba(56, 189, 248, 0.42)');
-        grad.addColorStop(0.5, 'rgba(14, 165, 233, 0.16)');
+        grad.addColorStop(0, 'rgba(56, 189, 248, 0.36)');
+        grad.addColorStop(0.5, 'rgba(14, 165, 233, 0.14)');
         grad.addColorStop(1, 'rgba(0, 0, 4, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
@@ -564,7 +573,7 @@
 
       const latido = 1 + Math.sin(tiempo * 2.2) * 0.07;
 
-      // 1. Polvo estelar en 4 brazos con volumen 3D
+      // 1. Polvo estelar en 4 brazos + bolitas sueltas entre brazos
       for (const p of galaxiaParticulas) {
         p.angulo += p.vel;
         const gx = Math.cos(p.angulo) * p.radio;
@@ -578,7 +587,7 @@
         }
       }
 
-      // 2. Corazón hueco delgado en color casi azul
+      // 2. Corazón hueco delgado en tono intermedio azul con blanco
       for (const c of corazonParticulas) {
         const pos = proyectar(c.x * latido, c.y * latido, c.z * latido);
         if (pos.escala > 0 && pos.x > -60 && pos.x < width + 60 && pos.y > -60 && pos.y < height + 60) {
