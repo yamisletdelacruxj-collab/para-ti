@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Galaxia Celeste 🩵</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      overflow: hidden;
+      background-color: #000003;
+      color: white;
+      user-select: none;
+      touch-action: none;
+    }
+
+    canvas {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    #btn-menu {
+      position: fixed;
+      top: 15px;
+      right: 15px;
+      z-index: 20;
+      background: rgba(125, 211, 252, 0.85);
+      color: #021226;
+      border: 1px solid #ffffff;
+      padding: 9px 15px;
+      border-radius: 25px;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 18px rgba(186, 230, 253, 0.75);
+    }
+
+    #controles-zoom {
+      position: fixed;
+      bottom: 36px;
+      right: 15px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-zoom {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(186, 230, 253, 0.7);
+      background: rgba(5, 16, 36, 0.75);
+      color: #e0f2fe;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px rgba(125, 211, 252, 0.35);
+    }
+
+    .btn-zoom:active {
+      transform: scale(0.92);
+      background: rgba(56, 189, 248, 0.4);
+    }
+
+    #panel {
+      position: fixed;
+      top: 58px;
+      right: 15px;
+      width: 270px;
+      z-index: 20;
+      background: rgba(5, 16, 36, 0.92);
+      border: 1px solid rgba(186, 230, 253, 0.65);
+      border-radius: 14px;
+      padding: 14px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+      transition: all 0.25s ease;
+    }
+
+    #panel.oculto {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px);
+    }
+
+    #panel h3 {
+      font-size: 14px;
+      text-align: center;
+      color: #e0f2fe;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(186, 230, 253, 0.45);
+      background: rgba(255, 255, 255, 0.08);
+      color: white;
+      margin-bottom: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .btn-foto {
+      display: block;
+      width: 100%;
+      padding: 8px;
+      text-align: center;
+      border: 1px dashed #bae6fd;
+      border-radius: 8px;
+      background: rgba(186, 230, 253, 0.16);
+      color: #f0f9ff;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .btn-azul {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #7dd3fc, #e0f2fe);
+      color: #021226;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    #ayuda-gestos {
+      position: fixed;
+      bottom: 10px;
+      width: 100%;
+      text-align: center;
+      z-index: 10;
+      font-size: 11px;
+      color: rgba(224, 242, 254, 0.6);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="galaxia"></canvas>
+
+  <button id="btn-menu">✨ Agregar texto / imagen</button>
+
+  <div id="controles-zoom">
+    <button class="btn-zoom" id="zoom-in" title="Acercar">+</button>
+    <button class="btn-zoom" id="zoom-out" title="Alejar">−</button>
+  </div>
+
+  <div id="panel" class="oculto">
+    <h3>🩵 Agregar a la Espiral</h3>
+    <input type="text" id="input-frase" placeholder="1. Escribe tu frase aquí..." maxlength="40">
+
+    <label class="btn-foto" id="label-foto" for="input-foto">🖼️ 2. Elegir imagen (opcional)</label>
+    <input type="file" id="input-foto" accept="image/*">
+
+    <button class="btn-azul" id="btn-publicar">➕ Poner en la galaxia</button>
+  </div>
+
+  <div id="ayuda-gestos">Mueve libremente hacia todos los lados • Acércate hasta entrar al corazón</div>
+
+  <script>
+    const canvas = document.getElementById('galaxia');
+    const ctx = canvas.getContext('2d');
+
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    let rotX = 0.46;
+    let rotY = 0.25;
+    let panX = 0;
+    let panY = 0;
+    let zoom = 1.15;
+    let targetZoom = 1.15;
+
+    let arrastrando = false;
+    let modoDesplazar = false;
+    let ultimoX = 0;
+    let ultimoY = 0;
+    let distanciaPellizcoInicial = null;
+    let zoomInicialPellizco = 1.15;
+
+    // 1. CIELO NEGRO CON ESTRELLAS BLANCAS Y CELESTES NÍTIDAS
+    const estrellasFondo = [];
+    for (let i = 0; i < 520; i++) {
+      estrellasFondo.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: Math.random() * 1.9 + 0.5,
+        fase: Math.random() * Math.PI * 2,
+        color: Math.random() > 0.25 ? '#ffffff' : '#bae6fd'
+      });
+    }
+
+    // 2. PLANETAS REALES A LO LEJOS EN EL ESPACIO PROFUNDO
+    const planetasLejanos = [
+      { tipo: 'tierra', xPct: 0.13, yPct: 0.18, r: 22, flotarFase: 0.2 },
+      { tipo: 'luna', xPct: 0.23, yPct: 0.12, r: 10, flotarFase: 1.4 },
+      { tipo: 'jupiter', xPct: 0.85, yPct: 0.20, r: 30, flotarFase: 2.5 },
+      { tipo: 'saturno', xPct: 0.14, yPct: 0.82, r: 20, flotarFase: 3.7 },
+      { tipo: 'marte', xPct: 0.86, yPct: 0.78, r: 15, flotarFase: 4.9 }
+    ];
+
+    function dibujarPlanetaLejano(p, tiempo) {
+      const px = p.xPct * width - rotY * 18 + panX * 0.08;
+      const py = p.yPct * height - rotX * 14 + panY * 0.08 + Math.sin(tiempo * 0.6 + p.flotarFase) * 4;
+      const r = p.r;
+
+      ctx.save();
+
+      if (p.tipo === 'tierra') {
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 18;
+        const grad = ctx.createRadialGradient(px - r * 0.3, py - r * 0.3, r * 0.1, px, py, r);
+        grad.addColorStop(0, '#7dd3fc');
+        grad.addColorStop(0.55, '#0284c7');
+        grad.addColorStop(1, '#082f49');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(110, 231, 183, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(px - r * 0.25, py - r * 0.15, r * 0.45, r * 0.28, 0.4, 0, Math.PI * 2);
+        ctx.ellipse(px + r * 0.3, py + r * 0.25, r * 0.35, r * 0.22, -0.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.beginPath();
+        ctx.ellipse(px, py - r * 0.55, r * 0.5, r * 0.12, 0.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (p.tipo === 'luna') {
+        ctx.shadowColor = '#e2e8f0';
+        ctx.shadowBlur = 12;
+        const grad = ctx.createRadialGradient(px - r * 0.3, py - r * 0.3, r * 0.1, px, py, r);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.65, '#cbd5e1');
+        grad.addColorStop(1, '#334155');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(71, 85, 105, 0.35)';
+        ctx.beginPath();
+        ctx.arc(px - r * 0.25, py - r * 0.1, r * 0.22, 0, Math.PI * 2);
+        ctx.arc(px + r * 0.28, py + r * 0.25, r * 0.16, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.tipo === 'jupiter') {
+        ctx.shadowColor = '#fdba74';
+        ctx.shadowBlur = 16;
+        const grad = ctx.createRadialGradient(px - r * 0.3, py - r * 0.3, r * 0.1, px, py, r);
+        grad.addColorStop(0, '#ffedd5');
+        grad.addColorStop(0.6, '#d97706');
+        grad.addColorStop(1, '#451a03');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(180, 83, 9, 0.45)';
+        ctx.fillRect(px - r, py - r * 0.45, r * 2, r * 0.22);
+        ctx.fillRect(px - r, py + r * 0.12, r * 2, r * 0.26);
+        ctx.fillStyle = 'rgba(254, 243, 199, 0.4)';
+        ctx.fillRect(px - r, py - r * 0.15, r * 2, r * 0.18);
+        ctx.restore();
+      } else if (p.tipo === 'saturno') {
+        ctx.strokeStyle = 'rgba(253, 230, 138, 0.45)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(px, py, r * 2.1, r * 0.55, -0.32, Math.PI, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.shadowColor = '#fde68a';
+        ctx.shadowBlur = 14;
+        const grad = ctx.createRadialGradient(px - r * 0.3, py - r * 0.3, r * 0.1, px, py, r);
+        grad.addColorStop(0, '#fef9c3');
+        grad.addColorStop(0.6, '#eab308');
+        grad.addColorStop(1, '#422006');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(254, 240, 138, 0.8)';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(px, py, r * 2.1, r * 0.55, -0.32, 0, Math.PI);
+        ctx.stroke();
+      } else if (p.tipo === 'marte') {
+        ctx.shadowColor = '#f87171';
+        ctx.shadowBlur = 14;
+        const grad = ctx.createRadialGradient(px - r * 0.3, py - r * 0.3, r * 0.1, px, py, r);
+        grad.addColorStop(0, '#fecaca');
+        grad.addColorStop(0.6, '#dc2626');
+        grad.addColorStop(1, '#450a0a');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    // 3. CORAZÓN HUECO 3D DELGADO Y FINO
+    const corazonParticulas = [];
+    for (let i = 0; i < 2300; i++) {
+      const t = Math.random() * Math.PI * 2;
+      const grosor = 0.91 + Math.random() * 0.09;
+      const escalaBase = 4.6;
+      const x = 16 * Math.pow(Math.sin(t), 3) * grosor * escalaBase;
+      const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * grosor * escalaBase - 25;
+      const z = (Math.random() - 0.5) * 20;
+
+      const coloresCorazon = ['#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc'];
+      corazonParticulas.push({
+        x, y, z,
+        color: coloresCorazon[Math.floor(Math.random() * coloresCorazon.length)],
+        size: Math.random() * 1.6 + 0.6
+      });
+    }
+
+    // 4. EXACTAMENTE 4 BRAZOS ESPIRALES CON ESPESOR 3D
+    const galaxiaParticulas = [];
+    const brazos = 4;
+    const totalParticulas = 11500;
+
+    for (let i = 0; i < totalParticulas; i++) {
+      const progreso = Math.pow(Math.random(), 0.88);
+      const radio = 75 + progreso * 780;
+      const anguloBrazo = ((i % brazos) / brazos) * Math.PI * 2;
+      const giro = radio * 0.0085;
+
+      const anchoBrazo = (0.24 + progreso * 0.28);
+      const dispAngular = (Math.random() - 0.5) * anchoBrazo;
+      const angulo = anguloBrazo + giro + dispAngular;
+
+      const espesorVertical = 55 * (1 - progreso * 0.55) + 18;
+      const altura3D = (Math.random() - 0.5) * espesorVertical + Math.sin(radio * 0.015) * 14 + 35;
+
+      const paleta = ['#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc', '#a5f3fc'];
+      const color = paleta[Math.floor(Math.random() * paleta.length)];
+
+      galaxiaParticulas.push({
+        radio,
+        angulo,
+        y: altura3D,
+        vel: 0.002,
+        color,
+        size: Math.random() * 1.8 + 0.55
+      });
+    }
+
+    const coloresTexto = ['#f0f9ff', '#ffffff', '#bae6fd', '#7dd3fc', '#a5f3fc', '#e0f2fe'];
+    const elementosEspiral = [];
+
+    function proyectar(x, y, z) {
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+      const x1 = x * cosY - z * sinY;
+      const z1 = z * cosY + x * sinY;
+
+      const cosX = Math.cos(rotX);
+      const sinX = Math.sin(rotX);
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = z1 * cosX + y * sinX;
+
+      const fov = 620;
+      const distanciaCamara = 380 / zoom;
+      const prof = fov + z2 + distanciaCamara;
+
+      if (prof <= 15) return { escala: -1 };
+
+      const escala = (fov / prof) * Math.pow(zoom, 0.55);
+      return {
+        x: width / 2 + panX * Math.min(zoom, 3) + x1 * escala,
+        y: height / 2 + panY * Math.min(zoom, 3) + y2 * escala,
+        escala,
+        z: z2
+      };
+    }
+
+    let tiempo = 0;
+    function animar() {
+      tiempo += 0.04;
+      zoom += (targetZoom - zoom) * 0.14;
+
+      ctx.fillStyle = 'rgba(0, 0, 3, 0.45)';
+      ctx.fillRect(0, 0, width, height);
+
+      for (const ef of estrellasFondo) {
+        const alpha = 0.45 + Math.sin(tiempo + ef.fase) * 0.4;
+        ctx.fillStyle = ef.color;
+        ctx.globalAlpha = Math.max(0.2, alpha);
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, ef.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      for (const pl of planetasLejanos) {
+        dibujarPlanetaLejano(pl, tiempo);
+      }
+
+      if (!arrastrando && distanciaPellizcoInicial === null) {
+        rotY += 0.0022;
+      }
+
+      const centro = proyectar(0, -25, 0);
+      if (centro.escala > 0) {
+        const glowR = 140 * centro.escala;
+        const grad = ctx.createRadialGradient(centro.x, centro.y, 5, centro.x, centro.y, glowR);
+        grad.addColorStop(0, 'rgba(186, 230, 253, 0.28)');
+        grad.addColorStop(1, 'rgba(0, 0, 3, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(centro.x, centro.y, glowR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const latido = 1 + Math.sin(tiempo * 2.2) * 0.07;
+
+      // 1. Polvo estelar en 4 brazos con volumen 3D
+      for (const p of galaxiaParticulas) {
+        p.angulo += p.vel;
+        const gx = Math.cos(p.angulo) * p.radio;
+        const gz = Math.sin(p.angulo) * p.radio;
+        const pos = proyectar(gx, p.y, gz);
+        if (pos.escala > 0 && pos.x > -60 && pos.x < width + 60 && pos.y > -60 && pos.y < height + 60) {
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, Math.max(0.55, Math.min(p.size * pos.escala, 14)), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 2. Corazón hueco delgado y brillante
+      for (const c of corazonParticulas) {
+        const pos = proyectar(c.x * latido, c.y * latido, c.z * latido);
+        if (pos.escala > 0 && pos.x > -60 && pos.x < width + 60 && pos.y > -60 && pos.y < height + 60) {
+          ctx.fillStyle = c.color;
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, Math.max(0.65, Math.min(c.size * pos.escala, 14)), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 3. Recuerdos (texto + imagen juntos, solo texto, o solo imagen)
+      const renderItems = [];
+      for (const item of elementosEspiral) {
+        item.angulo += item.vel;
+        const ix = Math.cos(item.angulo) * item.radio;
+        const iz = Math.sin(item.angulo) * item.radio;
+        const pos = proyectar(ix, item.y, iz);
+        if (pos.escala > 0) {
+          renderItems.push({ item, pos });
+        }
+      }
+
+      renderItems.sort((a, b) => b.pos.z - a.pos.z);
+
+      for (const el of renderItems) {
+        ctx.save();
+        ctx.translate(el.pos.x, el.pos.y);
+        ctx.scale(el.pos.escala, el.pos.escala);
+
+        const tieneImagen = el.item.img && el.item.img.complete;
+        const tieneTexto = el.item.contenido && el.item.contenido.length > 0;
+
+        if (tieneImagen && tieneTexto) {
+          // Imagen arriba y frase justo debajo formando un solo recuerdo unido
+          const w = 68;
+          const h = (el.item.img.height / el.item.img.width) * w;
+          ctx.drawImage(el.item.img, -w / 2, -h / 2 - 10, w, h);
+
+          ctx.font = 'bold 14px Segoe UI, sans-serif';
+          ctx.fillStyle = el.item.color;
+          ctx.shadowColor = '#bae6fd';
+          ctx.shadowBlur = 9;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(el.item.contenido, 0, h / 2 - 4);
+        } else if (tieneImagen) {
+          const w = 68;
+          const h = (el.item.img.height / el.item.img.width) * w;
+          ctx.drawImage(el.item.img, -w / 2, -h / 2, w, h);
+        } else if (tieneTexto) {
+          ctx.font = 'bold 15px Segoe UI, sans-serif';
+          ctx.fillStyle = el.item.color;
+          ctx.shadowColor = '#bae6fd';
+          ctx.shadowBlur = 9;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(el.item.contenido, 0, 0);
+        }
+
+        ctx.restore();
+      }
+
+      requestAnimationFrame(animar);
+    }
+
+    // --- CONTROLES DE MOUSE ---
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    canvas.addEventListener('mousedown', (e) => {
+      arrastrando = true;
+      modoDesplazar = (e.button === 2 || e.shiftKey);
+      ultimoX = e.clientX;
+      ultimoY = e.clientY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!arrastrando) return;
+      const dx = e.clientX - ultimoX;
+      const dy = e.clientY - ultimoY;
+      if (modoDesplazar) {
+        panX += dx;
+        panY += dy;
+      } else {
+        rotY += dx * 0.008;
+        rotX += dy * 0.008;
+      }
+      ultimoX = e.clientX;
+      ultimoY = e.clientY;
+    });
+
+    window.addEventListener('mouseup', () => {
+      arrastrando = false;
+      modoDesplazar = false;
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.25 : 0.8;
+      targetZoom = Math.min(Math.max(0.28, targetZoom * factor), 120.0);
+    }, { passive: false });
+
+    // --- CONTROLES TÁCTILES ---
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        arrastrando = true;
+        ultimoX = e.touches[0].clientX;
+        ultimoY = e.touches[0].clientY;
+      } else if (e.touches.length === 2) {
+        arrastrando = false;
+        distanciaPellizcoInicial = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        zoomInicialPellizco = targetZoom;
+        ultimoX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        ultimoY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (e.touches.length === 1 && arrastrando) {
+        const dx = e.touches[0].clientX - ultimoX;
+        const dy = e.touches[0].clientY - ultimoY;
+        rotY += dx * 0.0085;
+        rotX += dy * 0.0085;
+        ultimoX = e.touches[0].clientX;
+        ultimoY = e.touches[0].clientY;
+      } else if (e.touches.length === 2 && distanciaPellizcoInicial !== null) {
+        const distActual = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        const factor = distActual / distanciaPellizcoInicial;
+        targetZoom = Math.min(Math.max(0.28, zoomInicialPellizco * factor), 120.0);
+
+        const centroX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        const centroY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        panX += centroX - ultimoX;
+        panY += centroY - ultimoY;
+        ultimoX = centroX;
+        ultimoY = centroY;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', () => {
+      arrastrando = false;
+      distanciaPellizcoInicial = null;
+    });
+
+    // --- BOTONES + Y - DE ZOOM ---
+    document.getElementById('zoom-in').addEventListener('click', () => {
+      targetZoom = Math.min(targetZoom * 1.5, 120.0);
+    });
+
+    document.getElementById('zoom-out').addEventListener('click', () => {
+      targetZoom = Math.max(targetZoom * 0.67, 0.28);
+    });
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    // --- PANEL PARA UNIR TEXTO + IMAGEN (Y REPETIR CON OTROS) ---
+    const btnMenu = document.getElementById('btn-menu');
+    const panel = document.getElementById('panel');
+    const inputFrase = document.getElementById('input-frase');
+    const inputFoto = document.getElementById('input-foto');
+    const labelFoto = document.getElementById('label-foto');
+    const btnPublicar = document.getElementById('btn-publicar');
+
+    let imagenSeleccionadaURL = null;
+
+    btnMenu.addEventListener('click', () => panel.classList.toggle('oculto'));
+
+    inputFoto.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        imagenSeleccionadaURL = ev.target.result;
+        labelFoto.textContent = '✅ Imagen lista (cambiar)';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    btnPublicar.addEventListener('click', () => {
+      const txt = inputFrase.value.trim();
+      if (!txt && !imagenSeleccionadaURL) return;
+
+      const colorAleatorio = coloresTexto[Math.floor(Math.random() * coloresTexto.length)];
+      let imgObj = null;
+      if (imagenSeleccionadaURL) {
+        imgObj = new Image();
+        imgObj.src = imagenSeleccionadaURL;
+      }
+
+      elementosEspiral.push({
+        contenido: txt,
+        img: imgObj,
+        radio: 130 + Math.random() * 440,
+        angulo: Math.random() * Math.PI * 2,
+        y: 22 + (Math.random() - 0.5) * 26,
+        vel: 0.002,
+        color: colorAleatorio
+      });
+
+      // Limpiar campos para poder agregar el siguiente par de foto + frase
+      inputFrase.value = '';
+      inputFoto.value = '';
+      imagenSeleccionadaURL = null;
+      labelFoto.textContent = '🖼️ 2. Elegir imagen (opcional)';
+    });
+
+    animar();
+  </script>
+</body>
+</html>
