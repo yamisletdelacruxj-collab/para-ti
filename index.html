@@ -186,8 +186,11 @@
       margin-bottom: 10px;
     }
 
-    input[type="text"] {
+    textarea#input-frase {
       width: 100%;
+      min-height: 56px;
+      max-height: 140px;
+      resize: vertical;
       padding: 8px 10px;
       border-radius: 8px;
       border: 1px solid rgba(125, 211, 252, 0.45);
@@ -196,6 +199,56 @@
       margin-bottom: 8px;
       font-size: 13px;
       outline: none;
+      user-select: text;
+    }
+
+    /* SELECTOR DE COLORES PARA TEXTO E IMAGEN */
+    .selector-colores-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      border-radius: 8px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+
+    .selector-colores-titulo {
+      font-size: 11px;
+      color: #bae6fd;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .fila-colores {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .chip-color {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .chip-color.activo {
+      transform: scale(1.18);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
+    }
+
+    .input-color-libre {
+      width: 28px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
     }
 
     .btn-foto {
@@ -382,7 +435,21 @@
 
   <div id="panel" class="oculto">
     <h3>🩵 Editar Galaxia</h3>
-    <input type="text" id="input-frase" placeholder="1. Escribe tu frase aquí..." maxlength="40">
+    <textarea id="input-frase" placeholder="1. Escribe tu frase infinita aquí..."></textarea>
+
+    <!-- SELECTOR DE COLORES PARA LETRAS E IMÁGENES -->
+    <div class="selector-colores-box">
+      <span class="selector-colores-titulo">🎨 Color y brillo (letras e imagen):</span>
+      <div class="fila-colores" id="paleta-colores">
+        <div class="chip-color activo" data-color="#38bdf8" style="background: #38bdf8;" title="Celeste"></div>
+        <div class="chip-color" data-color="#ffffff" style="background: #ffffff;" title="Blanco"></div>
+        <div class="chip-color" data-color="#f472b6" style="background: #f472b6;" title="Rosa"></div>
+        <div class="chip-color" data-color="#facc15" style="background: #facc15;" title="Dorado"></div>
+        <div class="chip-color" data-color="#c084fc" style="background: #c084fc;" title="Morado"></div>
+        <div class="chip-color" data-color="#34d399" style="background: #34d399;" title="Menta"></div>
+        <input type="color" id="input-color-custom" class="input-color-libre" value="#38bdf8" title="Elegir cualquier color">
+      </div>
+    </div>
 
     <label class="btn-foto" id="label-foto" for="input-foto">📁 2. Elegir imagen (Descargas / Archivos)</label>
     <input type="file" id="input-foto" accept=".png,.jpg,.jpeg,.webp,.gif,image/*">
@@ -396,7 +463,6 @@
 
     <div id="lista-agregados"></div>
 
-    <!-- BOTÓN PARA OCULTAR PARA SIEMPRE -->
     <button class="btn-esconder-todo" id="btn-esconder-todo">👁️ Listo (Ocultar para siempre)</button>
   </div>
 
@@ -439,7 +505,7 @@
     // SHADERS WEBGL PARA RENDERIZADO INSTANTÁNEO EN GPU
     const vsSource = `
       attribute vec3 aPos;
-      attribute vec4 aMeta; // x: tipo (0=fondo, 1=galaxia, 2=corazon), y: fase, z: size, w: radio
+      attribute vec4 aMeta;
       attribute vec4 aColor;
 
       uniform float uTime;
@@ -666,8 +732,34 @@
     let arrastrando = false, modoDesplazar = false, itemArrastrado = null;
     let ultimoX = 0, ultimoY = 0, distanciaPellizcoInicial = null, zoomInicialPellizco = 1.15;
 
-    const coloresTexto = ['#0284c7', '#0369a1', '#1d4ed8', '#0ea5e9', '#2563eb'];
     const elementosEspiral = [];
+
+    // FUNCIÓN PARA DIVIDIR TEXTOS INFINITOS EN LÍNEAS LIMPIAS DENTRO DE LA GALAXIA
+    function dividirEnLineas(texto, maxCaracteresPorLinea) {
+      const lineas = [];
+      const parrafos = texto.split('\n');
+      for (const parrafo of parrafos) {
+        const palabras = parrafo.split(' ');
+        let lineaActual = '';
+        for (const palabra of palabras) {
+          if ((lineaActual + ' ' + palabra).trim().length <= maxCaracteresPorLinea) {
+            lineaActual = (lineaActual + ' ' + palabra).trim();
+          } else {
+            if (lineaActual) lineas.push(lineaActual);
+            if (palabra.length > maxCaracteresPorLinea) {
+              for (let i = 0; i < palabra.length; i += maxCaracteresPorLinea) {
+                lineas.push(palabra.slice(i, i + maxCaracteresPorLinea));
+              }
+              lineaActual = '';
+            } else {
+              lineaActual = palabra;
+            }
+          }
+        }
+        if (lineaActual) lineas.push(lineaActual);
+      }
+      return lineas;
+    }
 
     let estrellaFugaz = null;
     function crearEstrellaFugaz() {
@@ -701,7 +793,7 @@
       for (let i = elementosEspiral.length - 1; i >= 0; i--) {
         const item = elementosEspiral[i];
         if (!item.ultimaPos) continue;
-        const radioHit = Math.max(42, 48 * item.ultimaPos.escala);
+        const radioHit = Math.max(45, 52 * item.ultimaPos.escala);
         if (Math.hypot(px - item.ultimaPos.x, py - item.ultimaPos.y) <= radioHit) return item;
       }
       return null;
@@ -796,36 +888,52 @@
           ctx.scale(el.pos.escala, el.pos.escala);
 
           const tieneImg = el.item.img && el.item.img.complete;
-          const tieneTxt = el.item.contenido && el.item.contenido.length > 0;
+          const lineas = el.item.lineas || [];
+          const tieneTxt = lineas.length > 0;
+          const colorElegido = el.item.color || '#38bdf8';
 
           if (tieneImg) {
             const w = 68;
             const h = (el.item.img.height / el.item.img.width) * w;
             const yImg = tieneTxt ? -h / 2 - 10 : -h / 2;
-            ctx.shadowColor = '#38bdf8';
-            ctx.shadowBlur = 14;
+
+            // Brillo suave alrededor de la imagen con el color elegido
+            ctx.shadowColor = colorElegido;
+            ctx.shadowBlur = 11;
             ctx.drawImage(el.item.img, -w / 2, yImg, w, h);
+
             if (tieneTxt) {
               ctx.font = 'bold 14px Segoe UI, sans-serif';
               ctx.textAlign = 'center';
               ctx.textBaseline = 'top';
-              ctx.strokeStyle = '#bae6fd';
-              ctx.lineWidth = 2.2;
-              ctx.strokeText(el.item.contenido, 0, h / 2 - 4);
-              ctx.fillStyle = el.item.color;
-              ctx.fillText(el.item.contenido, 0, h / 2 - 4);
+              ctx.shadowColor = colorElegido;
+              ctx.shadowBlur = 9;
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+              ctx.lineWidth = 2.0;
+
+              for (let l = 0; l < lineas.length; l++) {
+                const posYLinea = (h / 2 - 4) + l * 17;
+                ctx.strokeText(lineas[l], 0, posYLinea);
+                ctx.fillStyle = colorElegido;
+                ctx.fillText(lineas[l], 0, posYLinea);
+              }
             }
           } else if (tieneTxt) {
             ctx.font = 'bold 15px Segoe UI, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.shadowColor = '#7dd3fc';
-            ctx.shadowBlur = 12;
-            ctx.strokeStyle = '#bae6fd';
-            ctx.lineWidth = 2.2;
-            ctx.strokeText(el.item.contenido, 0, 0);
-            ctx.fillStyle = el.item.color;
-            ctx.fillText(el.item.contenido, 0, 0);
+            ctx.shadowColor = colorElegido;
+            ctx.shadowBlur = 10;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+            ctx.lineWidth = 2.0;
+
+            const altoTotal = (lineas.length - 1) * 18;
+            for (let l = 0; l < lineas.length; l++) {
+              const posYLinea = -altoTotal / 2 + l * 18;
+              ctx.strokeText(lineas[l], 0, posYLinea);
+              ctx.fillStyle = colorElegido;
+              ctx.fillText(lineas[l], 0, posYLinea);
+            }
           }
           ctx.restore();
         }
@@ -953,6 +1061,25 @@
     const btnEsconderTodo = document.getElementById('btn-esconder-todo');
     const ayudaGestos = document.getElementById('ayuda-gestos');
 
+    // LÓGICA DEL SELECTOR DE COLORES
+    const chipsColor = document.querySelectorAll('.chip-color');
+    const inputColorCustom = document.getElementById('input-color-custom');
+    let colorSeleccionado = '#38bdf8';
+
+    chipsColor.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        chipsColor.forEach((c) => c.classList.remove('activo'));
+        chip.classList.add('activo');
+        colorSeleccionado = chip.dataset.color;
+        inputColorCustom.value = colorSeleccionado;
+      });
+    });
+
+    inputColorCustom.addEventListener('input', (e) => {
+      chipsColor.forEach((c) => c.classList.remove('activo'));
+      colorSeleccionado = e.target.value;
+    });
+
     let imagenOriginalURL = null;
 
     btnMenu.addEventListener('click', () => panel.classList.toggle('oculto'));
@@ -985,6 +1112,10 @@
 
         const info = document.createElement('div');
         info.className = 'item-info';
+
+        const puntoColor = document.createElement('span');
+        puntoColor.style.cssText = `width: 10px; height: 10px; border-radius: 50%; background: ${el.color}; flex-shrink: 0;`;
+        info.appendChild(puntoColor);
 
         if (el.imgURL) {
           const mini = document.createElement('img');
@@ -1035,8 +1166,9 @@
       const txt = inputFrase.value.trim();
       if (!txt && !imagenOriginalURL) return;
 
-      const colorAleatorio = coloresTexto[Math.floor(Math.random() * coloresTexto.length)];
       const quitarFondo = checkQuitarFondo.checked;
+      const colorActual = colorSeleccionado;
+      const lineasTexto = txt ? dividirEnLineas(txt, 28) : [];
 
       const finalizarPublicacion = (urlFinal) => {
         let imgObj = null;
@@ -1044,6 +1176,7 @@
 
         elementosEspiral.push({
           contenido: txt,
+          lineas: lineasTexto,
           img: imgObj,
           imgURL: urlFinal,
           radio: 110 + Math.random() * 380,
@@ -1052,7 +1185,7 @@
           offsetX: 0,
           offsetY: 0,
           vel: 0.002,
-          color: colorAleatorio
+          color: colorActual
         });
 
         actualizarListaAgregados();
