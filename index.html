@@ -458,7 +458,7 @@
     let distanciaPellizcoInicial = null;
     let zoomInicialPellizco = 1.15;
 
-    // 1. ESTRELLAS NÍTIDAS DEL FONDO AZUL NOCHE OSCURO (TU DISEÑO ORIGINAL)
+    // 1. ESTRELLAS NÍTIDAS DEL FONDO AZUL NOCHE OSCURO (TU DISEÑO ORIGINAL EXACTO)
     const estrellasFondo = [];
     for (let i = 0; i < 420; i++) {
       estrellasFondo.push({
@@ -470,7 +470,7 @@
       });
     }
 
-    // SOLO 1 ESTRELLA FUGAZ CADA 25 SEGUNDOS (TU DISEÑO ORIGINAL)
+    // SOLO 1 ESTRELLA FUGAZ CADA 25 SEGUNDOS (TU DISEÑO ORIGINAL EXACTO)
     let estrellaFugaz = null;
 
     function crearEstrellaFugaz() {
@@ -564,7 +564,7 @@
       }
     }
 
-    // 2. CORAZÓN UN POCO MÁS GORDITO (TU DISEÑO ORIGINAL EXACTO)
+    // 2. CORAZÓN HUECO CON CONTORNO GORDITO (TU DISEÑO ORIGINAL EXACTO)
     const corazonParticulas = [];
     for (let i = 0; i < 3100; i++) {
       const t = Math.random() * Math.PI * 2;
@@ -718,7 +718,7 @@
       tiempo += 0.04;
       zoom += (targetZoom - zoom) * 0.14;
 
-      // Fondo azul noche oscuro suave (#030914) + tenue luz ambiental azul noche (TU DISEÑO ORIGINAL)
+      // Fondo azul noche oscuro suave (#030914) + tenue luz ambiental azul noche
       ctx.fillStyle = 'rgba(3, 9, 20, 0.60)';
       ctx.fillRect(0, 0, width, height);
 
@@ -761,7 +761,7 @@
       }
       ctx.globalAlpha = 1;
 
-      // 2. Corazón un poco más gordito con brillo saliendo de cada bolita
+      // 2. Corazón hueco gordito con brillo saliendo de cada bolita
       for (const c of corazonParticulas) {
         const yFlotanteC = c.y * latido + Math.sin(tiempo * 1.1 + c.faseFlotar) * 1.8;
         const pos = proyectar(c.x * latido, yFlotanteC, c.z * latido);
@@ -1052,16 +1052,20 @@
     const listaAgregados = document.getElementById('lista-agregados');
     const btnEsconderTodo = document.getElementById('btn-esconder-todo');
     const zonaSecretaMenu = document.getElementById('zona-secreta-menu');
+    const ayudaGestos = document.getElementById('ayuda-gestos');
 
     let imagenOriginalURL = null;
 
     btnMenu.addEventListener('click', () => panel.classList.toggle('oculto'));
 
+    // OCULTA EL PANEL, EL BOTÓN SUPERIOR Y EL TEXTO DE AYUDA AL TERMINAR
     btnEsconderTodo.addEventListener('click', () => {
       panel.classList.add('oculto');
       btnMenu.classList.add('modo-oculto');
+      ayudaGestos.style.display = 'none';
     });
 
+    // 3 TOQUES EN LA ESQUINA SUPERIOR DERECHA PARA VOLVER A EDITAR
     let toquesSecretos = 0;
     let tiempoToqueSecreto = null;
 
@@ -1072,15 +1076,20 @@
 
       if (toquesSecretos >= 3) {
         btnMenu.classList.remove('modo-oculto');
+        ayudaGestos.style.display = 'block';
         toquesSecretos = 0;
       }
     });
 
+    // TECLA "M" EN PC PARA MOSTRAR/OCULTAR
     window.addEventListener('keydown', (e) => {
       if (e.key.toLowerCase() === 'm' && document.activeElement !== inputFrase) {
         btnMenu.classList.toggle('modo-oculto');
         if (btnMenu.classList.contains('modo-oculto')) {
           panel.classList.add('oculto');
+          ayudaGestos.style.display = 'none';
+        } else {
+          ayudaGestos.style.display = 'block';
         }
       }
     });
