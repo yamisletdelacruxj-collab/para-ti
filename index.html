@@ -440,7 +440,7 @@
       });
     }
 
-    // 3. 4 BRAZOS CON LAS BOLITAS BAJADAS (SOLO UN POQUITO LEVANTADAS, NADA ALTO)
+    // 3. 4 BRAZOS BAJADOS A LA BASE DEL CORAZÓN (CON FLOTACIÓN SUTIL PARA QUE NO TAPEN EL CORAZÓN)
     const galaxiaParticulas = [];
     const brazos = 4;
     const totalParticulas = 11800;
@@ -465,11 +465,11 @@
       const dispAngular = g1 * anchoCinta;
       const angulo = anguloBrazo + giro + dispAngular;
 
-      // Bajado: solo un poquito levantadas (de 54 a 24) para que floten suave sin subirse mucho
+      // Bajados a y=46 (justo debajo de la punta del corazón) con dispersión vertical muy suave
       const gVertical = (Math.random() + Math.random() - 1);
-      const espesor3D = 24 - progreso * 6;
-      const oleaje3D = Math.sin(radio * 0.015 + brazoIdx * 1.6) * 5 + Math.cos(angulo * 2) * 3;
-      const altura3D = 12 + gVertical * espesor3D + oleaje3D;
+      const espesor3D = 14 - progreso * 4;
+      const oleaje3D = Math.sin(radio * 0.015 + brazoIdx * 1.6) * 3 + Math.cos(angulo * 2) * 2;
+      const altura3D = 46 + gVertical * espesor3D + oleaje3D;
 
       galaxiaParticulas.push({
         radio,
@@ -477,7 +477,7 @@
         y: altura3D,
         vel: 0.002,
         faseFlotar: Math.random() * Math.PI * 2,
-        amplitudFlotar: 1.5 + Math.random() * 2.5,
+        amplitudFlotar: 1.0 + Math.random() * 1.5,
         color: paleta[Math.floor(Math.random() * paleta.length)],
         size: Math.random() * 1.05 + 0.4,
         alpha: 0.78 + Math.random() * 0.22
@@ -485,12 +485,12 @@
       creadas++;
     }
 
-    // Bolitas chiquitas sueltas bajadas también (solo flotan un poquito)
+    // Bolitas chiquitas sueltas bajadas también
     for (let i = 0; i < 850; i++) {
       const progreso = Math.pow(Math.random(), 0.88);
       const radio = 95 + progreso * 500;
       const angulo = Math.random() * Math.PI * 2;
-      const altura3D = 12 + (Math.random() - 0.5) * 32;
+      const altura3D = 46 + (Math.random() - 0.5) * 22;
 
       galaxiaParticulas.push({
         radio,
@@ -498,7 +498,7 @@
         y: altura3D,
         vel: 0.002,
         faseFlotar: Math.random() * Math.PI * 2,
-        amplitudFlotar: 1.5 + Math.random() * 3.0,
+        amplitudFlotar: 1.0 + Math.random() * 1.8,
         color: paleta[Math.floor(Math.random() * paleta.length)],
         size: Math.random() * 0.65 + 0.3,
         alpha: 0.55 + Math.random() * 0.35
@@ -610,7 +610,7 @@
         rotY += 0.0022;
       }
 
-      // 1. Los 4 brazos con las bolitas bajadas flotando un poquito
+      // 1. Los 4 brazos bajados en la base del corazón
       for (const p of galaxiaParticulas) {
         p.angulo += p.vel;
         const gx = Math.cos(p.angulo) * p.radio;
@@ -949,7 +949,7 @@
           imgURL: urlFinal,
           radio: 110 + Math.random() * 380,
           angulo: Math.random() * Math.PI * 2,
-          y: 12 + (Math.random() - 0.5) * 22,
+          y: 38 + (Math.random() - 0.5) * 16,
           vel: 0.002,
           color: colorAleatorio
         });
