@@ -157,6 +157,30 @@
       background: rgba(56, 189, 248, 0.45);
     }
 
+    /* BOTÓN DISCRETO PARA PAUSAR O REANUDAR LA MÚSICA */
+    #btn-audio-toggle {
+      position: fixed;
+      bottom: 36px;
+      left: 15px;
+      z-index: 20;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(186, 230, 253, 0.65);
+      background: rgba(5, 16, 36, 0.8);
+      color: #e0f2fe;
+      font-size: 16px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px rgba(125, 211, 252, 0.35);
+    }
+
+    #btn-audio-toggle:active {
+      transform: scale(0.92);
+    }
+
     #panel {
       position: fixed;
       top: 58px;
@@ -202,7 +226,6 @@
       user-select: text;
     }
 
-    /* SELECTOR DE COLORES PARA TEXTO E IMAGEN */
     .selector-colores-box {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(125, 211, 252, 0.25);
@@ -260,6 +283,21 @@
       border-radius: 8px;
       background: rgba(56, 189, 248, 0.16);
       color: #e0f2fe;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .btn-musica {
+      display: block;
+      width: 100%;
+      padding: 8px;
+      text-align: center;
+      border: 1px dashed #c084fc;
+      border-radius: 8px;
+      background: rgba(192, 132, 252, 0.14);
+      color: #f3e8ff;
       font-weight: bold;
       font-size: 12px;
       cursor: pointer;
@@ -414,6 +452,9 @@
 </head>
 <body>
 
+  <!-- REPRODUCTOR DE MÚSICA OCULTO EN BUCLE -->
+  <audio id="reproductor-musica" loop preload="auto"></audio>
+
   <!-- PANTALLA DE ENTRADA TRANSPARENTE SOBRE EL ESPACIO -->
   <div id="pantalla-inicio">
     <div id="titulo-inicio">PARA TI</div>
@@ -428,6 +469,9 @@
 
   <button id="btn-menu">✨ Agregar / Eliminar</button>
 
+  <!-- BOTÓN DISCRETO DE MÚSICA (APARECE CUANDO PONES UNA CANCIÓN) -->
+  <button id="btn-audio-toggle" title="Pausar / Reanudar música">🔊</button>
+
   <div id="controles-zoom">
     <button class="btn-zoom" id="zoom-in" title="Acercar">+</button>
     <button class="btn-zoom" id="zoom-out" title="Alejar">−</button>
@@ -437,7 +481,6 @@
     <h3>🩵 Editar Galaxia</h3>
     <textarea id="input-frase" placeholder="1. Escribe tu frase infinita aquí..."></textarea>
 
-    <!-- SELECTOR DE COLORES PARA LETRAS E IMÁGENES -->
     <div class="selector-colores-box">
       <span class="selector-colores-titulo">🎨 Color y brillo (letras e imagen):</span>
       <div class="fila-colores" id="paleta-colores">
@@ -461,6 +504,10 @@
 
     <button class="btn-azul" id="btn-publicar">➕ Poner en la galaxia</button>
 
+    <!-- BOTÓN PARA PONER MÚSICA -->
+    <label class="btn-musica" id="label-musica" for="input-musica" style="margin-top: 10px;">🎵 Poner música (Elegir canción)</label>
+    <input type="file" id="input-musica" accept="audio/*">
+
     <div id="lista-agregados"></div>
 
     <button class="btn-esconder-todo" id="btn-esconder-todo">👁️ Listo (Ocultar para siempre)</button>
@@ -469,6 +516,35 @@
   <div id="ayuda-gestos">Mueve libremente hacia todos los lados • Acércate hasta entrar al corazón</div>
 
   <script>
+    const reproductorMusica = document.getElementById('reproductor-musica');
+    const btnAudioToggle = document.getElementById('btn-audio-toggle');
+    const inputMusica = document.getElementById('input-musica');
+    const labelMusica = document.getElementById('label-musica');
+
+    // SELECCIÓN DE CANCIÓN DESDE ARCHIVOS
+    inputMusica.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const audioURL = URL.createObjectURL(file);
+      reproductorMusica.src = audioURL;
+      reproductorMusica.volume = 0.65;
+      reproductorMusica.play().catch(() => {});
+      labelMusica.textContent = '🎵 ' + file.name.slice(0, 22);
+      btnAudioToggle.style.display = 'flex';
+      btnAudioToggle.textContent = '🔊';
+    });
+
+    // PAUSAR O REANUDAR CON EL BOTÓN INFERIOR IZQUIERDO
+    btnAudioToggle.addEventListener('click', () => {
+      if (reproductorMusica.paused) {
+        reproductorMusica.play();
+        btnAudioToggle.textContent = '🔊';
+      } else {
+        reproductorMusica.pause();
+        btnAudioToggle.textContent = '🔇';
+      }
+    });
+
     const pantallaInicio = document.getElementById('pantalla-inicio');
     const btnEntrarRojo = document.getElementById('btn-entrar-rojo');
     let juegoIniciado = false;
@@ -476,6 +552,10 @@
 
     btnEntrarRojo.addEventListener('click', () => {
       juegoIniciado = true;
+      if (reproductorMusica.src && reproductorMusica.paused) {
+        reproductorMusica.play().catch(() => {});
+        btnAudioToggle.textContent = '🔊';
+      }
       pantallaInicio.classList.add('desaparecer');
       setTimeout(() => pantallaInicio.remove(), 1450);
     });
@@ -734,7 +814,6 @@
 
     const elementosEspiral = [];
 
-    // FUNCIÓN PARA DIVIDIR TEXTOS INFINITOS EN LÍNEAS LIMPIAS DENTRO DE LA GALAXIA
     function dividirEnLineas(texto, maxCaracteresPorLinea) {
       const lineas = [];
       const parrafos = texto.split('\n');
@@ -897,7 +976,6 @@
             const h = (el.item.img.height / el.item.img.width) * w;
             const yImg = tieneTxt ? -h / 2 - 10 : -h / 2;
 
-            // Brillo suave alrededor de la imagen con el color elegido
             ctx.shadowColor = colorElegido;
             ctx.shadowBlur = 11;
             ctx.drawImage(el.item.img, -w / 2, yImg, w, h);
@@ -1061,7 +1139,6 @@
     const btnEsconderTodo = document.getElementById('btn-esconder-todo');
     const ayudaGestos = document.getElementById('ayuda-gestos');
 
-    // LÓGICA DEL SELECTOR DE COLORES
     const chipsColor = document.querySelectorAll('.chip-color');
     const inputColorCustom = document.getElementById('input-color-custom');
     let colorSeleccionado = '#38bdf8';
