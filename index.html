@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Galaxia Celeste 🩵</title>
+  <title>Para Ti 🩵</title>
   <style>
     * {
       box-sizing: border-box;
@@ -14,7 +14,7 @@
 
     body {
       overflow: hidden;
-      background-color: #030914;
+      background-color: #020611;
       color: white;
       user-select: none;
       touch-action: none;
@@ -27,13 +27,79 @@
       z-index: 1;
     }
 
+    /* PANTALLA DE INICIO TIPO JUEGO */
+    #pantalla-inicio {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at center, #08152e 0%, #020611 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    #pantalla-inicio.desaparecer {
+      opacity: 0;
+      transform: scale(1.08);
+      pointer-events: none;
+    }
+
+    #titulo-inicio {
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      color: #ffffff;
+      text-shadow: 0 0 15px rgba(239, 68, 68, 0.8), 0 0 35px rgba(125, 211, 252, 0.6);
+      animation: flotarTitulo 2.5s ease-in-out infinite;
+    }
+
+    @keyframes flotarTitulo {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    #btn-entrar-rojo {
+      width: 115px;
+      height: 115px;
+      border-radius: 50%;
+      border: 4px solid #fca5a5;
+      background: radial-gradient(circle at 35% 35%, #f87171, #dc2626 60%, #7f1d1d 100%);
+      color: white;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(239, 68, 68, 0.85), 0 0 60px rgba(220, 38, 38, 0.5), inset 0 -6px 12px rgba(0, 0, 0, 0.4);
+      animation: latidoBoton 1.4s infinite;
+      transition: transform 0.15s ease;
+    }
+
+    #btn-entrar-rojo:active {
+      transform: scale(0.9);
+    }
+
+    @keyframes latidoBoton {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 25px rgba(239, 68, 68, 0.85), 0 0 55px rgba(220, 38, 38, 0.45); }
+      50% { transform: scale(1.08); box-shadow: 0 0 38px rgba(248, 113, 113, 1), 0 0 80px rgba(239, 68, 68, 0.75); }
+    }
+
+    #subtitulo-inicio {
+      font-size: 12px;
+      color: rgba(186, 230, 253, 0.65);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
     #luz-inferior {
       position: fixed;
       bottom: 0;
       left: 0;
       width: 100%;
-      height: 45px;
-      background: linear-gradient(to top, rgba(56, 189, 248, 0.14), transparent);
+      height: 55px;
+      background: linear-gradient(to top, rgba(56, 189, 248, 0.18), transparent);
       pointer-events: none;
       z-index: 5;
     }
@@ -52,7 +118,25 @@
       font-size: 12px;
       cursor: pointer;
       backdrop-filter: blur(8px);
-      box-shadow: 0 0 18px rgba(125, 211, 252, 0.7);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.75);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    #btn-menu.modo-oculto {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.8);
+    }
+
+    /* ZONA INVISIBLE SECRETA EN LA ESQUINA SUPERIOR DERECHA PARA REACTIVAR EL MENÚ */
+    #zona-secreta-menu {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 75px;
+      height: 75px;
+      z-index: 15;
+      background: transparent;
     }
 
     #controles-zoom {
@@ -79,7 +163,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 12px rgba(125, 211, 252, 0.4);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
     }
 
     .btn-zoom:active {
@@ -91,7 +175,7 @@
       position: fixed;
       top: 58px;
       right: 15px;
-      width: 285px;
+      width: 295px;
       max-height: 78vh;
       overflow-y: auto;
       z-index: 20;
@@ -177,6 +261,25 @@
       cursor: pointer;
     }
 
+    .btn-esconder-todo {
+      width: 100%;
+      margin-top: 12px;
+      padding: 8px;
+      border: 1px solid rgba(186, 230, 253, 0.35);
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #bae6fd;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-esconder-todo:hover {
+      background: rgba(56, 189, 248, 0.22);
+      color: #ffffff;
+    }
+
     input[type="file"] {
       display: none;
     }
@@ -187,20 +290,26 @@
       padding-top: 10px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     .item-lista {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      flex-direction: column;
+      gap: 6px;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(125, 211, 252, 0.25);
       border-radius: 8px;
-      padding: 6px 8px;
+      padding: 7px 8px;
       font-size: 12px;
       color: #e0f2fe;
+    }
+
+    .item-fila-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
     }
 
     .item-info {
@@ -220,21 +329,38 @@
       flex-shrink: 0;
     }
 
+    .controles-mover {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .btn-mover {
+      flex: 1;
+      background: rgba(56, 189, 248, 0.2);
+      color: #bae6fd;
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      border-radius: 5px;
+      padding: 3px 0;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .btn-mover:active {
+      background: rgba(56, 189, 248, 0.5);
+    }
+
     .btn-eliminar {
       background: rgba(239, 68, 68, 0.25);
       color: #fca5a5;
       border: 1px solid rgba(248, 113, 113, 0.5);
       border-radius: 6px;
-      padding: 4px 8px;
+      padding: 3px 7px;
       font-size: 11px;
       font-weight: bold;
       cursor: pointer;
       flex-shrink: 0;
-    }
-
-    .btn-eliminar:hover {
-      background: rgba(239, 68, 68, 0.45);
-      color: #ffffff;
     }
 
     #ayuda-gestos {
@@ -244,15 +370,25 @@
       text-align: center;
       z-index: 10;
       font-size: 11px;
-      color: rgba(186, 230, 253, 0.65);
+      color: rgba(186, 230, 253, 0.7);
       pointer-events: none;
     }
   </style>
 </head>
 <body>
 
+  <!-- PANTALLA DE ENTRADA TIPO JUEGO -->
+  <div id="pantalla-inicio">
+    <div id="titulo-inicio">PARA TI</div>
+    <button id="btn-entrar-rojo">START</button>
+    <div id="subtitulo-inicio">Presiona el botón rojo</div>
+  </div>
+
   <canvas id="galaxia"></canvas>
   <div id="luz-inferior"></div>
+
+  <!-- ZONA INVISIBLE PARA VOLVER A MOSTRAR EL BOTÓN CON 3 TOQUES -->
+  <div id="zona-secreta-menu"></div>
 
   <button id="btn-menu">✨ Agregar / Eliminar</button>
 
@@ -276,13 +412,29 @@
     <button class="btn-azul" id="btn-publicar">➕ Poner en la galaxia</button>
 
     <div id="lista-agregados"></div>
+
+    <!-- BOTÓN DISCRETO PARA OCULTAR TODO EL MENÚ AL TERMINAR -->
+    <button class="btn-esconder-todo" id="btn-esconder-todo">👁️ Listo (Ocultar menú)</button>
   </div>
 
   <div id="ayuda-gestos">Mueve libremente hacia todos los lados • Acércate hasta entrar al corazón</div>
 
   <script>
+    // LÓGICA DE ENTRADA TIPO JUEGO
+    const pantallaInicio = document.getElementById('pantalla-inicio');
+    const btnEntrarRojo = document.getElementById('btn-entrar-rojo');
+    let juegoIniciado = false;
+
+    btnEntrarRojo.addEventListener('click', () => {
+      juegoIniciado = true;
+      pantallaInicio.classList.add('desaparecer');
+      setTimeout(() => {
+        pantallaInicio.style.display = 'none';
+      }, 850);
+    });
+
     const canvas = document.getElementById('galaxia');
-    const ctx = canvas.getContext('2d', { alpha: false });
+    const ctx = canvas.getContext('2d');
 
     let width = canvas.width = window.innerWidth;
     let height = canvas.height = window.innerHeight;
@@ -296,179 +448,141 @@
 
     let arrastrando = false;
     let modoDesplazar = false;
+    let itemArrastrado = null;
     let ultimoX = 0;
     let ultimoY = 0;
     let distanciaPellizcoInicial = null;
     let zoomInicialPellizco = 1.15;
 
-    // --- CACHE DE SPRITES PARA 60 FPS FLUIDOS (ELIMINA EL LAG) ---
-    const spritesBrillo = {};
-    function obtenerSpriteBrillo(color) {
-      if (spritesBrillo[color]) return spritesBrillo[color];
-      const sp = document.createElement('canvas');
-      const sz = 32;
-      sp.width = sz;
-      sp.height = sz;
-      const sctx = sp.getContext('2d');
-      const mid = sz / 2;
-      const g = sctx.createRadialGradient(mid, mid, mid * 0.12, mid, mid, mid);
-      g.addColorStop(0, '#ffffff');
-      g.addColorStop(0.42, color);
-      g.addColorStop(1, 'rgba(56, 189, 248, 0)');
-      sctx.fillStyle = g;
-      sctx.beginPath();
-      sctx.arc(mid, mid, mid, 0, Math.PI * 2);
-      sctx.fill();
-      spritesBrillo[color] = sp;
-      return sp;
-    }
-
-    function dibujarBolitaConBrilloPropio(x, y, r, color, alpha) {
-      ctx.globalAlpha = alpha;
-      if (r >= 1.1) {
-        const sp = obtenerSpriteBrillo(color);
-        const diam = r * 4.2;
-        ctx.drawImage(sp, x - diam * 0.5, y - diam * 0.5, diam, diam);
-      } else {
-        ctx.fillStyle = color;
-        ctx.fillRect(x - r, y - r, r * 2, r * 2);
-      }
-    }
-
-    // 1. ESTRELLAS NÍTIDAS DEL FONDO AZUL NOCHE OSCURO
+    // 1. ESTRELLAS CON DESTELLOS DE CRUZ EN LAS MÁS BRILLANTES
     const estrellasFondo = [];
-    for (let i = 0; i < 380; i++) {
+    for (let i = 0; i < 480; i++) {
+      const esBrillante = Math.random() < 0.08;
       estrellasFondo.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        size: Math.random() * 1.6 + 0.45,
+        size: esBrillante ? (Math.random() * 1.4 + 1.4) : (Math.random() * 1.3 + 0.4),
         fase: Math.random() * Math.PI * 2,
-        color: Math.random() > 0.25 ? '#ffffff' : '#bae6fd'
+        brillante: esBrillante,
+        color: Math.random() > 0.3 ? '#ffffff' : '#7dd3fc'
       });
     }
 
-    // SOLO 1 ESTRELLA FUGAZ CADA 25 SEGUNDOS
+    // ESTRELLA FUGAZ
     let estrellaFugaz = null;
-
     function crearEstrellaFugaz() {
-      if (estrellaFugaz) return;
-
+      if (estrellaFugaz || !juegoIniciado) return;
       const desdeIzq = Math.random() > 0.5;
       const inicioX = desdeIzq ? -60 : width + 60;
       const inicioY = height * (0.08 + Math.random() * 0.20);
       const velocidad = (width / 110) + 5.8;
-      const angulo = desdeIzq
-        ? (0.20 + Math.random() * 0.14)
-        : (Math.PI - (0.20 + Math.random() * 0.14));
+      const angulo = desdeIzq ? (0.20 + Math.random() * 0.14) : (Math.PI - (0.20 + Math.random() * 0.14));
 
       estrellaFugaz = {
         x: inicioX,
         y: inicioY,
         vx: Math.cos(angulo) * velocidad,
         vy: Math.sin(angulo) * velocidad,
-        longitudCola: Math.min(250, width * 0.23),
+        longitudCola: Math.min(260, width * 0.24),
         chispas: []
       };
     }
-
-    setInterval(crearEstrellaFugaz, 25000);
+    setInterval(crearEstrellaFugaz, 22000);
 
     function actualizarYDibujarEstrellaFugaz() {
       if (!estrellaFugaz) return;
-
       const ef = estrellaFugaz;
       ef.x += ef.vx;
       ef.y += ef.vy;
 
-      if (Math.random() > 0.3) {
+      if (Math.random() > 0.25) {
         ef.chispas.push({
           x: ef.x + (Math.random() - 0.5) * 6,
           y: ef.y + (Math.random() - 0.5) * 6,
           vida: 1,
-          size: Math.random() * 1.8 + 0.6
+          size: Math.random() * 2.0 + 0.6
         });
       }
 
       const mag = Math.hypot(ef.vx, ef.vy);
-      const dirX = ef.vx / mag;
-      const dirY = ef.vy / mag;
-
-      const colaX = ef.x - dirX * ef.longitudCola;
-      const colaY = ef.y - dirY * ef.longitudCola;
+      const colaX = ef.x - (ef.vx / mag) * ef.longitudCola;
+      const colaY = ef.y - (ef.vy / mag) * ef.longitudCola;
 
       ctx.save();
-
+      ctx.globalCompositeOperation = 'lighter';
       const gradCola = ctx.createLinearGradient(ef.x, ef.y, colaX, colaY);
       gradCola.addColorStop(0, 'rgba(255, 255, 255, 1)');
-      gradCola.addColorStop(0.25, 'rgba(254, 249, 195, 0.85)');
-      gradCola.addColorStop(0.65, 'rgba(253, 224, 71, 0.32)');
+      gradCola.addColorStop(0.25, 'rgba(186, 230, 253, 0.9)');
+      gradCola.addColorStop(0.65, 'rgba(56, 189, 248, 0.35)');
       gradCola.addColorStop(1, 'rgba(255, 255, 255, 0)');
 
       ctx.strokeStyle = gradCola;
-      ctx.lineWidth = 3.1;
+      ctx.lineWidth = 3.2;
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(ef.x, ef.y);
       ctx.lineTo(colaX, colaY);
       ctx.stroke();
 
-      const glow = ctx.createRadialGradient(ef.x, ef.y, 0.5, ef.x, ef.y, 15);
+      const glow = ctx.createRadialGradient(ef.x, ef.y, 0.5, ef.x, ef.y, 18);
       glow.addColorStop(0, 'rgba(255, 255, 255, 1)');
-      glow.addColorStop(0.4, 'rgba(254, 240, 138, 0.8)');
-      glow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      glow.addColorStop(0.4, 'rgba(125, 211, 252, 0.85)');
+      glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
       ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(ef.x, ef.y, 15, 0, Math.PI * 2);
+      ctx.arc(ef.x, ef.y, 18, 0, Math.PI * 2);
       ctx.fill();
 
       for (let i = ef.chispas.length - 1; i >= 0; i--) {
         const ch = ef.chispas[i];
         ch.vida -= 0.035;
-        if (ch.vida <= 0) {
-          ef.chispas.splice(i, 1);
-          continue;
-        }
-        ctx.fillStyle = `rgba(254, 249, 195, ${ch.vida})`;
+        if (ch.vida <= 0) { ef.chispas.splice(i, 1); continue; }
+        ctx.fillStyle = `rgba(186, 230, 253, ${ch.vida})`;
         ctx.beginPath();
         ctx.arc(ch.x, ch.y, ch.size * ch.vida, 0, Math.PI * 2);
         ctx.fill();
       }
-
       ctx.restore();
 
-      if (ef.x < -350 || ef.x > width + 350 || ef.y > height + 350) {
-        estrellaFugaz = null;
-      }
+      if (ef.x < -350 || ef.x > width + 350 || ef.y > height + 350) estrellaFugaz = null;
     }
 
-    // 2. CORAZÓN UN POCO MÁS GORDITO
+    // 2. CORAZÓN 3D CON VOLUMEN ESFÉRICO REAL Y NÚCLEO LUMINOSO
     const corazonParticulas = [];
-    for (let i = 0; i < 2700; i++) {
+    for (let i = 0; i < 3800; i++) {
       const t = Math.random() * Math.PI * 2;
-      const grosor = 0.85 + Math.random() * 0.15;
-      const escalaBase = 4.6;
-      const x0 = 16 * Math.pow(Math.sin(t), 3) * grosor * escalaBase;
-      const y0 = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * grosor * escalaBase;
+      const relleno = Math.pow(Math.random(), 0.35);
+      const escalaBase = 4.65;
+      const x0 = 16 * Math.pow(Math.sin(t), 3) * relleno * escalaBase;
+      const y0 = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * relleno * escalaBase;
+
+      const maxZ = Math.sqrt(Math.max(0, 1 - relleno * relleno)) * 34;
+      const z = (Math.random() * 2 - 1) * maxZ;
 
       const incl = -0.18;
       const x = x0 * Math.cos(incl) - y0 * Math.sin(incl);
       const y = x0 * Math.sin(incl) + y0 * Math.cos(incl) - 28;
-      const z = (Math.random() - 0.5) * 18;
 
-      const coloresCorazon = ['#38bdf8', '#7dd3fc', '#bae6fd', '#e0f2fe'];
+      const esNucleo = relleno < 0.55;
+      const coloresCorazon = esNucleo
+        ? ['#ffffff', '#e0f2fe', '#bae6fd']
+        : ['#0284c7', '#38bdf8', '#7dd3fc', '#bae6fd'];
+
       corazonParticulas.push({
         x, y, z,
         faseFlotar: Math.random() * Math.PI * 2,
         color: coloresCorazon[Math.floor(Math.random() * coloresCorazon.length)],
-        size: Math.random() * 1.55 + 0.58
+        size: esNucleo ? (Math.random() * 1.4 + 0.7) : (Math.random() * 1.65 + 0.6),
+        alpha: esNucleo ? 0.98 : 0.88
       });
     }
 
-    // 3. 4 BRAZOS CON ALGUNAS BOLITAS FLOTANDO UN POQUITO HACIA ARRIBA
+    // 3. GALAXIA ESPIRAL DE 4 BRAZOS + NEBULOSAS DE COLOR
     const galaxiaParticulas = [];
+    const nebulosas = [];
     const brazos = 4;
-    const totalParticulas = 10500;
-    const paleta = ['#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc'];
+    const totalParticulas = 13500;
+    const paleta = ['#ffffff', '#e0f2fe', '#bae6fd', '#7dd3fc', '#38bdf8', '#818cf8'];
 
     let creadas = 0;
     let intentos = 0;
@@ -476,7 +590,7 @@
       intentos++;
       const brazoIdx = creadas % brazos;
       const progreso = Math.pow(Math.random(), 0.82);
-      const radio = 85 + progreso * 520;
+      const radio = 82 + progreso * 530;
 
       const ondaDensidad = 0.58 + 0.42 * Math.sin(radio * 0.028 + brazoIdx * 1.8) * Math.cos(radio * 0.014 - brazoIdx);
       if (Math.random() > ondaDensidad) continue;
@@ -486,13 +600,12 @@
 
       const g1 = (Math.random() + Math.random() + Math.random()) / 3 - 0.5;
       const anchoCinta = 0.42 + progreso * 0.30;
-      const dispAngular = g1 * anchoCinta;
-      const angulo = anguloBrazo + giro + dispAngular;
+      const angulo = anguloBrazo + giro + g1 * anchoCinta;
 
       const esFlotanteArriba = Math.random() < 0.28;
       const elevacionArriba = esFlotanteArriba
-        ? -(6 + Math.pow(Math.random(), 1.3) * 28)
-        : (Math.random() - 0.5) * 10;
+        ? -(6 + Math.pow(Math.random(), 1.3) * 30)
+        : (Math.random() - 0.5) * 12;
       const altura3D = 38 + elevacionArriba;
 
       galaxiaParticulas.push({
@@ -503,28 +616,38 @@
         faseFlotar: Math.random() * Math.PI * 2,
         amplitudFlotar: esFlotanteArriba ? (2.0 + Math.random() * 2.5) : (0.8 + Math.random() * 1.2),
         color: paleta[Math.floor(Math.random() * paleta.length)],
-        size: Math.random() * 1.05 + 0.4,
+        size: Math.random() * 1.15 + 0.4,
         alpha: 0.78 + Math.random() * 0.22
       });
+
+      if (creadas % 210 === 0 && progreso < 0.85) {
+        nebulosas.push({
+          radio,
+          angulo,
+          y: 38 + (Math.random() - 0.5) * 14,
+          vel: 0.002,
+          tamano: 28 + Math.random() * 35,
+          color: Math.random() > 0.35 ? 'rgba(56, 189, 248, 0.045)' : 'rgba(99, 102, 241, 0.04)'
+        });
+      }
       creadas++;
     }
 
-    for (let i = 0; i < 800; i++) {
+    for (let i = 0; i < 950; i++) {
       const progreso = Math.pow(Math.random(), 0.88);
-      const radio = 95 + progreso * 500;
+      const radio = 90 + progreso * 510;
       const angulo = Math.random() * Math.PI * 2;
-      const elevacionArriba = -(2 + Math.pow(Math.random(), 1.2) * 32);
-      const altura3D = 38 + elevacionArriba;
+      const elevacionArriba = -(2 + Math.pow(Math.random(), 1.2) * 34);
 
       galaxiaParticulas.push({
         radio,
         angulo,
-        y: altura3D,
+        y: 38 + elevacionArriba,
         vel: 0.002,
         faseFlotar: Math.random() * Math.PI * 2,
         amplitudFlotar: 2.0 + Math.random() * 2.5,
         color: paleta[Math.floor(Math.random() * paleta.length)],
-        size: Math.random() * 0.65 + 0.3,
+        size: Math.random() * 0.7 + 0.3,
         alpha: 0.55 + Math.random() * 0.35
       });
     }
@@ -532,128 +655,181 @@
     const coloresTexto = ['#0284c7', '#0369a1', '#1d4ed8', '#0ea5e9', '#2563eb'];
     const elementosEspiral = [];
 
-    // Pre-crear el degradado de luz ambiental y actualizarlo solo al cambiar tamaño
-    let gradLuzNoche = null;
-    function actualizarGradienteFondo() {
-      gradLuzNoche = ctx.createRadialGradient(width * 0.5, height * 0.45, 20, width * 0.5, height * 0.48, width * 0.65);
-      gradLuzNoche.addColorStop(0, 'rgba(14, 116, 144, 0.10)');
-      gradLuzNoche.addColorStop(0.55, 'rgba(7, 45, 82, 0.04)');
-      gradLuzNoche.addColorStop(1, 'rgba(3, 9, 20, 0)');
+    function proyectar(x, y, z) {
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+      const x1 = x * cosY - z * sinY;
+      const z1 = z * cosY + x * sinY;
+
+      const cosX = Math.cos(rotX);
+      const sinX = Math.sin(rotX);
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = z1 * cosX + y * sinX;
+
+      const fov = 620;
+      const distanciaCamara = 380 / zoom;
+      const prof = fov + z2 + distanciaCamara;
+
+      if (prof <= 15) return { escala: -1 };
+
+      const escala = (fov / prof) * Math.pow(zoom, 0.55);
+      return {
+        x: width / 2 + panX * Math.min(zoom, 3) + x1 * escala,
+        y: height / 2 + panY * Math.min(zoom, 3) + y2 * escala,
+        escala,
+        z: z2
+      };
     }
-    actualizarGradienteFondo();
+
+    function dibujarBolitaConBrilloPropio(x, y, r, color, alpha) {
+      if (r >= 1.15) {
+        const g = ctx.createRadialGradient(x, y, r * 0.1, x, y, r * 2.3);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.4, color);
+        g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r * 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function detectarElementoEnPantalla(px, py) {
+      for (let i = elementosEspiral.length - 1; i >= 0; i--) {
+        const item = elementosEspiral[i];
+        if (!item.ultimaPos) continue;
+        const radioHit = Math.max(42, 48 * item.ultimaPos.escala);
+        if (Math.hypot(px - item.ultimaPos.x, py - item.ultimaPos.y) <= radioHit) {
+          return item;
+        }
+      }
+      return null;
+    }
 
     let tiempo = 0;
     function animar() {
       tiempo += 0.04;
       zoom += (targetZoom - zoom) * 0.14;
 
-      // Precalcular trigonometría de cámara una sola vez por fotograma
-      const cosY = Math.cos(rotY);
-      const sinY = Math.sin(rotY);
-      const cosX = Math.cos(rotX);
-      const sinX = Math.sin(rotX);
-      const fov = 620;
-      const distanciaCamara = 380 / zoom;
-      const factorEscalaZoom = fov * Math.pow(zoom, 0.55);
-      const cx = width * 0.5 + panX * Math.min(zoom, 3);
-      const cy = height * 0.5 + panY * Math.min(zoom, 3);
-
-      // Fondo azul noche oscuro suave (#030914)
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = 'rgba(3, 9, 20, 0.60)';
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = 'rgba(2, 6, 17, 0.65)';
       ctx.fillRect(0, 0, width, height);
 
-      ctx.fillStyle = gradLuzNoche;
+      const luzNoche = ctx.createRadialGradient(width * 0.5, height * 0.45, 20, width * 0.5, height * 0.48, width * 0.7);
+      luzNoche.addColorStop(0, 'rgba(14, 116, 144, 0.14)');
+      luzNoche.addColorStop(0.55, 'rgba(30, 58, 138, 0.06)');
+      luzNoche.addColorStop(1, 'rgba(2, 6, 17, 0)');
+      ctx.fillStyle = luzNoche;
       ctx.fillRect(0, 0, width, height);
 
       const latido = 1 + Math.sin(tiempo * 2.2) * 0.065;
 
-      for (let i = 0; i < estrellasFondo.length; i++) {
-        const ef = estrellasFondo[i];
-        const alpha = 0.35 + Math.sin(tiempo + ef.fase) * 0.30;
+      for (const ef of estrellasFondo) {
+        const alpha = 0.35 + Math.sin(tiempo + ef.fase) * 0.35;
         ctx.fillStyle = ef.color;
-        ctx.globalAlpha = alpha < 0.16 ? 0.16 : alpha;
-        ctx.fillRect(ef.x, ef.y, ef.size, ef.size);
+        ctx.globalAlpha = Math.max(0.18, alpha);
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, ef.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (ef.brillante && alpha > 0.45) {
+          ctx.strokeStyle = ef.color;
+          ctx.lineWidth = 0.8;
+          const rayo = ef.size * 3.8;
+          ctx.beginPath();
+          ctx.moveTo(ef.x - rayo, ef.y);
+          ctx.lineTo(ef.x + rayo, ef.y);
+          ctx.moveTo(ef.x, ef.y - rayo);
+          ctx.lineTo(ef.x, ef.y + rayo);
+          ctx.stroke();
+        }
       }
       ctx.globalAlpha = 1;
 
       actualizarYDibujarEstrellaFugaz();
 
-      if (!arrastrando && distanciaPellizcoInicial === null) {
+      if (!arrastrando && !itemArrastrado && distanciaPellizcoInicial === null) {
         rotY += 0.0022;
       }
 
-      // 1. Los 4 brazos (renderizado rápido con sprites cacheados)
-      for (let i = 0; i < galaxiaParticulas.length; i++) {
-        const p = galaxiaParticulas[i];
+      ctx.globalCompositeOperation = 'lighter';
+
+      const centroGalaxia = proyectar(0, 28, 0);
+      if (centroGalaxia.escala > 0) {
+        const radioHalo = Math.min(260 * centroGalaxia.escala, width * 0.6);
+        const halo = ctx.createRadialGradient(centroGalaxia.x, centroGalaxia.y, 4, centroGalaxia.x, centroGalaxia.y, radioHalo);
+        halo.addColorStop(0, 'rgba(125, 211, 252, 0.22)');
+        halo.addColorStop(0.45, 'rgba(56, 189, 248, 0.08)');
+        halo.addColorStop(1, 'rgba(2, 6, 17, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(centroGalaxia.x, centroGalaxia.y, radioHalo, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (const neb of nebulosas) {
+        neb.angulo += neb.vel;
+        const nx = Math.cos(neb.angulo) * neb.radio;
+        const nz = Math.sin(neb.angulo) * neb.radio;
+        const pos = proyectar(nx, neb.y, nz);
+        if (pos.escala > 0 && pos.x > -100 && pos.x < width + 100 && pos.y > -100 && pos.y < height + 100) {
+          const rNeb = neb.tamano * pos.escala;
+          const gNeb = ctx.createRadialGradient(pos.x, pos.y, 1, pos.x, pos.y, rNeb);
+          gNeb.addColorStop(0, neb.color);
+          gNeb.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = gNeb;
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, rNeb, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      for (const p of galaxiaParticulas) {
         p.angulo += p.vel;
         const gx = Math.cos(p.angulo) * p.radio;
         const gz = Math.sin(p.angulo) * p.radio;
         const yFlotante = p.y + Math.sin(tiempo * 0.85 + p.faseFlotar) * p.amplitudFlotar;
-
-        const x1 = gx * cosY - gz * sinY;
-        const z1 = gz * cosY + gx * sinY;
-        const y2 = yFlotante * cosX - z1 * sinX;
-        const z2 = z1 * cosX + yFlotante * sinX;
-        const prof = fov + z2 + distanciaCamara;
-
-        if (prof > 15) {
-          const escala = factorEscalaZoom / prof;
-          const px = cx + x1 * escala;
-          const py = cy + y2 * escala;
-          if (px > -40 && px < width + 40 && py > -40 && py < height + 40) {
-            const tamanoAdaptado = Math.max(0.45, Math.min(p.size * Math.pow(escala, 0.55), 5.5));
-            dibujarBolitaConBrilloPropio(px, py, tamanoAdaptado, p.color, p.alpha);
-          }
+        const pos = proyectar(gx, yFlotante, gz);
+        if (pos.escala > 0 && pos.x > -60 && pos.x < width + 60 && pos.y > -60 && pos.y < height + 60) {
+          const tamanoAdaptado = Math.max(0.45, Math.min(p.size * Math.pow(pos.escala, 0.55), 5.5));
+          dibujarBolitaConBrilloPropio(pos.x, pos.y, tamanoAdaptado, p.color, p.alpha);
         }
       }
-      ctx.globalAlpha = 1;
 
-      // 2. Corazón un poco más gordito
-      for (let i = 0; i < corazonParticulas.length; i++) {
-        const c = corazonParticulas[i];
-        const cx3 = c.x * latido;
-        const cy3 = c.y * latido + Math.sin(tiempo * 1.1 + c.faseFlotar) * 1.8;
-        const cz3 = c.z * latido;
-
-        const x1 = cx3 * cosY - cz3 * sinY;
-        const z1 = cz3 * cosY + cx3 * sinY;
-        const y2 = cy3 * cosX - z1 * sinX;
-        const z2 = z1 * cosX + cy3 * sinX;
-        const prof = fov + z2 + distanciaCamara;
-
-        if (prof > 15) {
-          const escala = factorEscalaZoom / prof;
-          const px = cx + x1 * escala;
-          const py = cy + y2 * escala;
-          if (px > -40 && px < width + 40 && py > -40 && py < height + 40) {
-            const tamanoC = Math.max(0.62, Math.min(c.size * Math.pow(escala, 0.65), 8.8));
-            dibujarBolitaConBrilloPropio(px, py, tamanoC, c.color, 0.96);
-          }
+      for (const c of corazonParticulas) {
+        const yFlotanteC = c.y * latido + Math.sin(tiempo * 1.1 + c.faseFlotar) * 1.8;
+        const pos = proyectar(c.x * latido, yFlotanteC, c.z * latido);
+        if (pos.escala > 0 && pos.x > -60 && pos.x < width + 60 && pos.y > -60 && pos.y < height + 60) {
+          const tamanoC = Math.max(0.62, Math.min(c.size * Math.pow(pos.escala, 0.65), 8.8));
+          dibujarBolitaConBrilloPropio(pos.x, pos.y, tamanoC, c.color, c.alpha);
         }
       }
+
+      ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
 
-      // 3. Imágenes y textos
       const renderItems = [];
-      for (let i = 0; i < elementosEspiral.length; i++) {
-        const item = elementosEspiral[i];
-        item.angulo += item.vel;
+      for (const item of elementosEspiral) {
+        if (itemArrastrado !== item) {
+          item.angulo += item.vel;
+        }
         const ix = Math.cos(item.angulo) * item.radio;
         const iz = Math.sin(item.angulo) * item.radio;
-
-        const x1 = ix * cosY - iz * sinY;
-        const z1 = iz * cosY + ix * sinY;
-        const y2 = item.y * cosX - z1 * sinX;
-        const z2 = z1 * cosX + item.y * sinX;
-        const prof = fov + z2 + distanciaCamara;
-
-        if (prof > 15) {
-          const escala = factorEscalaZoom / prof;
-          renderItems.push({
-            item,
-            pos: { x: cx + x1 * escala, y: cy + y2 * escala, escala, z: z2 }
-          });
+        const pos = proyectar(ix, item.y, iz);
+        if (pos.escala > 0) {
+          pos.x += item.offsetX;
+          pos.y += item.offsetY;
+          item.ultimaPos = pos;
+          renderItems.push({ item, pos });
+        } else {
+          item.ultimaPos = null;
         }
       }
 
@@ -711,19 +887,14 @@
           ctx.fillStyle = el.item.color;
           ctx.fillText(el.item.contenido, 0, 0);
         }
-
         ctx.restore();
       }
 
       requestAnimationFrame(animar);
     }
 
-    // --- FUNCIÓN AUTOMÁTICA PARA QUITAR EL FONDO DE LA IMAGEN ---
     function procesarImagenSinFondo(dataURL, quitarFondo, callback) {
-      if (!quitarFondo) {
-        callback(dataURL);
-        return;
-      }
+      if (!quitarFondo) { callback(dataURL); return; }
       const tempImg = new Image();
       tempImg.onload = () => {
         const off = document.createElement('canvas');
@@ -742,66 +913,60 @@
         const imgData = c.getImageData(0, 0, w, h);
         const d = imgData.data;
 
-        const esquinas = [
-          0,
-          (w - 1) * 4,
-          ((h - 1) * w) * 4,
-          ((h - 1) * w + (w - 1)) * 4
-        ];
+        const esquinas = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h - 1) * w + (w - 1)) * 4];
         let bgR = 0, bgG = 0, bgB = 0, muestras = 0;
         for (const idx of esquinas) {
           if (d[idx + 3] > 200) {
-            bgR += d[idx];
-            bgG += d[idx + 1];
-            bgB += d[idx + 2];
+            bgR += d[idx]; bgG += d[idx + 1]; bgB += d[idx + 2];
             muestras++;
           }
         }
 
         if (muestras > 0) {
-          bgR /= muestras;
-          bgG /= muestras;
-          bgB /= muestras;
-
+          bgR /= muestras; bgG /= muestras; bgB /= muestras;
           const tolerancia = 58;
           for (let i = 0; i < d.length; i += 4) {
             if (d[i + 3] === 0) continue;
             const dist = Math.hypot(d[i] - bgR, d[i + 1] - bgG, d[i + 2] - bgB);
-            if (dist < tolerancia) {
-              d[i + 3] = 0;
-            } else if (dist < tolerancia + 22) {
-              d[i + 3] = Math.round(((dist - tolerancia) / 22) * d[i + 3]);
-            }
+            if (dist < tolerancia) d[i + 3] = 0;
+            else if (dist < tolerancia + 22) d[i + 3] = Math.round(((dist - tolerancia) / 22) * d[i + 3]);
           }
           c.putImageData(imgData, 0, 0);
         }
-
         callback(off.toDataURL('image/png'));
       };
       tempImg.src = dataURL;
     }
 
-    // --- CONTROLES DE MOUSE ---
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
     canvas.addEventListener('mousedown', (e) => {
-      arrastrando = true;
-      modoDesplazar = (e.button === 2 || e.shiftKey);
       ultimoX = e.clientX;
       ultimoY = e.clientY;
+      const tocado = detectarElementoEnPantalla(e.clientX, e.clientY);
+      if (tocado) {
+        itemArrastrado = tocado;
+      } else {
+        arrastrando = true;
+        modoDesplazar = (e.button === 2 || e.shiftKey);
+      }
     });
 
     window.addEventListener('mousemove', (e) => {
-      if (!arrastrando) return;
       const dx = e.clientX - ultimoX;
       const dy = e.clientY - ultimoY;
-      if (modoDesplazar) {
-        panX += dx;
-        panY += dy;
-      } else {
-        rotY += dx * 0.008;
-        rotX += dy * 0.008;
+
+      if (itemArrastrado) {
+        itemArrastrado.offsetX += dx;
+        itemArrastrado.offsetY += dy;
+        ultimoX = e.clientX;
+        ultimoY = e.clientY;
+        return;
       }
+
+      if (!arrastrando) return;
+      if (modoDesplazar) { panX += dx; panY += dy; }
+      else { rotY += dx * 0.008; rotX += dy * 0.008; }
       ultimoX = e.clientX;
       ultimoY = e.clientY;
     });
@@ -809,6 +974,7 @@
     window.addEventListener('mouseup', () => {
       arrastrando = false;
       modoDesplazar = false;
+      itemArrastrado = null;
     });
 
     canvas.addEventListener('wheel', (e) => {
@@ -817,14 +983,19 @@
       targetZoom = Math.min(Math.max(0.28, targetZoom * factor), 120.0);
     }, { passive: false });
 
-    // --- CONTROLES TÁCTILES ---
     canvas.addEventListener('touchstart', (e) => {
       if (e.touches.length === 1) {
-        arrastrando = true;
         ultimoX = e.touches[0].clientX;
         ultimoY = e.touches[0].clientY;
+        const tocado = detectarElementoEnPantalla(ultimoX, ultimoY);
+        if (tocado) {
+          itemArrastrado = tocado;
+        } else {
+          arrastrando = true;
+        }
       } else if (e.touches.length === 2) {
         arrastrando = false;
+        itemArrastrado = null;
         distanciaPellizcoInicial = Math.hypot(
           e.touches[0].clientX - e.touches[1].clientX,
           e.touches[0].clientY - e.touches[1].clientY
@@ -837,11 +1008,16 @@
 
     canvas.addEventListener('touchmove', (e) => {
       e.preventDefault();
-      if (e.touches.length === 1 && arrastrando) {
+      if (e.touches.length === 1) {
         const dx = e.touches[0].clientX - ultimoX;
         const dy = e.touches[0].clientY - ultimoY;
-        rotY += dx * 0.0085;
-        rotX += dy * 0.0085;
+        if (itemArrastrado) {
+          itemArrastrado.offsetX += dx;
+          itemArrastrado.offsetY += dy;
+        } else if (arrastrando) {
+          rotY += dx * 0.0085;
+          rotX += dy * 0.0085;
+        }
         ultimoX = e.touches[0].clientX;
         ultimoY = e.touches[0].clientY;
       } else if (e.touches.length === 2 && distanciaPellizcoInicial !== null) {
@@ -863,10 +1039,10 @@
 
     canvas.addEventListener('touchend', () => {
       arrastrando = false;
+      itemArrastrado = null;
       distanciaPellizcoInicial = null;
     });
 
-    // --- BOTONES + Y - DE ZOOM ---
     document.getElementById('zoom-in').addEventListener('click', () => {
       targetZoom = Math.min(targetZoom * 1.5, 120.0);
     });
@@ -878,10 +1054,9 @@
     window.addEventListener('resize', () => {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
-      actualizarGradienteFondo();
     });
 
-    // --- PANEL PARA AGREGAR, QUITAR FONDO Y ELIMINAR ---
+    // PANEL PARA AGREGAR, MOVER, ELIMINAR Y ESCONDER DISCRETAMENTE
     const btnMenu = document.getElementById('btn-menu');
     const panel = document.getElementById('panel');
     const inputFrase = document.getElementById('input-frase');
@@ -890,10 +1065,43 @@
     const checkQuitarFondo = document.getElementById('check-quitar-fondo');
     const btnPublicar = document.getElementById('btn-publicar');
     const listaAgregados = document.getElementById('lista-agregados');
+    const btnEsconderTodo = document.getElementById('btn-esconder-todo');
+    const zonaSecretaMenu = document.getElementById('zona-secreta-menu');
 
     let imagenOriginalURL = null;
 
     btnMenu.addEventListener('click', () => panel.classList.toggle('oculto'));
+
+    // ESCONDER EL PANEL Y EL BOTÓN SUPERIOR AL TERMINAR
+    btnEsconderTodo.addEventListener('click', () => {
+      panel.classList.add('oculto');
+      btnMenu.classList.add('modo-oculto');
+    });
+
+    // REACTIVAR EL BOTÓN CON 3 TOQUES RÁPIDOS EN LA ESQUINA SUPERIOR DERECHA
+    let toquesSecretos = 0;
+    let tiempoToqueSecreto = null;
+
+    zonaSecretaMenu.addEventListener('click', () => {
+      toquesSecretos++;
+      clearTimeout(tiempoToqueSecreto);
+      tiempoToqueSecreto = setTimeout(() => { toquesSecretos = 0; }, 800);
+
+      if (toquesSecretos >= 3) {
+        btnMenu.classList.remove('modo-oculto');
+        toquesSecretos = 0;
+      }
+    });
+
+    // TAMBIÉN SE PUEDE REACTIVAR PRESIONANDO LA TECLA "M" EN PC
+    window.addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() === 'm' && document.activeElement !== inputFrase) {
+        btnMenu.classList.toggle('modo-oculto');
+        if (btnMenu.classList.contains('modo-oculto')) {
+          panel.classList.add('oculto');
+        }
+      }
+    });
 
     inputFoto.addEventListener('change', (e) => {
       const file = e.target.files[0];
@@ -912,6 +1120,9 @@
         const fila = document.createElement('div');
         fila.className = 'item-lista';
 
+        const top = document.createElement('div');
+        top.className = 'item-fila-top';
+
         const info = document.createElement('div');
         info.className = 'item-info';
 
@@ -928,14 +1139,41 @@
 
         const btnBorrar = document.createElement('button');
         btnBorrar.className = 'btn-eliminar';
-        btnBorrar.textContent = '🗑️ Eliminar';
+        btnBorrar.textContent = '🗑️';
+        btnBorrar.title = 'Eliminar';
         btnBorrar.addEventListener('click', () => {
           elementosEspiral.splice(index, 1);
           actualizarListaAgregados();
         });
 
-        fila.appendChild(info);
-        fila.appendChild(btnBorrar);
+        top.appendChild(info);
+        top.appendChild(btnBorrar);
+
+        const controlesMover = document.createElement('div');
+        controlesMover.className = 'controles-mover';
+
+        const botonesDir = [
+          { label: '⬆️', accion: () => el.offsetY -= 25 },
+          { label: '⬇️', accion: () => el.offsetY += 25 },
+          { label: '⬅️', accion: () => el.offsetX -= 25 },
+          { label: '➡️', accion: () => el.offsetX += 25 },
+          { label: '👁️ Frente', accion: () => {
+            el.angulo = Math.PI / 2 - rotY;
+            el.offsetX = 0;
+            el.offsetY = -20;
+          }}
+        ];
+
+        botonesDir.forEach((b) => {
+          const btn = document.createElement('button');
+          btn.className = 'btn-mover';
+          btn.textContent = b.label;
+          btn.addEventListener('click', b.accion);
+          controlesMover.appendChild(btn);
+        });
+
+        fila.appendChild(top);
+        fila.appendChild(controlesMover);
         listaAgregados.appendChild(fila);
       });
     }
@@ -961,6 +1199,8 @@
           radio: 110 + Math.random() * 380,
           angulo: Math.random() * Math.PI * 2,
           y: 32 + (Math.random() - 0.5) * 18,
+          offsetX: 0,
+          offsetY: 0,
           vel: 0.002,
           color: colorAleatorio
         });
