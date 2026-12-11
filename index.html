@@ -14,7 +14,7 @@
 
     body {
       overflow: hidden;
-      background-color: #020c18;
+      background-color: #030914;
       color: white;
       user-select: none;
       touch-action: none;
@@ -32,8 +32,8 @@
       bottom: 0;
       left: 0;
       width: 100%;
-      height: 55px;
-      background: linear-gradient(to top, rgba(56, 189, 248, 0.22), transparent);
+      height: 45px;
+      background: linear-gradient(to top, rgba(56, 189, 248, 0.14), transparent);
       pointer-events: none;
       z-index: 5;
     }
@@ -301,25 +301,15 @@
     let distanciaPellizcoInicial = null;
     let zoomInicialPellizco = 1.15;
 
-    // 1. ESTRELLAS NÍTIDAS DEL FONDO
+    // 1. ESTRELLAS NÍTIDAS DEL FONDO AZUL NOCHE OSCURO
     const estrellasFondo = [];
     for (let i = 0; i < 420; i++) {
       estrellasFondo.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        size: Math.random() * 1.7 + 0.45,
+        size: Math.random() * 1.6 + 0.45,
         fase: Math.random() * Math.PI * 2,
         color: Math.random() > 0.25 ? '#ffffff' : '#bae6fd'
-      });
-    }
-
-    const lucecitasFondo = [];
-    for (let i = 0; i < 65; i++) {
-      lucecitasFondo.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: 3 + Math.random() * 6,
-        fase: Math.random() * Math.PI * 2
       });
     }
 
@@ -440,7 +430,7 @@
       });
     }
 
-    // 3. 4 BRAZOS CON ALGUNAS BOLITAS FLOTANDO UN POQUITO HACIA ARRIBA (SIN PASARSE)
+    // 3. 4 BRAZOS CON ALGUNAS BOLITAS FLOTANDO UN POQUITO HACIA ARRIBA
     const galaxiaParticulas = [];
     const brazos = 4;
     const totalParticulas = 11800;
@@ -465,10 +455,9 @@
       const dispAngular = g1 * anchoCinta;
       const angulo = anguloBrazo + giro + dispAngular;
 
-      // Base en y=38; el 72% queda en la base suave y el 28% flota un poquito hacia arriba (sin pasarse)
       const esFlotanteArriba = Math.random() < 0.28;
       const elevacionArriba = esFlotanteArriba
-        ? -(6 + Math.pow(Math.random(), 1.3) * 28) // Solo un poco hacia arriba (de 6 a 34px)
+        ? -(6 + Math.pow(Math.random(), 1.3) * 28)
         : (Math.random() - 0.5) * 10;
       const altura3D = 38 + elevacionArriba;
 
@@ -486,7 +475,6 @@
       creadas++;
     }
 
-    // Algunas bolitas chiquitas sueltas flotando un poquito hacia arriba
     for (let i = 0; i < 850; i++) {
       const progreso = Math.pow(Math.random(), 0.88);
       const radio = 95 + progreso * 500;
@@ -561,43 +549,23 @@
       tiempo += 0.04;
       zoom += (targetZoom - zoom) * 0.14;
 
-      ctx.fillStyle = 'rgba(2, 12, 24, 0.55)';
+      // Fondo azul noche oscuro suave (#030914) + tenue luz ambiental azul noche
+      ctx.fillStyle = 'rgba(3, 9, 20, 0.60)';
+      ctx.fillRect(0, 0, width, height);
+
+      const luzNoche = ctx.createRadialGradient(width * 0.5, height * 0.45, 20, width * 0.5, height * 0.48, width * 0.65);
+      luzNoche.addColorStop(0, 'rgba(14, 116, 144, 0.10)');
+      luzNoche.addColorStop(0.55, 'rgba(7, 45, 82, 0.04)');
+      luzNoche.addColorStop(1, 'rgba(3, 9, 20, 0)');
+      ctx.fillStyle = luzNoche;
       ctx.fillRect(0, 0, width, height);
 
       const latido = 1 + Math.sin(tiempo * 2.2) * 0.065;
 
-      const centroReflejo = proyectar(0, -28, 0);
-      if (centroReflejo.escala > 0) {
-        const radioReflejo = (290 + Math.sin(tiempo * 2.2) * 28) * Math.min(centroReflejo.escala, 1.8);
-        const reflejo = ctx.createRadialGradient(
-          centroReflejo.x, centroReflejo.y, 10,
-          centroReflejo.x, centroReflejo.y, radioReflejo
-        );
-        reflejo.addColorStop(0, 'rgba(14, 165, 233, 0.22)');
-        reflejo.addColorStop(0.5, 'rgba(2, 132, 199, 0.08)');
-        reflejo.addColorStop(1, 'rgba(2, 12, 24, 0)');
-        ctx.fillStyle = reflejo;
-        ctx.beginPath();
-        ctx.arc(centroReflejo.x, centroReflejo.y, radioReflejo, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      for (const luc of lucecitasFondo) {
-        const op = 0.06 + Math.sin(tiempo * 0.8 + luc.fase) * 0.035;
-        if (op <= 0) continue;
-        const gLuc = ctx.createRadialGradient(luc.x, luc.y, 0.5, luc.x, luc.y, luc.r);
-        gLuc.addColorStop(0, `rgba(125, 211, 252, ${op * 1.8})`);
-        gLuc.addColorStop(1, 'rgba(125, 211, 252, 0)');
-        ctx.fillStyle = gLuc;
-        ctx.beginPath();
-        ctx.arc(luc.x, luc.y, luc.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
       for (const ef of estrellasFondo) {
-        const alpha = 0.40 + Math.sin(tiempo + ef.fase) * 0.35;
+        const alpha = 0.35 + Math.sin(tiempo + ef.fase) * 0.30;
         ctx.fillStyle = ef.color;
-        ctx.globalAlpha = Math.max(0.18, alpha);
+        ctx.globalAlpha = Math.max(0.16, alpha);
         ctx.beginPath();
         ctx.arc(ef.x, ef.y, ef.size, 0, Math.PI * 2);
         ctx.fill();
