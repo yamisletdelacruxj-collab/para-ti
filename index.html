@@ -887,7 +887,7 @@
     let ultimoX = 0, ultimoY = 0, distanciaPellizcoInicial = null, zoomInicialPellizco = 1.15;
 
     const elementosEspiral = [];
-    const STORAGE_KEY = 'galaxia_mamacha_guardada_v1';
+    const STORAGE_KEY = 'galaxia_mamacha_guardada_v2';
 
     function guardarEnMemoriaLocal() {
       try {
@@ -1357,4 +1357,4 @@
           { label: '⬆️', accion: () => { el.offsetY -= 25; guardarEnMemoriaLocal(); } },
           { label: '⬇️', accion: () => { el.offsetY += 25; guardarEnMemoriaLocal(); } },
           { label: '⬅️', accion: () => { el.offsetX -= 25; guardarEnMemoriaLocal(); } },
-          { label: '➡️', accion: () => { el.offsetX += 25;
+          { label: '➡️', accion: () => { el.offsetX += 2
