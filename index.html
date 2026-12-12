@@ -517,17 +517,19 @@
     const inputMusica = document.getElementById('input-musica');
     const labelMusica = document.getElementById('label-musica');
 
-    inputMusica.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const audioURL = URL.createObjectURL(file);
-      reproductorMusica.src = audioURL;
-      reproductorMusica.volume = 0.65;
-      reproductorMusica.play().catch(() => {});
-      labelMusica.textContent = '🎵 ' + file.name.slice(0, 22);
-      btnAudioToggle.style.display = 'flex';
-      btnAudioToggle.textContent = '🔊';
-    });
+    if (inputMusica) {
+      inputMusica.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const audioURL = URL.createObjectURL(file);
+        reproductorMusica.src = audioURL;
+        reproductorMusica.volume = 0.65;
+        reproductorMusica.play().catch(() => {});
+        labelMusica.textContent = '🎵 ' + file.name.slice(0, 22);
+        btnAudioToggle.style.display = 'flex';
+        btnAudioToggle.textContent = '🔊';
+      });
+    }
 
     btnAudioToggle.addEventListener('click', () => {
       if (reproductorMusica.paused) {
@@ -804,7 +806,6 @@
     const elementosEspiral = [];
     const STORAGE_KEY = 'galaxia_celeste_guardada_v1';
 
-    // GUARDADO AUTOMÁTICO LOCAL PARA QUE NO SE PIERDA NADA SI RECARGAS
     function guardarEnMemoriaLocal() {
       try {
         const datos = elementosEspiral.map((el) => ({
@@ -1186,20 +1187,25 @@
 
     let imagenOriginalURL = null;
 
-    btnMenu.addEventListener('click', () => panel.classList.toggle('oculto'));
+    if (btnMenu) {
+      btnMenu.addEventListener('click', () => panel.classList.toggle('oculto'));
+    }
 
-    inputFoto.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        imagenOriginalURL = ev.target.result;
-        labelFoto.textContent = '✅ Imagen lista (' + file.name.slice(0, 14) + ')';
-      };
-      reader.readAsDataURL(file);
-    });
+    if (inputFoto) {
+      inputFoto.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          imagenOriginalURL = ev.target.result;
+          labelFoto.textContent = '✅ Imagen lista (' + file.name.slice(0, 14) + ')';
+        };
+        reader.readAsDataURL(file);
+      });
+    }
 
     function actualizarListaAgregados() {
+      if (!listaAgregados) return;
       listaAgregados.innerHTML = '';
       elementosEspiral.forEach((el, index) => {
         const fila = document.createElement('div');
@@ -1212,7 +1218,7 @@
         info.className = 'item-info';
 
         const puntoColor = document.createElement('span');
-        puntoColor.style.cssText = `width: 10px; height: 10px; border-radius: 50%; background: \${el.color}; flex-shrink: 0;`;
+        puntoColor.style.cssText = 'width: 10px; height: 10px; border-radius: 50%; background: ' + el.color + '; flex-shrink: 0;';
         info.appendChild(puntoColor);
 
         if (el.imgURL) {
@@ -1261,75 +1267,87 @@
       });
     }
 
-    btnPublicar.addEventListener('click', () => {
-      const txt = inputFrase.value.trim();
-      if (!txt && !imagenOriginalURL) return;
+    if (btnPublicar) {
+      btnPublicar.addEventListener('click', () => {
+        const txt = inputFrase.value.trim();
+        if (!txt && !imagenOriginalURL) return;
 
-      const quitarFondo = checkQuitarFondo.checked;
-      const colorActual = colorSeleccionado;
-      const lineasTexto = txt ? dividirEnLineas(txt, 28) : [];
+        const quitarFondo = checkQuitarFondo.checked;
+        const colorActual = colorSeleccionado;
+        const lineasTexto = txt ? dividirEnLineas(txt, 28) : [];
 
-      const finalizarPublicacion = (urlFinal) => {
-        let imgObj = null;
-        if (urlFinal) { imgObj = new Image(); imgObj.src = urlFinal; }
+        const finalizarPublicacion = (urlFinal) => {
+          let imgObj = null;
+          if (urlFinal) { imgObj = new Image(); imgObj.src = urlFinal; }
 
-        elementosEspiral.push({
-          contenido: txt,
-          lineas: lineasTexto,
-          img: imgObj,
-          imgURL: urlFinal,
-          radio: 110 + Math.random() * 380,
-          angulo: Math.random() * Math.PI * 2,
-          y: 32 + (Math.random() - 0.5) * 18,
-          offsetX: 0,
-          offsetY: 0,
-          vel: 0.002,
-          color: colorActual
-        });
+          elementosEspiral.push({
+            contenido: txt,
+            lineas: lineasTexto,
+            img: imgObj,
+            imgURL: urlFinal,
+            radio: 110 + Math.random() * 380,
+            angulo: Math.random() * Math.PI * 2,
+            y: 32 + (Math.random() - 0.5) * 18,
+            offsetX: 0,
+            offsetY: 0,
+            vel: 0.002,
+            color: colorActual
+          });
 
-        actualizarListaAgregados();
-        guardarEnMemoriaLocal();
-        inputFrase.value = '';
-        inputFoto.value = '';
-        imagenOriginalURL = null;
-        labelFoto.textContent = '📁 2. Elegir imagen (Descargas / Archivos)';
-      };
+          actualizarListaAgregados();
+          guardarEnMemoriaLocal();
+          inputFrase.value = '';
+          inputFoto.value = '';
+          imagenOriginalURL = null;
+          labelFoto.textContent = '📁 2. Elegir imagen (Descargas / Archivos)';
+        };
 
-      if (imagenOriginalURL) procesarImagenSinFondo(imagenOriginalURL, quitarFondo, finalizarPublicacion);
-      else finalizarPublicacion(null);
-    });
+        if (imagenOriginalURL) procesarImagenSinFondo(imagenOriginalURL, quitarFondo, finalizarPublicacion);
+        else finalizarPublicacion(null);
+      });
+    }
 
     // BOTÓN PARA GUARDAR Y DESCARGAR EL ARCHIVO FINAL YA TERMINADO (SIN MENÚ)
-    btnGuardarFinal.addEventListener('click', async () => {
-      btnGuardarFinal.textContent = '⏳ Empaquetando galaxia y música...';
+    if (btnGuardarFinal) {
+      btnGuardarFinal.addEventListener('click', async () => {
+        btnGuardarFinal.textContent = '⏳ Empaquetando galaxia y música...';
 
-      let musicaBase64 = '';
-      if (inputMusica.files && inputMusica.files[0]) {
-        musicaBase64 = await new Promise((res) => {
-          const r = new FileReader();
-          r.onload = (e) => res(e.target.result);
-          r.readAsDataURL(inputMusica.files[0]);
-        });
-      }
+        let musicaBase64 = '';
+        if (inputMusica && inputMusica.files && inputMusica.files[0]) {
+          musicaBase64 = await new Promise((res) => {
+            const r = new FileReader();
+            r.onload = (e) => res(e.target.result);
+            r.readAsDataURL(inputMusica.files[0]);
+          });
+        }
 
-      const datosFinales = elementosEspiral.map((el) => ({
-        contenido: el.contenido,
-        lineas: el.lineas,
-        imgURL: el.imgURL,
-        radio: el.radio,
-        angulo: el.angulo,
-        y: el.y,
-        offsetX: el.offsetX,
-        offsetY: el.offsetY,
-        vel: el.vel,
-        color: el.color
-      }));
+        const datosFinales = elementosEspiral.map((el) => ({
+          contenido: el.contenido,
+          lineas: el.lineas,
+          imgURL: el.imgURL,
+          radio: el.radio,
+          angulo: el.angulo,
+          y: el.y,
+          offsetX: el.offsetX,
+          offsetY: el.offsetY,
+          vel: el.vel,
+          color: el.color
+        }));
 
-      const clonDoc = document.documentElement.cloneNode(true);
-      clonDoc.querySelector('#panel')?.remove();
-      clonDoc.querySelector('#btn-menu')?.remove();
-      clonDoc.querySelector('#ayuda-gestos')?.remove();
+        const clonDoc = document.documentElement.cloneNode(true);
+        const panelClon = clonDoc.querySelector('#panel');
+        const menuClon = clonDoc.querySelector('#btn-menu');
+        const ayudaClon = clonDoc.querySelector('#ayuda-gestos');
+        if (panelClon) panelClon.remove();
+        if (menuClon) menuClon.remove();
+        if (ayudaClon) ayudaClon.remove();
 
-      const scriptInyeccion = document.createElement('script');
-      scriptInyeccion.textContent = `
-        window.addEventListener('DOMContentLoaded', () => {
+        const scriptInyeccion = document.createElement('script');
+        scriptInyeccion.textContent =
+          'window.addEventListener("DOMContentLoaded", function() {' +
+          '  localStorage.removeItem("' + STORAGE_KEY + '");' +
+          '  elementosEspiral.length = 0;' +
+          '  var datos = ' + JSON.stringify(datosFinales) + ';' +
+          '  datos.forEach(function(d) {' +
+          '    var imgObj = null;' +
+          '    if (d.imgURL) { imgObj = new Image(); imgObj
