@@ -31,7 +31,6 @@
     #gl-galaxia { z-index: 1; }
     #capa-2d { z-index: 2; pointer-events: none; }
 
-    /* PANTALLA DE INICIO TRANSPARENTE SOBRE EL ESPACIO */
     #pantalla-inicio {
       position: fixed;
       inset: 0;
@@ -453,14 +452,12 @@
 
   <audio id="reproductor-musica" loop preload="auto"></audio>
 
-  <!-- PANTALLA DE ENTRADA TRANSPARENTE SOBRE EL ESPACIO -->
   <div id="pantalla-inicio">
     <div id="titulo-inicio">PARA TI</div>
     <button id="btn-entrar-rojo">START</button>
     <div id="subtitulo-inicio">Presiona para entrar</div>
   </div>
 
-  <!-- LIENZO WEBGL ULTRARRÁPIDO (GPU) + CAPA LIGERA PARA FOTOS/TEXTOS -->
   <canvas id="gl-galaxia"></canvas>
   <canvas id="capa-2d"></canvas>
   <div id="luz-inferior"></div>
@@ -505,7 +502,6 @@
 
     <div id="lista-agregados"></div>
 
-    <!-- BOTÓN PARA GUARDAR Y DESCARGAR EL ARCHIVO FINAL LISTO PARA TIKTOK -->
     <button class="btn-guardar-final" id="btn-guardar-final">💾 Guardar y Descargar para TikTok</button>
   </div>
 
@@ -1307,7 +1303,6 @@
       });
     }
 
-    // BOTÓN PARA GUARDAR Y DESCARGAR EL ARCHIVO FINAL YA TERMINADO (SIN MENÚ)
     if (btnGuardarFinal) {
       btnGuardarFinal.addEventListener('click', async () => {
         btnGuardarFinal.textContent = '⏳ Empaquetando galaxia y música...';
@@ -1350,4 +1345,9 @@
           '  var datos = ' + JSON.stringify(datosFinales) + ';' +
           '  datos.forEach(function(d) {' +
           '    var imgObj = null;' +
-          '    if (d.imgURL) { imgObj = new Image(); imgObj
+          '    if (d.imgURL) { imgObj = new Image(); imgObj.src = d.imgURL; }' +
+          '    elementosEspiral.push({ contenido: d.contenido, lineas: d.lineas, img: imgObj, imgURL: d.imgURL, radio: d.radio, angulo: d.angulo, y: d.y, offsetX: d.offsetX, offsetY: d.offsetY, vel: d.vel, color: d.color });' +
+          '  });' +
+          '  var musicaSrc = ' + JSON.stringify(musicaBase64) + ';' +
+          '  if (musicaSrc) {' +
+          '    
