@@ -419,20 +419,20 @@
     }
     ajustarResolucion();
 
-    // Sprite ligero y nítido de 20x20px con brillo equilibrado
+    // Sprite luminoso punto medio exacto (24x24px: núcleo brillante + aura celeste controlada)
     const spritesSuaves = {};
     function obtenerSpriteSuave(color) {
       if (spritesSuaves[color]) return spritesSuaves[color];
       const sp = document.createElement('canvas');
-      const sz = 20;
+      const sz = 24;
       sp.width = sz;
       sp.height = sz;
       const sctx = sp.getContext('2d');
       const mid = sz * 0.5;
-      const g = sctx.createRadialGradient(mid, mid, 0.5, mid, mid, mid);
+      const g = sctx.createRadialGradient(mid, mid, 0.8, mid, mid, mid);
       g.addColorStop(0, '#ffffff');
-      g.addColorStop(0.32, color);
-      g.addColorStop(0.68, 'rgba(186, 230, 253, 0.18)');
+      g.addColorStop(0.38, color);
+      g.addColorStop(0.72, 'rgba(186, 230, 253, 0.28)');
       g.addColorStop(1, 'rgba(186, 230, 253, 0)');
       sctx.fillStyle = g;
       sctx.beginPath();
@@ -562,7 +562,7 @@
       }
     }
 
-    // Corazón 3D que gira sobre su propio eje en perspectiva como en tu captura
+    // Corazón 3D con brillo medio luminoso (65% con resplandor suave)
     const corazonParticulas = [];
     const coloresCorazon = ['#ffffff', '#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd'];
     for (let i = 0; i < 2400; i++) {
@@ -583,12 +583,12 @@
         faseFlotar: Math.random() * Math.PI * 2,
         color: col,
         sprite: obtenerSpriteSuave(col),
-        brilla: i % 3 === 0,
-        size: Math.random() * 1.1 + 0.8
+        brilla: i % 3 !== 0, // 66% con resplandor suave equilibrado
+        size: Math.random() * 1.15 + 0.85
       });
     }
 
-    // Los 4 brazos con cintas bien definidas como en tu captura
+    // Los 4 brazos con brillo medio luminoso (50% con resplandor suave)
     const galaxiaParticulas = [];
     const brazos = 4;
     const totalParticulas = 8500;
@@ -629,9 +629,9 @@
         amplitudFlotar: esFlotanteArriba ? (2.0 + Math.random() * 2.5) : (0.8 + Math.random() * 1.2),
         color: col,
         sprite: obtenerSpriteSuave(col),
-        brilla: creadas % 4 === 0,
-        size: Math.random() * 0.95 + 0.7,
-        alpha: 0.78 + Math.random() * 0.22
+        brilla: creadas % 2 === 0, // 50% con resplandor suave para que brille vivo sin pasarse
+        size: Math.random() * 1.0 + 0.75,
+        alpha: 0.82 + Math.random() * 0.18
       });
       creadas++;
     }
@@ -653,9 +653,9 @@
         amplitudFlotar: 2.0 + Math.random() * 2.5,
         color: col,
         sprite: obtenerSpriteSuave(col),
-        brilla: i % 3 === 0,
-        size: Math.random() * 0.75 + 0.6,
-        alpha: 0.60 + Math.random() * 0.30
+        brilla: i % 2 === 0,
+        size: Math.random() * 0.8 + 0.65,
+        alpha: 0.65 + Math.random() * 0.30
       });
     }
 
@@ -664,8 +664,8 @@
     let gradLuzNoche = null;
     function actualizarGradienteFondo() {
       gradLuzNoche = ctx.createRadialGradient(width * 0.5, height * 0.45, 20, width * 0.5, height * 0.48, width * 0.65);
-      gradLuzNoche.addColorStop(0, 'rgba(14, 116, 144, 0.11)');
-      gradLuzNoche.addColorStop(0.55, 'rgba(7, 45, 82, 0.04)');
+      gradLuzNoche.addColorStop(0, 'rgba(14, 116, 144, 0.14)');
+      gradLuzNoche.addColorStop(0.55, 'rgba(7, 45, 82, 0.05)');
       gradLuzNoche.addColorStop(1, 'rgba(3, 9, 20, 0)');
     }
     actualizarGradienteFondo();
@@ -680,7 +680,6 @@
       if (!arrastrando && distanciaPellizcoInicial === null) {
         rotY += 0.0042;
       }
-      // Giro propio del corazón para que tenga perspectiva 3D como en tu imagen
       giroCorazon += 0.0075;
 
       const cosY = Math.cos(rotY);
@@ -709,16 +708,16 @@
 
       for (let i = 0; i < estrellasFondo.length; i++) {
         const ef = estrellasFondo[i];
-        const alpha = 0.38 + Math.sin(tiempo + ef.fase) * 0.30;
+        const alpha = 0.42 + Math.sin(tiempo + ef.fase) * 0.30;
         ctx.fillStyle = ef.color;
-        ctx.globalAlpha = alpha < 0.18 ? 0.18 : alpha;
+        ctx.globalAlpha = alpha < 0.20 ? 0.20 : alpha;
         ctx.fillRect(ef.x, ef.y, ef.size, ef.size);
       }
       ctx.globalAlpha = 1;
 
       actualizarYDibujarEstrellaFugaz();
 
-      // 1. Los 4 brazos con brillo suave equilibrado y velocidad fluida
+      // 1. Los 4 brazos con brillo medio luminoso
       const lenG = galaxiaParticulas.length;
       for (let i = 0; i < lenG; i++) {
         const p = galaxiaParticulas[i];
@@ -738,10 +737,10 @@
           const px = cx + x1 * escala;
           const py = cy + y2 * escala;
           if (px > -20 && px < width + 20 && py > -20 && py < height + 20) {
-            const s = p.size * (escala > 1.8 ? 1.8 : (escala < 0.7 ? 0.7 : escala));
+            const s = p.size * (escala > 1.8 ? 1.8 : (escala < 0.72 ? 0.72 : escala));
             ctx.globalAlpha = p.alpha;
             if (p.brilla) {
-              const halo = s * 3.2;
+              const halo = s * 3.8;
               const mitad = halo * 0.5;
               ctx.drawImage(p.sprite, px - mitad, py - mitad, halo, halo);
             } else {
@@ -752,7 +751,7 @@
         }
       }
 
-      // 2. Corazón girando en perspectiva 3D como en tu captura
+      // 2. Corazón girando en perspectiva 3D con brillo medio
       const lenC = corazonParticulas.length;
       for (let i = 0; i < lenC; i++) {
         const c = corazonParticulas[i];
@@ -771,10 +770,10 @@
           const px = cx + x1 * escala;
           const py = cy + y2 * escala;
           if (px > -20 && px < width + 20 && py > -20 && py < height + 20) {
-            const s = c.size * (escala > 2.2 ? 2.2 : (escala < 0.8 ? 0.8 : escala));
-            ctx.globalAlpha = 0.92;
+            const s = c.size * (escala > 2.2 ? 2.2 : (escala < 0.82 ? 0.82 : escala));
+            ctx.globalAlpha = 0.95;
             if (c.brilla) {
-              const halo = s * 3.0;
+              const halo = s * 3.6;
               const mitad = halo * 0.5;
               ctx.drawImage(c.sprite, px - mitad, py - mitad, halo, halo);
             } else {
