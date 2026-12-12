@@ -31,73 +31,6 @@
     #gl-galaxia { z-index: 1; }
     #capa-2d { z-index: 2; pointer-events: none; }
 
-    #pantalla-inicio {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: transparent;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 28px;
-      transition: opacity 1.4s ease, transform 1.4s ease;
-      will-change: opacity, transform;
-    }
-
-    #pantalla-inicio.desaparecer {
-      opacity: 0;
-      transform: scale(1.06);
-      pointer-events: none;
-    }
-
-    #titulo-inicio {
-      font-size: 40px;
-      font-weight: 900;
-      letter-spacing: 7px;
-      color: #ffffff;
-      text-shadow: 0 0 18px rgba(56, 189, 248, 0.9), 0 0 40px rgba(239, 68, 68, 0.75);
-      animation: flotarTitulo 2.5s ease-in-out infinite;
-    }
-
-    @keyframes flotarTitulo {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-
-    #btn-entrar-rojo {
-      width: 115px;
-      height: 115px;
-      border-radius: 50%;
-      border: 4px solid #fca5a5;
-      background: radial-gradient(circle at 35% 35%, #f87171, #dc2626 60%, #7f1d1d 100%);
-      color: white;
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: 1.5px;
-      cursor: pointer;
-      box-shadow: 0 0 25px rgba(239, 68, 68, 0.85), 0 0 60px rgba(220, 38, 38, 0.5), inset 0 -6px 12px rgba(0, 0, 0, 0.4);
-      animation: latidoBoton 1.4s infinite;
-      transition: transform 0.15s ease;
-    }
-
-    #btn-entrar-rojo:active {
-      transform: scale(0.9);
-    }
-
-    @keyframes latidoBoton {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 25px rgba(239, 68, 68, 0.85), 0 0 55px rgba(220, 38, 38, 0.45); }
-      50% { transform: scale(1.08); box-shadow: 0 0 38px rgba(248, 113, 113, 1), 0 0 80px rgba(239, 68, 68, 0.75); }
-    }
-
-    #subtitulo-inicio {
-      font-size: 12px;
-      color: rgba(224, 242, 254, 0.85);
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      text-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
-    }
-
     #luz-inferior {
       position: fixed;
       bottom: 0;
@@ -452,12 +385,6 @@
 
   <audio id="reproductor-musica" loop preload="auto"></audio>
 
-  <div id="pantalla-inicio">
-    <div id="titulo-inicio">PARA TI</div>
-    <button id="btn-entrar-rojo">START</button>
-    <div id="subtitulo-inicio">Presiona para entrar</div>
-  </div>
-
   <canvas id="gl-galaxia"></canvas>
   <canvas id="capa-2d"></canvas>
   <div id="luz-inferior"></div>
@@ -537,20 +464,15 @@
       }
     });
 
-    const pantallaInicio = document.getElementById('pantalla-inicio');
-    const btnEntrarRojo = document.getElementById('btn-entrar-rojo');
-    let juegoIniciado = false;
-    let opacidadGalaxia = 0;
+    // Inicia directamente en la galaxia sin pantalla de carga
+    let opacidadGalaxia = 1;
 
-    btnEntrarRojo.addEventListener('click', () => {
-      juegoIniciado = true;
+    document.addEventListener('pointerdown', () => {
       if (reproductorMusica.src && reproductorMusica.paused) {
         reproductorMusica.play().catch(() => {});
         btnAudioToggle.textContent = '🔊';
       }
-      pantallaInicio.classList.add('desaparecer');
-      setTimeout(() => pantallaInicio.remove(), 1450);
-    });
+    }, { once: true });
 
     const glCanvas = document.getElementById('gl-galaxia');
     const gl = glCanvas.getContext('webgl', { antialias: false, powerPreference: 'high-performance' });
@@ -604,12 +526,6 @@
           vColor = vec4(aColor.rgb, aColor.a * parpadeo);
           gl_PointSize = baseSize * uDpr * 1.6;
           vGlow = 0.0;
-          return;
-        }
-
-        if (uOpacidadGalaxia <= 0.001) {
-          gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-          gl_PointSize = 0.0;
           return;
         }
 
@@ -887,7 +803,6 @@
     }
 
     function detectarElementoEnPantalla(px, py) {
-      if (!juegoIniciado) return null;
       for (let i = elementosEspiral.length - 1; i >= 0; i--) {
         const item = elementosEspiral[i];
         if (!item.ultimaPos) continue;
@@ -901,10 +816,6 @@
     function animar() {
       tiempo += 0.04;
       zoom += (targetZoom - zoom) * 0.14;
-
-      if (juegoIniciado && opacidadGalaxia < 1) {
-        opacidadGalaxia = Math.min(1, opacidadGalaxia + 0.015);
-      }
 
       if (!arrastrando && !itemArrastrado && distanciaPellizcoInicial === null) {
         rotY += 0.0022;
@@ -949,7 +860,7 @@
         if (ef.x < -350 || ef.x > width + 350 || ef.y > height + 350) estrellaFugaz = null;
       }
 
-      if (opacidadGalaxia > 0 && elementosEspiral.length > 0) {
+      if (elementosEspiral.length > 0) {
         const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
         const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
         const distCam = 380 / zoom;
@@ -1338,7 +1249,7 @@
         if (ayudaClon) ayudaClon.remove();
 
         const scriptInyeccion = document.createElement('script');
-        scriptInyeccion.textContent = [
+        const lineasScript = [
           'window.addEventListener("DOMContentLoaded", function() {',
           '  localStorage.removeItem("' + STORAGE_KEY + '");',
           '  elementosEspiral.length = 0;',
@@ -1349,4 +1260,35 @@
           '    elementosEspiral.push({ contenido: d.contenido, lineas: d.lineas, img: imgObj, imgURL: d.imgURL, radio: d.radio, angulo: d.angulo, y: d.y, offsetX: d.offsetX, offsetY: d.offsetY, vel: d.vel, color: d.color });',
           '  });',
           '  var musicaSrc = ' + JSON.stringify(musicaBase64) + ';',
-          '  if (musicaSrc
+          '  if (musicaSrc) {',
+          '    var rep = document.getElementById("reproductor-musica");',
+          '    var btnAud = document.getElementById("btn-audio-toggle");',
+          '    rep.src = musicaSrc;',
+          '    rep.volume = 0.65;',
+          '    if (btnAud) btnAud.style.display = "flex";',
+          '  }',
+          '});'
+        ];
+        scriptInyeccion.textContent = lineasScript.join('\n');
+        clonDoc.querySelector('body').appendChild(scriptInyeccion);
+
+        const htmlFinal = '<!DOCTYPE html>\n' + clonDoc.outerHTML;
+        const blob = new Blob([htmlFinal], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'index.html';
+        a.click();
+
+        btnGuardarFinal.textContent = '✅ ¡Descargado como index.html!';
+        setTimeout(() => {
+          btnGuardarFinal.textContent = '💾 Guardar y Descargar para TikTok';
+        }, 3500);
+      });
+    }
+
+    cargarDeMemoriaLocal();
+    actualizarListaAgregados();
+    animar();
+  </script>
+</body>
+</html>
