@@ -262,7 +262,7 @@
       font-weight: bold;
       font-size: 12px;
       cursor: pointer;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .btn-tiktok {
@@ -353,7 +353,7 @@
 
   <div id="panel" class="oculto">
     <h3>🩵 Editar Galaxia</h3>
-    <textarea id="input-frase" placeholder="1. Escribe tu frase infinita aquí..." maxlength="60"></textarea>
+    <textarea id="input-frase" placeholder="1. Escribe tu frase infinita aquí..." maxlength="80"></textarea>
 
     <div class="caja-colores">
       <label>🎨 Color y brillo (letras e imagen):</label>
@@ -390,7 +390,7 @@
 
   <audio id="reproductor-musica" loop></audio>
 
-  <script>
+  <script id="codigo-galaxia">
     const pantallaEntrada = document.getElementById('pantalla-entrada');
     const btnEntrar = document.getElementById('btn-entrar');
     const reproductorMusica = document.getElementById('reproductor-musica');
@@ -419,20 +419,20 @@
     }
     ajustarResolucion();
 
-    // Sprite luminoso punto medio exacto (24x24px: núcleo brillante + aura celeste controlada)
+    // Sprite luminoso punto medio exacto (26x26px: núcleo brillante + aura celeste viva)
     const spritesSuaves = {};
     function obtenerSpriteSuave(color) {
       if (spritesSuaves[color]) return spritesSuaves[color];
       const sp = document.createElement('canvas');
-      const sz = 24;
+      const sz = 26;
       sp.width = sz;
       sp.height = sz;
       const sctx = sp.getContext('2d');
       const mid = sz * 0.5;
-      const g = sctx.createRadialGradient(mid, mid, 0.8, mid, mid, mid);
+      const g = sctx.createRadialGradient(mid, mid, 1.0, mid, mid, mid);
       g.addColorStop(0, '#ffffff');
-      g.addColorStop(0.38, color);
-      g.addColorStop(0.72, 'rgba(186, 230, 253, 0.28)');
+      g.addColorStop(0.42, color);
+      g.addColorStop(0.76, 'rgba(186, 230, 253, 0.35)');
       g.addColorStop(1, 'rgba(186, 230, 253, 0)');
       sctx.fillStyle = g;
       sctx.beginPath();
@@ -458,11 +458,11 @@
 
     // Estrellas finas del fondo azul noche
     const estrellasFondo = [];
-    for (let i = 0; i < 320; i++) {
+    for (let i = 0; i < 340; i++) {
       estrellasFondo.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        size: Math.random() > 0.7 ? 1.6 : 1.0,
+        size: Math.random() > 0.65 ? 1.7 : 1.1,
         fase: Math.random() * Math.PI * 2,
         color: Math.random() > 0.25 ? '#ffffff' : '#bae6fd'
       });
@@ -562,10 +562,10 @@
       }
     }
 
-    // Corazón 3D con brillo medio luminoso (65% con resplandor suave)
+    // Corazón 3D con brillo vivo (80% con resplandor luminoso)
     const corazonParticulas = [];
     const coloresCorazon = ['#ffffff', '#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd'];
-    for (let i = 0; i < 2400; i++) {
+    for (let i = 0; i < 2500; i++) {
       const t = Math.random() * Math.PI * 2;
       const grosor = 0.85 + Math.random() * 0.15;
       const escalaBase = 4.6;
@@ -583,15 +583,15 @@
         faseFlotar: Math.random() * Math.PI * 2,
         color: col,
         sprite: obtenerSpriteSuave(col),
-        brilla: i % 3 !== 0, // 66% con resplandor suave equilibrado
-        size: Math.random() * 1.15 + 0.85
+        brilla: i % 5 !== 0, // 80% con resplandor vivo
+        size: Math.random() * 1.2 + 0.9
       });
     }
 
-    // Los 4 brazos con brillo medio luminoso (50% con resplandor suave)
+    // Los 4 brazos con cintas luminosas bien marcadas
     const galaxiaParticulas = [];
     const brazos = 4;
-    const totalParticulas = 8500;
+    const totalParticulas = 8800;
     const paleta = ['#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd'];
 
     let creadas = 0;
@@ -629,9 +629,9 @@
         amplitudFlotar: esFlotanteArriba ? (2.0 + Math.random() * 2.5) : (0.8 + Math.random() * 1.2),
         color: col,
         sprite: obtenerSpriteSuave(col),
-        brilla: creadas % 2 === 0, // 50% con resplandor suave para que brille vivo sin pasarse
-        size: Math.random() * 1.0 + 0.75,
-        alpha: 0.82 + Math.random() * 0.18
+        brilla: creadas % 3 !== 0, // 66% con resplandor luminoso
+        size: Math.random() * 1.05 + 0.8,
+        alpha: 0.85 + Math.random() * 0.15
       });
       creadas++;
     }
@@ -654,8 +654,8 @@
         color: col,
         sprite: obtenerSpriteSuave(col),
         brilla: i % 2 === 0,
-        size: Math.random() * 0.8 + 0.65,
-        alpha: 0.65 + Math.random() * 0.30
+        size: Math.random() * 0.85 + 0.7,
+        alpha: 0.70 + Math.random() * 0.25
       });
     }
 
@@ -664,8 +664,8 @@
     let gradLuzNoche = null;
     function actualizarGradienteFondo() {
       gradLuzNoche = ctx.createRadialGradient(width * 0.5, height * 0.45, 20, width * 0.5, height * 0.48, width * 0.65);
-      gradLuzNoche.addColorStop(0, 'rgba(14, 116, 144, 0.14)');
-      gradLuzNoche.addColorStop(0.55, 'rgba(7, 45, 82, 0.05)');
+      gradLuzNoche.addColorStop(0, 'rgba(14, 116, 144, 0.16)');
+      gradLuzNoche.addColorStop(0.55, 'rgba(7, 45, 82, 0.06)');
       gradLuzNoche.addColorStop(1, 'rgba(3, 9, 20, 0)');
     }
     actualizarGradienteFondo();
@@ -708,16 +708,16 @@
 
       for (let i = 0; i < estrellasFondo.length; i++) {
         const ef = estrellasFondo[i];
-        const alpha = 0.42 + Math.sin(tiempo + ef.fase) * 0.30;
+        const alpha = 0.45 + Math.sin(tiempo + ef.fase) * 0.30;
         ctx.fillStyle = ef.color;
-        ctx.globalAlpha = alpha < 0.20 ? 0.20 : alpha;
+        ctx.globalAlpha = alpha < 0.22 ? 0.22 : alpha;
         ctx.fillRect(ef.x, ef.y, ef.size, ef.size);
       }
       ctx.globalAlpha = 1;
 
       actualizarYDibujarEstrellaFugaz();
 
-      // 1. Los 4 brazos con brillo medio luminoso
+      // 1. Los 4 brazos con brillo luminoso
       const lenG = galaxiaParticulas.length;
       for (let i = 0; i < lenG; i++) {
         const p = galaxiaParticulas[i];
@@ -737,10 +737,10 @@
           const px = cx + x1 * escala;
           const py = cy + y2 * escala;
           if (px > -20 && px < width + 20 && py > -20 && py < height + 20) {
-            const s = p.size * (escala > 1.8 ? 1.8 : (escala < 0.72 ? 0.72 : escala));
+            const s = p.size * (escala > 1.8 ? 1.8 : (escala < 0.75 ? 0.75 : escala));
             ctx.globalAlpha = p.alpha;
             if (p.brilla) {
-              const halo = s * 3.8;
+              const halo = s * 4.2;
               const mitad = halo * 0.5;
               ctx.drawImage(p.sprite, px - mitad, py - mitad, halo, halo);
             } else {
@@ -751,7 +751,7 @@
         }
       }
 
-      // 2. Corazón girando en perspectiva 3D con brillo medio
+      // 2. Corazón girando en perspectiva 3D con brillo luminoso
       const lenC = corazonParticulas.length;
       for (let i = 0; i < lenC; i++) {
         const c = corazonParticulas[i];
@@ -770,10 +770,10 @@
           const px = cx + x1 * escala;
           const py = cy + y2 * escala;
           if (px > -20 && px < width + 20 && py > -20 && py < height + 20) {
-            const s = c.size * (escala > 2.2 ? 2.2 : (escala < 0.82 ? 0.82 : escala));
-            ctx.globalAlpha = 0.95;
+            const s = c.size * (escala > 2.2 ? 2.2 : (escala < 0.85 ? 0.85 : escala));
+            ctx.globalAlpha = 0.96;
             if (c.brilla) {
-              const halo = s * 3.6;
+              const halo = s * 4.0;
               const mitad = halo * 0.5;
               ctx.drawImage(c.sprite, px - mitad, py - mitad, halo, halo);
             } else {
@@ -785,7 +785,7 @@
       }
       ctx.globalAlpha = 1;
 
-      // 3. Imágenes y textos agregados
+      // 3. Imágenes y textos agregados (con ajuste de línea automático si el texto es largo)
       if (elementosEspiral.length > 0) {
         const renderItems = [];
         for (let i = 0; i < elementosEspiral.length; i++) {
@@ -820,6 +820,22 @@
           const tieneTexto = el.item.contenido && el.item.contenido.length > 0;
           const colorEl = el.item.color || '#38bdf8';
 
+          // Dividir texto en líneas cortas si tiene más de 24 caracteres
+          const lineas = [];
+          if (tieneTexto) {
+            const palabras = el.item.contenido.split(' ');
+            let lineaActual = '';
+            for (const pal of palabras) {
+              if ((lineaActual + ' ' + pal).trim().length > 24 && lineaActual.length > 0) {
+                lineas.push(lineaActual.trim());
+                lineaActual = pal;
+              } else {
+                lineaActual = (lineaActual + ' ' + pal).trim();
+              }
+            }
+            if (lineaActual) lineas.push(lineaActual);
+          }
+
           if (tieneImagen && tieneTexto) {
             const w = 72;
             const h = (el.item.img.height / el.item.img.width) * w;
@@ -830,16 +846,19 @@
             ctx.drawImage(el.item.img, -w / 2, -h / 2 - 12, w, h);
             ctx.restore();
 
-            ctx.font = 'bold 15px Segoe UI, sans-serif';
+            ctx.font = 'bold 14px Segoe UI, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'top';
             ctx.shadowColor = colorEl;
             ctx.shadowBlur = 12;
-            ctx.strokeStyle = 'rgba(2, 18, 38, 0.85)';
+            ctx.strokeStyle = 'rgba(2, 18, 38, 0.88)';
             ctx.lineWidth = 3;
-            ctx.strokeText(el.item.contenido, 0, h / 2 - 4);
-            ctx.fillStyle = colorEl;
-            ctx.fillText(el.item.contenido, 0, h / 2 - 4);
+            lineas.forEach((lin, idx) => {
+              const pyLin = h / 2 - 4 + idx * 17;
+              ctx.strokeText(lin, 0, pyLin);
+              ctx.fillStyle = colorEl;
+              ctx.fillText(lin, 0, pyLin);
+            });
           } else if (tieneImagen) {
             const w = 72;
             const h = (el.item.img.height / el.item.img.width) * w;
@@ -847,16 +866,20 @@
             ctx.shadowBlur = 14;
             ctx.drawImage(el.item.img, -w / 2, -h / 2, w, h);
           } else if (tieneTexto) {
-            ctx.font = 'bold 16px Segoe UI, sans-serif';
+            ctx.font = 'bold 15px Segoe UI, sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.shadowColor = colorEl;
             ctx.shadowBlur = 12;
-            ctx.strokeStyle = 'rgba(2, 18, 38, 0.85)';
+            ctx.strokeStyle = 'rgba(2, 18, 38, 0.88)';
             ctx.lineWidth = 3;
-            ctx.strokeText(el.item.contenido, 0, 0);
-            ctx.fillStyle = colorEl;
-            ctx.fillText(el.item.contenido, 0, 0);
+            const offsetInicial = -((lineas.length - 1) * 18) / 2;
+            lineas.forEach((lin, idx) => {
+              const pyLin = offsetInicial + idx * 18;
+              ctx.strokeText(lin, 0, pyLin);
+              ctx.fillStyle = colorEl;
+              ctx.fillText(lin, 0, pyLin);
+            });
           }
 
           ctx.restore();
@@ -1156,7 +1179,7 @@
       }
     });
 
-    // --- DESCARGAR LISTO PARA TIKTOK ---
+    // --- DESCARGAR LISTO PARA TIKTOK (EXPORTACIÓN LIMPIA SIN CORROMPER EL SCRIPT) ---
     btnTiktok.addEventListener('click', () => {
       const datosExportar = elementosEspiral.map(el => ({
         contenido: el.contenido,
@@ -1168,13 +1191,15 @@
         color: el.color
       }));
 
-      let htmlFinal = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const inyeccion = `<script>
+      const docClon = document.documentElement.cloneNode(true);
+      const p = docClon.querySelector('#panel');
+      const m = docClon.querySelector('#btn-menu');
+      if (p) p.remove();
+      if (m) m.remove();
+
+      const scriptExtra = docClon.ownerDocument.createElement('script');
+      scriptExtra.textContent = `
         window.addEventListener('DOMContentLoaded', () => {
-          const p = document.getElementById('panel');
-          const m = document.getElementById('btn-menu');
-          if (p) p.style.display = 'none';
-          if (m) m.style.display = 'none';
           const cargados = ${JSON.stringify(datosExportar)};
           cargados.forEach(d => {
             let im = null;
@@ -1187,10 +1212,10 @@
             if (aud) aud.src = musicaGuardada;
           }
         });
-      <\/script>`;
+      `;
+      docClon.querySelector('body').appendChild(scriptExtra);
 
-      htmlFinal = htmlFinal.replace('</body>', inyeccion + '\n</body>');
-
+      const htmlFinal = '<!DOCTYPE html>\n' + docClon.outerHTML;
       const blob = new Blob([htmlFinal], { type: 'text/html;charset=utf-8' });
       const enlace = document.createElement('a');
       enlace.href = URL.createObjectURL(blob);
