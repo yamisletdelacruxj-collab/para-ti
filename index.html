@@ -31,6 +31,7 @@
     #gl-galaxia { z-index: 1; }
     #capa-2d { z-index: 2; pointer-events: none; }
 
+    /* PANTALLA DE INICIO TRANSPARENTE SOBRE EL ESPACIO */
     #pantalla-inicio {
       position: fixed;
       inset: 0;
@@ -41,7 +42,8 @@
       align-items: center;
       justify-content: center;
       gap: 28px;
-      transition: opacity 1.1s ease, transform 1.1s ease;
+      transition: opacity 1.4s ease, transform 1.4s ease;
+      will-change: opacity, transform;
     }
 
     #pantalla-inicio.desaparecer {
@@ -51,7 +53,7 @@
     }
 
     #titulo-inicio {
-      font-size: 42px;
+      font-size: 40px;
       font-weight: 900;
       letter-spacing: 7px;
       color: #ffffff;
@@ -174,6 +176,10 @@
       box-shadow: 0 0 12px rgba(125, 211, 252, 0.35);
     }
 
+    #btn-audio-toggle:active {
+      transform: scale(0.92);
+    }
+
     #panel {
       position: fixed;
       top: 58px;
@@ -247,7 +253,7 @@
       border-radius: 50%;
       border: 2px solid rgba(255, 255, 255, 0.35);
       cursor: pointer;
-      transition: transform 0.15s ease;
+      transition: transform 0.15s ease, border-color 0.15s ease;
       flex-shrink: 0;
     }
 
@@ -315,6 +321,7 @@
       accent-color: #38bdf8;
       width: 15px;
       height: 15px;
+      cursor: pointer;
     }
 
     .btn-azul {
@@ -332,7 +339,7 @@
     .btn-guardar-final {
       width: 100%;
       margin-top: 12px;
-      padding: 11px;
+      padding: 10px;
       border: 1px solid #86efac;
       border-radius: 8px;
       background: linear-gradient(90deg, #16a34a, #22c55e);
@@ -343,7 +350,13 @@
       box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
     }
 
-    input[type="file"] { display: none; }
+    .btn-guardar-final:active {
+      transform: scale(0.97);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
 
     #lista-agregados {
       margin-top: 12px;
@@ -408,6 +421,10 @@
       cursor: pointer;
     }
 
+    .btn-mover:active {
+      background: rgba(56, 189, 248, 0.5);
+    }
+
     .btn-eliminar {
       background: rgba(239, 68, 68, 0.25);
       color: #fca5a5;
@@ -430,114 +447,30 @@
       color: rgba(186, 230, 253, 0.65);
       pointer-events: none;
     }
-
-    #modal-listo {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      background: rgba(2, 8, 20, 0.9);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .caja-modal {
-      background: #06142e;
-      border: 1px solid #38bdf8;
-      border-radius: 16px;
-      padding: 18px;
-      max-width: 340px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 0 30px rgba(56, 189, 248, 0.35);
-    }
-
-    .caja-modal h4 {
-      color: #7dd3fc;
-      font-size: 16px;
-      margin-bottom: 8px;
-    }
-
-    .caja-modal p {
-      font-size: 12px;
-      color: #e0f2fe;
-      line-height: 1.45;
-      margin-bottom: 10px;
-      text-align: left;
-    }
-
-    #codigo-exportado {
-      width: 100%;
-      height: 75px;
-      background: #020814;
-      color: #7dd3fc;
-      border: 1px solid rgba(125, 211, 252, 0.4);
-      border-radius: 6px;
-      padding: 6px;
-      font-size: 10px;
-      margin-bottom: 8px;
-      user-select: text;
-    }
-
-    .btn-copiar-cod {
-      width: 100%;
-      padding: 9px;
-      background: #22c55e;
-      color: #ffffff;
-      font-weight: bold;
-      font-size: 12px;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      margin-bottom: 8px;
-    }
-
-    .btn-link-subir {
-      display: block;
-      width: 100%;
-      padding: 9px;
-      background: #38bdf8;
-      color: #021226;
-      font-weight: bold;
-      font-size: 12px;
-      border-radius: 8px;
-      text-decoration: none;
-      margin-bottom: 8px;
-    }
-
-    .btn-cerrar-modal {
-      width: 100%;
-      padding: 8px;
-      background: transparent;
-      border: 1px solid rgba(186, 230, 253, 0.4);
-      color: #bae6fd;
-      border-radius: 8px;
-      font-size: 12px;
-      cursor: pointer;
-    }
   </style>
 </head>
 <body>
 
   <audio id="reproductor-musica" loop preload="auto"></audio>
 
+  <!-- PANTALLA DE ENTRADA TRANSPARENTE SOBRE EL ESPACIO -->
   <div id="pantalla-inicio">
     <div id="titulo-inicio">PARA TI</div>
-    <button type="button" id="btn-entrar-rojo">START</button>
+    <button id="btn-entrar-rojo">START</button>
     <div id="subtitulo-inicio">Presiona para entrar</div>
   </div>
 
+  <!-- LIENZO WEBGL ULTRARRÁPIDO (GPU) + CAPA LIGERA PARA FOTOS/TEXTOS -->
   <canvas id="gl-galaxia"></canvas>
   <canvas id="capa-2d"></canvas>
   <div id="luz-inferior"></div>
 
-  <button type="button" id="btn-menu">✨ Agregar / Eliminar</button>
-  <button type="button" id="btn-audio-toggle" title="Pausar / Reanudar música">🔊</button>
+  <button id="btn-menu">✨ Agregar / Eliminar</button>
+  <button id="btn-audio-toggle" title="Pausar / Reanudar música">🔊</button>
 
   <div id="controles-zoom">
-    <button type="button" class="btn-zoom" id="zoom-in">+</button>
-    <button type="button" class="btn-zoom" id="zoom-out">−</button>
+    <button class="btn-zoom" id="zoom-in" title="Acercar">+</button>
+    <button class="btn-zoom" id="zoom-out" title="Alejar">−</button>
   </div>
 
   <div id="panel" class="oculto">
@@ -547,13 +480,13 @@
     <div class="selector-colores-box">
       <span class="selector-colores-titulo">🎨 Color y brillo (letras e imagen):</span>
       <div class="fila-colores" id="paleta-colores">
-        <div class="chip-color activo" data-color="#38bdf8" style="background: #38bdf8;"></div>
-        <div class="chip-color" data-color="#ffffff" style="background: #ffffff;"></div>
-        <div class="chip-color" data-color="#f472b6" style="background: #f472b6;"></div>
-        <div class="chip-color" data-color="#facc15" style="background: #facc15;"></div>
-        <div class="chip-color" data-color="#c084fc" style="background: #c084fc;"></div>
-        <div class="chip-color" data-color="#34d399" style="background: #34d399;"></div>
-        <input type="color" id="input-color-custom" class="input-color-libre" value="#38bdf8">
+        <div class="chip-color activo" data-color="#38bdf8" style="background: #38bdf8;" title="Celeste"></div>
+        <div class="chip-color" data-color="#ffffff" style="background: #ffffff;" title="Blanco"></div>
+        <div class="chip-color" data-color="#f472b6" style="background: #f472b6;" title="Rosa"></div>
+        <div class="chip-color" data-color="#facc15" style="background: #facc15;" title="Dorado"></div>
+        <div class="chip-color" data-color="#c084fc" style="background: #c084fc;" title="Morado"></div>
+        <div class="chip-color" data-color="#34d399" style="background: #34d399;" title="Menta"></div>
+        <input type="color" id="input-color-custom" class="input-color-libre" value="#38bdf8" title="Elegir cualquier color">
       </div>
     </div>
 
@@ -565,61 +498,36 @@
       <span>🪄 Quitar fondo a la imagen</span>
     </label>
 
-    <button type="button" class="btn-azul" id="btn-publicar">➕ Poner en la galaxia</button>
+    <button class="btn-azul" id="btn-publicar">➕ Poner en la galaxia</button>
 
     <label class="btn-musica" id="label-musica" for="input-musica" style="margin-top: 10px;">🎵 Poner música (Elegir canción)</label>
     <input type="file" id="input-musica" accept="audio/*">
 
     <div id="lista-agregados"></div>
 
-    <button type="button" class="btn-guardar-final" id="btn-guardar-final">💾 Guardar y Descargar para TikTok</button>
+    <!-- BOTÓN PARA GUARDAR Y DESCARGAR EL ARCHIVO FINAL LISTO PARA TIKTOK -->
+    <button class="btn-guardar-final" id="btn-guardar-final">💾 Guardar y Descargar para TikTok</button>
   </div>
 
   <div id="ayuda-gestos">Mueve libremente hacia todos los lados • Acércate hasta entrar al corazón</div>
 
-  <div id="modal-listo">
-    <div class="caja-modal">
-      <h4>✅ ¡Galaxia Lista para TikTok!</h4>
-      <p>
-        Se intentó descargar como <b>index.html</b>. Si usas una app de editor que bloquea descargas, toca <b>Copiar código final</b> y pégalo en un archivo <b>index.html</b>.<br><br>
-        Luego súbelo en <b>Tiiny Host</b> para sacar el enlace y mandarlo por el chat de TikTok.
-      </p>
-      <textarea id="codigo-exportado" readonly></textarea>
-      <button type="button" class="btn-copiar-cod" id="btn-copiar-cod">📋 Copiar código final</button>
-      <a class="btn-link-subir" href="https://tiiny.host" target="_blank" rel="noopener">🌐 Abrir Tiiny Host y sacar enlace</a>
-      <button type="button" class="btn-cerrar-modal" id="btn-cerrar-modal">Cerrar</button>
-    </div>
-  </div>
-
-  <script id="script-principal">
+  <script>
     const reproductorMusica = document.getElementById('reproductor-musica');
     const btnAudioToggle = document.getElementById('btn-audio-toggle');
     const inputMusica = document.getElementById('input-musica');
     const labelMusica = document.getElementById('label-musica');
-    let musicaBase64Guardada = '';
 
-    if (inputMusica) {
-      inputMusica.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        if (file.size > 9 * 1024 * 1024) {
-          alert('El audio pesa más de 9 MB. Elige un MP3 más corto.');
-          inputMusica.value = '';
-          return;
-        }
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          musicaBase64Guardada = ev.target.result;
-          reproductorMusica.src = musicaBase64Guardada;
-          reproductorMusica.volume = 0.65;
-          reproductorMusica.play().catch(() => {});
-          labelMusica.textContent = '🎵 ' + file.name.slice(0, 22);
-          btnAudioToggle.style.display = 'flex';
-          btnAudioToggle.textContent = '🔊';
-        };
-        reader.readAsDataURL(file);
-      });
-    }
+    inputMusica.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const audioURL = URL.createObjectURL(file);
+      reproductorMusica.src = audioURL;
+      reproductorMusica.volume = 0.65;
+      reproductorMusica.play().catch(() => {});
+      labelMusica.textContent = '🎵 ' + file.name.slice(0, 22);
+      btnAudioToggle.style.display = 'flex';
+      btnAudioToggle.textContent = '🔊';
+    });
 
     btnAudioToggle.addEventListener('click', () => {
       if (reproductorMusica.paused) {
@@ -643,7 +551,7 @@
         btnAudioToggle.textContent = '🔊';
       }
       pantallaInicio.classList.add('desaparecer');
-      setTimeout(() => pantallaInicio.remove(), 1150);
+      setTimeout(() => pantallaInicio.remove(), 1450);
     });
 
     const glCanvas = document.getElementById('gl-galaxia');
@@ -894,8 +802,9 @@
     let ultimoX = 0, ultimoY = 0, distanciaPellizcoInicial = null, zoomInicialPellizco = 1.15;
 
     const elementosEspiral = [];
-    const STORAGE_KEY = 'galaxia_celeste_guardada_v4';
+    const STORAGE_KEY = 'galaxia_celeste_guardada_v1';
 
+    // GUARDADO AUTOMÁTICO LOCAL PARA QUE NO SE PIERDA NADA SI RECARGAS
     function guardarEnMemoriaLocal() {
       try {
         const datos = elementosEspiral.map((el) => ({
@@ -997,7 +906,7 @@
       zoom += (targetZoom - zoom) * 0.14;
 
       if (juegoIniciado && opacidadGalaxia < 1) {
-        opacidadGalaxia = Math.min(1, opacidadGalaxia + 0.018);
+        opacidadGalaxia = Math.min(1, opacidadGalaxia + 0.015);
       }
 
       if (!arrastrando && !itemArrastrado && distanciaPellizcoInicial === null) {
@@ -1134,10 +1043,11 @@
     }
 
     function procesarImagenSinFondo(dataURL, quitarFondo, callback) {
+      if (!quitarFondo) { callback(dataURL); return; }
       const tempImg = new Image();
       tempImg.onload = () => {
         const off = document.createElement('canvas');
-        const maxDim = 260;
+        const maxDim = 420;
         let w = tempImg.width, h = tempImg.height;
         if (w > maxDim || h > maxDim) {
           if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
@@ -1146,29 +1056,24 @@
         off.width = w; off.height = h;
         const c = off.getContext('2d');
         c.drawImage(tempImg, 0, 0, w, h);
-
-        if (quitarFondo) {
-          const imgData = c.getImageData(0, 0, w, h);
-          const d = imgData.data;
-          const esquinas = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h - 1) * w + (w - 1)) * 4];
-          let bgR = 0, bgG = 0, bgB = 0, muestras = 0;
-          for (const idx of esquinas) {
-            if (d[idx + 3] > 200) { bgR += d[idx]; bgG += d[idx + 1]; bgB += d[idx + 2]; muestras++; }
-          }
-          if (muestras > 0) {
-            bgR /= muestras; bgG /= muestras; bgB /= muestras;
-            for (let i = 0; i < d.length; i += 4) {
-              if (d[i + 3] === 0) continue;
-              const dist = Math.hypot(d[i] - bgR, d[i + 1] - bgG, d[i + 2] - bgB);
-              if (dist < 58) d[i + 3] = 0;
-              else if (dist < 80) d[i + 3] = Math.round(((dist - 58) / 22) * d[i + 3]);
-            }
-            c.putImageData(imgData, 0, 0);
-          }
-          callback(off.toDataURL('image/webp', 0.80));
-        } else {
-          callback(off.toDataURL('image/jpeg', 0.78));
+        const imgData = c.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        const esquinas = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h - 1) * w + (w - 1)) * 4];
+        let bgR = 0, bgG = 0, bgB = 0, muestras = 0;
+        for (const idx of esquinas) {
+          if (d[idx + 3] > 200) { bgR += d[idx]; bgG += d[idx + 1]; bgB += d[idx + 2]; muestras++; }
         }
+        if (muestras > 0) {
+          bgR /= muestras; bgG /= muestras; bgB /= muestras;
+          for (let i = 0; i < d.length; i += 4) {
+            if (d[i + 3] === 0) continue;
+            const dist = Math.hypot(d[i] - bgR, d[i + 1] - bgG, d[i + 2] - bgB);
+            if (dist < 58) d[i + 3] = 0;
+            else if (dist < 80) d[i + 3] = Math.round(((dist - 58) / 22) * d[i + 3]);
+          }
+          c.putImageData(imgData, 0, 0);
+        }
+        callback(off.toDataURL('image/png'));
       };
       tempImg.src = dataURL;
     }
@@ -1260,25 +1165,6 @@
     const btnPublicar = document.getElementById('btn-publicar');
     const listaAgregados = document.getElementById('lista-agregados');
     const btnGuardarFinal = document.getElementById('btn-guardar-final');
-    const modalListo = document.getElementById('modal-listo');
-    const btnCerrarModal = document.getElementById('btn-cerrar-modal');
-    const codigoExportado = document.getElementById('codigo-exportado');
-    const btnCopiarCod = document.getElementById('btn-copiar-cod');
-
-    if (btnCerrarModal) {
-      btnCerrarModal.addEventListener('click', () => {
-        modalListo.style.display = 'none';
-      });
-    }
-
-    if (btnCopiarCod) {
-      btnCopiarCod.addEventListener('click', () => {
-        codigoExportado.select();
-        document.execCommand('copy');
-        btnCopiarCod.textContent = '✅ ¡Código copiado!';
-        setTimeout(() => { btnCopiarCod.textContent = '📋 Copiar código final'; }, 2500);
-      });
-    }
 
     const chipsColor = document.querySelectorAll('.chip-color');
     const inputColorCustom = document.getElementById('input-color-custom');
@@ -1300,25 +1186,20 @@
 
     let imagenOriginalURL = null;
 
-    if (btnMenu) {
-      btnMenu.addEventListener('click', () => panel.classList.toggle('oculto'));
-    }
+    btnMenu.addEventListener('click', () => panel.classList.toggle('oculto'));
 
-    if (inputFoto) {
-      inputFoto.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          imagenOriginalURL = ev.target.result;
-          labelFoto.textContent = '✅ Imagen lista (' + file.name.slice(0, 14) + ')';
-        };
-        reader.readAsDataURL(file);
-      });
-    }
+    inputFoto.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        imagenOriginalURL = ev.target.result;
+        labelFoto.textContent = '✅ Imagen lista (' + file.name.slice(0, 14) + ')';
+      };
+      reader.readAsDataURL(file);
+    });
 
     function actualizarListaAgregados() {
-      if (!listaAgregados) return;
       listaAgregados.innerHTML = '';
       elementosEspiral.forEach((el, index) => {
         const fila = document.createElement('div');
@@ -1331,7 +1212,7 @@
         info.className = 'item-info';
 
         const puntoColor = document.createElement('span');
-        puntoColor.style.cssText = 'width: 10px; height: 10px; border-radius: 50%; background: ' + el.color + '; flex-shrink: 0;';
+        puntoColor.style.cssText = `width: 10px; height: 10px; border-radius: 50%; background: \${el.color}; flex-shrink: 0;`;
         info.appendChild(puntoColor);
 
         if (el.imgURL) {
@@ -1362,3 +1243,93 @@
 
         [
           { label: '⬆️', accion: () => { el.offsetY -= 25; guardarEnMemoriaLocal(); } },
+          { label: '⬇️', accion: () => { el.offsetY += 25; guardarEnMemoriaLocal(); } },
+          { label: '⬅️', accion: () => { el.offsetX -= 25; guardarEnMemoriaLocal(); } },
+          { label: '➡️', accion: () => { el.offsetX += 25; guardarEnMemoriaLocal(); } },
+          { label: '👁️ Frente', accion: () => { el.angulo = Math.PI / 2 - rotY; el.offsetX = 0; el.offsetY = -20; guardarEnMemoriaLocal(); } }
+        ].forEach((b) => {
+          const btn = document.createElement('button');
+          btn.className = 'btn-mover';
+          btn.textContent = b.label;
+          btn.addEventListener('click', b.accion);
+          controlesMover.appendChild(btn);
+        });
+
+        fila.appendChild(top);
+        fila.appendChild(controlesMover);
+        listaAgregados.appendChild(fila);
+      });
+    }
+
+    btnPublicar.addEventListener('click', () => {
+      const txt = inputFrase.value.trim();
+      if (!txt && !imagenOriginalURL) return;
+
+      const quitarFondo = checkQuitarFondo.checked;
+      const colorActual = colorSeleccionado;
+      const lineasTexto = txt ? dividirEnLineas(txt, 28) : [];
+
+      const finalizarPublicacion = (urlFinal) => {
+        let imgObj = null;
+        if (urlFinal) { imgObj = new Image(); imgObj.src = urlFinal; }
+
+        elementosEspiral.push({
+          contenido: txt,
+          lineas: lineasTexto,
+          img: imgObj,
+          imgURL: urlFinal,
+          radio: 110 + Math.random() * 380,
+          angulo: Math.random() * Math.PI * 2,
+          y: 32 + (Math.random() - 0.5) * 18,
+          offsetX: 0,
+          offsetY: 0,
+          vel: 0.002,
+          color: colorActual
+        });
+
+        actualizarListaAgregados();
+        guardarEnMemoriaLocal();
+        inputFrase.value = '';
+        inputFoto.value = '';
+        imagenOriginalURL = null;
+        labelFoto.textContent = '📁 2. Elegir imagen (Descargas / Archivos)';
+      };
+
+      if (imagenOriginalURL) procesarImagenSinFondo(imagenOriginalURL, quitarFondo, finalizarPublicacion);
+      else finalizarPublicacion(null);
+    });
+
+    // BOTÓN PARA GUARDAR Y DESCARGAR EL ARCHIVO FINAL YA TERMINADO (SIN MENÚ)
+    btnGuardarFinal.addEventListener('click', async () => {
+      btnGuardarFinal.textContent = '⏳ Empaquetando galaxia y música...';
+
+      let musicaBase64 = '';
+      if (inputMusica.files && inputMusica.files[0]) {
+        musicaBase64 = await new Promise((res) => {
+          const r = new FileReader();
+          r.onload = (e) => res(e.target.result);
+          r.readAsDataURL(inputMusica.files[0]);
+        });
+      }
+
+      const datosFinales = elementosEspiral.map((el) => ({
+        contenido: el.contenido,
+        lineas: el.lineas,
+        imgURL: el.imgURL,
+        radio: el.radio,
+        angulo: el.angulo,
+        y: el.y,
+        offsetX: el.offsetX,
+        offsetY: el.offsetY,
+        vel: el.vel,
+        color: el.color
+      }));
+
+      const clonDoc = document.documentElement.cloneNode(true);
+      clonDoc.querySelector('#panel')?.remove();
+      clonDoc.querySelector('#btn-menu')?.remove();
+      clonDoc.querySelector('#ayuda-gestos')?.remove();
+
+      const scriptInyeccion = document.createElement('script');
+      scriptInyeccion.textContent = `
+        window.addEventListener('DOMContentLoaded', () => {
