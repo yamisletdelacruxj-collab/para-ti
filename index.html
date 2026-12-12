@@ -271,7 +271,7 @@
     .btn-guardar-final {
       width: 100%;
       margin-top: 12px;
-      padding: 10px;
+      padding: 11px;
       border: 1px solid #86efac;
       border-radius: 8px;
       background: linear-gradient(90deg, #16a34a, #22c55e);
@@ -379,6 +379,67 @@
       color: rgba(186, 230, 253, 0.65);
       pointer-events: none;
     }
+
+    /* MODAL CON INSTRUCCIONES DIRECTAS AL DESCARGAR */
+    #modal-listo {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(2, 8, 20, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .caja-modal {
+      background: #06142e;
+      border: 1px solid #38bdf8;
+      border-radius: 16px;
+      padding: 20px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(56, 189, 248, 0.35);
+    }
+
+    .caja-modal h4 {
+      color: #7dd3fc;
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .caja-modal p {
+      font-size: 13px;
+      color: #e0f2fe;
+      line-height: 1.45;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .btn-link-subir {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      background: #38bdf8;
+      color: #021226;
+      font-weight: bold;
+      font-size: 13px;
+      border-radius: 8px;
+      text-decoration: none;
+      margin-bottom: 8px;
+    }
+
+    .btn-cerrar-modal {
+      width: 100%;
+      padding: 8px;
+      background: transparent;
+      border: 1px solid rgba(186, 230, 253, 0.4);
+      color: #bae6fd;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -429,10 +490,26 @@
 
     <div id="lista-agregados"></div>
 
-    <button class="btn-guardar-final" id="btn-guardar-final">💾 Guardar y Descargar para TikTok</button>
+    <button class="btn-guardar-final" id="btn-guardar-final">💾 Descargar Listo para TikTok</button>
   </div>
 
   <div id="ayuda-gestos">Mueve libremente hacia todos los lados • Acércate hasta entrar al corazón</div>
+
+  <!-- VENTANA DE PASO FINAL PARA ENVIAR POR TIKTOK -->
+  <div id="modal-listo">
+    <div class="caja-modal">
+      <h4>✅ ¡Tu galaxia se descargó!</h4>
+      <p>
+        Se guardó en tus <b>Descargas</b> con el nombre <b>index.html</b> (con todas tus fotos, textos, colores y canción adentro, sin menú de edición).<br><br>
+        <b>Para enviarlo por TikTok:</b><br>
+        1. Toca el botón celeste de abajo.<br>
+        2. Sube el archivo <b>index.html</b> que descargaste.<br>
+        3. Copia el enlace que te da y pégalo en el chat de TikTok de esa persona.
+      </p>
+      <a class="btn-link-subir" href="https://tiiny.host" target="_blank" rel="noopener">🌐 Abrir Tiiny Host y sacar enlace</a>
+      <button class="btn-cerrar-modal" id="btn-cerrar-modal">Cerrar</button>
+    </div>
+  </div>
 
   <script>
     const reproductorMusica = document.getElementById('reproductor-musica');
@@ -464,7 +541,6 @@
       }
     });
 
-    // Inicia directamente en la galaxia sin pantalla de carga
     let opacidadGalaxia = 1;
 
     document.addEventListener('pointerdown', () => {
@@ -716,7 +792,7 @@
     let ultimoX = 0, ultimoY = 0, distanciaPellizcoInicial = null, zoomInicialPellizco = 1.15;
 
     const elementosEspiral = [];
-    const STORAGE_KEY = 'galaxia_celeste_guardada_v1';
+    const STORAGE_KEY = 'galaxia_celeste_guardada_v2';
 
     function guardarEnMemoriaLocal() {
       try {
@@ -1073,6 +1149,14 @@
     const btnPublicar = document.getElementById('btn-publicar');
     const listaAgregados = document.getElementById('lista-agregados');
     const btnGuardarFinal = document.getElementById('btn-guardar-final');
+    const modalListo = document.getElementById('modal-listo');
+    const btnCerrarModal = document.getElementById('btn-cerrar-modal');
+
+    if (btnCerrarModal) {
+      btnCerrarModal.addEventListener('click', () => {
+        modalListo.style.display = 'none';
+      });
+    }
 
     const chipsColor = document.querySelectorAll('.chip-color');
     const inputColorCustom = document.getElementById('input-color-custom');
@@ -1216,7 +1300,7 @@
 
     if (btnGuardarFinal) {
       btnGuardarFinal.addEventListener('click', async () => {
-        btnGuardarFinal.textContent = '⏳ Empaquetando galaxia y música...';
+        btnGuardarFinal.textContent = '⏳ Empaquetando todo...';
 
         let musicaBase64 = '';
         if (inputMusica && inputMusica.files && inputMusica.files[0]) {
@@ -1244,32 +1328,14 @@
         const panelClon = clonDoc.querySelector('#panel');
         const menuClon = clonDoc.querySelector('#btn-menu');
         const ayudaClon = clonDoc.querySelector('#ayuda-gestos');
+        const modalClon = clonDoc.querySelector('#modal-listo');
         if (panelClon) panelClon.remove();
         if (menuClon) menuClon.remove();
         if (ayudaClon) ayudaClon.remove();
+        if (modalClon) modalClon.remove();
 
         const scriptInyeccion = document.createElement('script');
-        const lineasScript = [
-          'window.addEventListener("DOMContentLoaded", function() {',
-          '  localStorage.removeItem("' + STORAGE_KEY + '");',
-          '  elementosEspiral.length = 0;',
-          '  var datos = ' + JSON.stringify(datosFinales) + ';',
-          '  datos.forEach(function(d) {',
-          '    var imgObj = null;',
-          '    if (d.imgURL) { imgObj = new Image(); imgObj.src = d.imgURL; }',
-          '    elementosEspiral.push({ contenido: d.contenido, lineas: d.lineas, img: imgObj, imgURL: d.imgURL, radio: d.radio, angulo: d.angulo, y: d.y, offsetX: d.offsetX, offsetY: d.offsetY, vel: d.vel, color: d.color });',
-          '  });',
-          '  var musicaSrc = ' + JSON.stringify(musicaBase64) + ';',
-          '  if (musicaSrc) {',
-          '    var rep = document.getElementById("reproductor-musica");',
-          '    var btnAud = document.getElementById("btn-audio-toggle");',
-          '    rep.src = musicaSrc;',
-          '    rep.volume = 0.65;',
-          '    if (btnAud) btnAud.style.display = "flex";',
-          '  }',
-          '});'
-        ];
-        scriptInyeccion.textContent = lineasScript.join('\n');
+        scriptInyeccion.textContent = 'window.addEventListener("DOMContentLoaded",function(){localStorage.removeItem("' + STORAGE_KEY + '");elementosEspiral.length=0;var d=' + JSON.stringify(datosFinales) + ';d.forEach(function(x){var i=null;if(x.imgURL){i=new Image();i.src=x.imgURL;}elementosEspiral.push({contenido:x.contenido,lineas:x.lineas,img:i,imgURL:x.imgURL,radio:x.radio,angulo:x.angulo,y:x.y,offsetX:x.offsetX,offsetY:x.offsetY,vel:x.vel,color:x.color});});var m=' + JSON.stringify(musicaBase64) + ';if(m){var r=document.getElementById("reproductor-musica");var b=document.getElementById("btn-audio-toggle");r.src=m;r.volume=0.65;if(b)b.style.display="flex";}});';
         clonDoc.querySelector('body').appendChild(scriptInyeccion);
 
         const htmlFinal = '<!DOCTYPE html>\n' + clonDoc.outerHTML;
@@ -1279,10 +1345,8 @@
         a.download = 'index.html';
         a.click();
 
-        btnGuardarFinal.textContent = '✅ ¡Descargado como index.html!';
-        setTimeout(() => {
-          btnGuardarFinal.textContent = '💾 Guardar y Descargar para TikTok';
-        }, 3500);
+        btnGuardarFinal.textContent = '💾 Descargar Listo para TikTok';
+        if (modalListo) modalListo.style.display = 'flex';
       });
     }
 
