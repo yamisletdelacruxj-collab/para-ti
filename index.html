@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Pa usted mamacha 🩵</title>
+  <title>Pa usted mamacha</title>
   <style>
     * {
       box-sizing: border-box;
@@ -20,7 +20,6 @@
       touch-action: none;
     }
 
-    /* PANTALLA DE ENTRADA */
     #pantalla-entrada {
       position: fixed;
       inset: 0;
@@ -43,28 +42,28 @@
 
     #pantalla-entrada h1 {
       font-size: clamp(28px, 6vw, 46px);
-      color: #e0f2fe;
-      text-shadow: 0 0 22px rgba(125, 211, 252, 0.85), 0 0 40px rgba(56, 189, 248, 0.45);
+      color: #f0f9ff;
+      text-shadow: 0 0 22px rgba(186, 230, 253, 0.85), 0 0 40px rgba(125, 211, 252, 0.45);
       margin-bottom: 28px;
       letter-spacing: 0.5px;
     }
 
     #btn-entrar {
-      padding: 14px 34px;
+      padding: 14px 36px;
       font-size: 16px;
       font-weight: bold;
       color: #021226;
-      background: linear-gradient(90deg, #38bdf8, #bae6fd);
+      background: linear-gradient(90deg, #bae6fd, #ffffff);
       border: 1px solid #ffffff;
       border-radius: 30px;
       cursor: pointer;
-      box-shadow: 0 0 25px rgba(125, 211, 252, 0.8);
+      box-shadow: 0 0 25px rgba(186, 230, 253, 0.8);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
     #btn-entrar:hover {
       transform: scale(1.05);
-      box-shadow: 0 0 35px rgba(186, 230, 253, 1);
+      box-shadow: 0 0 35px rgba(255, 255, 255, 1);
     }
 
     #btn-entrar:active {
@@ -77,268 +76,18 @@
       inset: 0;
       z-index: 1;
     }
-
-    #luz-inferior {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 45px;
-      background: linear-gradient(to top, rgba(56, 189, 248, 0.14), transparent);
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    #btn-menu {
-      position: fixed;
-      top: 15px;
-      right: 15px;
-      z-index: 20;
-      background: rgba(125, 211, 252, 0.9);
-      color: #021226;
-      border: 1px solid #e0f2fe;
-      padding: 9px 15px;
-      border-radius: 25px;
-      font-weight: bold;
-      font-size: 12px;
-      cursor: pointer;
-      backdrop-filter: blur(8px);
-      box-shadow: 0 0 18px rgba(125, 211, 252, 0.7);
-    }
-
-    #controles-zoom {
-      position: fixed;
-      bottom: 36px;
-      right: 15px;
-      z-index: 20;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .btn-zoom {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: 1px solid rgba(186, 230, 253, 0.75);
-      background: rgba(5, 16, 36, 0.75);
-      color: #e0f2fe;
-      font-size: 20px;
-      font-weight: bold;
-      cursor: pointer;
-      backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 12px rgba(125, 211, 252, 0.4);
-    }
-
-    .btn-zoom:active {
-      transform: scale(0.92);
-      background: rgba(56, 189, 248, 0.45);
-    }
-
-    #panel {
-      position: fixed;
-      top: 58px;
-      right: 15px;
-      width: 285px;
-      max-height: 78vh;
-      overflow-y: auto;
-      z-index: 20;
-      background: rgba(4, 12, 28, 0.94);
-      border: 1px solid rgba(125, 211, 252, 0.65);
-      border-radius: 14px;
-      padding: 14px;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
-      transition: all 0.25s ease;
-    }
-
-    #panel.oculto {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(-10px);
-    }
-
-    #panel h3 {
-      font-size: 14px;
-      text-align: center;
-      color: #bae6fd;
-      margin-bottom: 10px;
-    }
-
-    input[type="text"] {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(125, 211, 252, 0.45);
-      background: rgba(255, 255, 255, 0.08);
-      color: white;
-      margin-bottom: 8px;
-      font-size: 13px;
-      outline: none;
-    }
-
-    .btn-foto {
-      display: block;
-      width: 100%;
-      padding: 8px;
-      text-align: center;
-      border: 1px dashed #7dd3fc;
-      border-radius: 8px;
-      background: rgba(56, 189, 248, 0.16);
-      color: #e0f2fe;
-      font-weight: bold;
-      font-size: 12px;
-      cursor: pointer;
-      margin-bottom: 8px;
-    }
-
-    .opcion-fondo {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: #bae6fd;
-      margin-bottom: 10px;
-      cursor: pointer;
-      background: rgba(255, 255, 255, 0.05);
-      padding: 7px 9px;
-      border-radius: 8px;
-      border: 1px solid rgba(125, 211, 252, 0.25);
-    }
-
-    .opcion-fondo input {
-      accent-color: #38bdf8;
-      width: 15px;
-      height: 15px;
-      cursor: pointer;
-    }
-
-    .btn-azul {
-      width: 100%;
-      padding: 9px;
-      border: none;
-      border-radius: 8px;
-      background: linear-gradient(90deg, #38bdf8, #bae6fd);
-      color: #021226;
-      font-weight: bold;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    input[type="file"] {
-      display: none;
-    }
-
-    #lista-agregados {
-      margin-top: 12px;
-      border-top: 1px solid rgba(125, 211, 252, 0.25);
-      padding-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .item-lista {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(125, 211, 252, 0.25);
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 12px;
-      color: #e0f2fe;
-    }
-
-    .item-info {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .item-mini-img {
-      width: 24px;
-      height: 24px;
-      border-radius: 4px;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
-
-    .btn-eliminar {
-      background: rgba(239, 68, 68, 0.25);
-      color: #fca5a5;
-      border: 1px solid rgba(248, 113, 113, 0.5);
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: bold;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .btn-eliminar:hover {
-      background: rgba(239, 68, 68, 0.45);
-      color: #ffffff;
-    }
-
-    #ayuda-gestos {
-      position: fixed;
-      bottom: 10px;
-      width: 100%;
-      text-align: center;
-      z-index: 10;
-      font-size: 11px;
-      color: rgba(186, 230, 253, 0.65);
-      pointer-events: none;
-    }
   </style>
 </head>
 <body>
 
-  <!-- PANTALLA DE ENTRADA -->
   <div id="pantalla-entrada">
-    <h1>Pa usted mamacha 🩵</h1>
-    <button id="btn-entrar">✨ Tocar para abrir</button>
+    <h1>Pa usted mamacha</h1>
+    <button id="btn-entrar">Presionar</button>
   </div>
 
   <canvas id="galaxia"></canvas>
-  <div id="luz-inferior"></div>
-
-  <button id="btn-menu">✨ Agregar / Eliminar</button>
-
-  <div id="controles-zoom">
-    <button class="btn-zoom" id="zoom-in" title="Acercar">+</button>
-    <button class="btn-zoom" id="zoom-out" title="Alejar">−</button>
-  </div>
-
-  <div id="panel" class="oculto">
-    <h3>🩵 Editar Galaxia</h3>
-    <input type="text" id="input-frase" placeholder="1. Escribe tu frase aquí..." maxlength="40">
-
-    <label class="btn-foto" id="label-foto" for="input-foto">📁 2. Elegir imagen (Descargas / Archivos)</label>
-    <input type="file" id="input-foto" accept=".png,.jpg,.jpeg,.webp,.gif,image/*">
-
-    <label class="opcion-fondo">
-      <input type="checkbox" id="check-quitar-fondo" checked>
-      <span>🪄 Quitar fondo a la imagen</span>
-    </label>
-
-    <button class="btn-azul" id="btn-publicar">➕ Poner en la galaxia</button>
-
-    <div id="lista-agregados"></div>
-  </div>
-
-  <div id="ayuda-gestos">Mueve libremente hacia todos los lados • Acércate hasta entrar al corazón</div>
 
   <script>
-    // --- BOTÓN DE ENTRADA ---
     const pantallaEntrada = document.getElementById('pantalla-entrada');
     const btnEntrar = document.getElementById('btn-entrar');
     let galaxiaIniciada = false;
@@ -371,7 +120,6 @@
     let distanciaPellizcoInicial = null;
     let zoomInicialPellizco = 1.15;
 
-    // --- CACHE DE SPRITES PARA 60 FPS FLUIDOS ---
     const spritesBrillo = {};
     function obtenerSpriteBrillo(color) {
       if (spritesBrillo[color]) return spritesBrillo[color];
@@ -384,7 +132,7 @@
       const g = sctx.createRadialGradient(mid, mid, mid * 0.12, mid, mid, mid);
       g.addColorStop(0, '#ffffff');
       g.addColorStop(0.42, color);
-      g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      g.addColorStop(1, 'rgba(186, 230, 253, 0)');
       sctx.fillStyle = g;
       sctx.beginPath();
       sctx.arc(mid, mid, mid, 0, Math.PI * 2);
@@ -405,7 +153,7 @@
       }
     }
 
-    // 1. ESTRELLAS NÍTIDAS DEL FONDO AZUL NOCHE OSCURO
+    // Estrellas del fondo azul noche oscuro
     const estrellasFondo = [];
     for (let i = 0; i < 380; i++) {
       estrellasFondo.push({
@@ -417,7 +165,7 @@
       });
     }
 
-    // SOLO 1 ESTRELLA FUGAZ CADA 25 SEGUNDOS
+    // 1 estrella fugaz cada 25 segundos
     let estrellaFugaz = null;
 
     function crearEstrellaFugaz() {
@@ -511,7 +259,7 @@
       }
     }
 
-    // 2. CORAZÓN ORIGINAL DE LA IMAGEN (BLANCO PURO Y CELESTE LUMINOSO)
+    // Corazón blanco brillante idéntico al de tu captura
     const corazonParticulas = [];
     for (let i = 0; i < 3200; i++) {
       const t = Math.random() * Math.PI * 2;
@@ -525,7 +273,7 @@
       const y = x0 * Math.sin(incl) + y0 * Math.cos(incl) - 28;
       const z = (Math.random() - 0.5) * 18;
 
-      const coloresCorazon = ['#ffffff', '#ffffff', '#f0f9ff', '#bae6fd', '#7dd3fc'];
+      const coloresCorazon = ['#ffffff', '#ffffff', '#ffffff', '#f0f9ff', '#e0f2fe'];
       corazonParticulas.push({
         x, y, z,
         faseFlotar: Math.random() * Math.PI * 2,
@@ -534,11 +282,11 @@
       });
     }
 
-    // 3. LOS 4 BRAZOS ORIGINALES DE LA IMAGEN
+    // Los 4 brazos idénticos a tu imagen
     const galaxiaParticulas = [];
     const brazos = 4;
     const totalParticulas = 11200;
-    const paleta = ['#ffffff', '#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc'];
+    const paleta = ['#ffffff', '#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd'];
 
     let creadas = 0;
     let intentos = 0;
@@ -599,9 +347,6 @@
       });
     }
 
-    const coloresTexto = ['#0284c7', '#0369a1', '#1d4ed8', '#0ea5e9', '#2563eb'];
-    const elementosEspiral = [];
-
     let gradLuzNoche = null;
     function actualizarGradienteFondo() {
       gradLuzNoche = ctx.createRadialGradient(width * 0.5, height * 0.45, 20, width * 0.5, height * 0.48, width * 0.65);
@@ -650,7 +395,7 @@
         rotY += 0.0022;
       }
 
-      // 1. Los 4 brazos
+      // Los 4 brazos
       for (let i = 0; i < galaxiaParticulas.length; i++) {
         const p = galaxiaParticulas[i];
         p.angulo += p.vel;
@@ -676,7 +421,7 @@
       }
       ctx.globalAlpha = 1;
 
-      // 2. Corazón original
+      // Corazón original
       for (let i = 0; i < corazonParticulas.length; i++) {
         const c = corazonParticulas[i];
         const cx3 = c.x * latido;
@@ -701,154 +446,10 @@
       }
       ctx.globalAlpha = 1;
 
-      // 3. Imágenes y textos
-      const renderItems = [];
-      for (let i = 0; i < elementosEspiral.length; i++) {
-        const item = elementosEspiral[i];
-        item.angulo += item.vel;
-        const ix = Math.cos(item.angulo) * item.radio;
-        const iz = Math.sin(item.angulo) * item.radio;
-
-        const x1 = ix * cosY - iz * sinY;
-        const z1 = iz * cosY + ix * sinY;
-        const y2 = item.y * cosX - z1 * sinX;
-        const z2 = z1 * cosX + item.y * sinX;
-        const prof = fov + z2 + distanciaCamara;
-
-        if (prof > 15) {
-          const escala = factorEscalaZoom / prof;
-          renderItems.push({
-            item,
-            pos: { x: cx + x1 * escala, y: cy + y2 * escala, escala, z: z2 }
-          });
-        }
-      }
-
-      renderItems.sort((a, b) => b.pos.z - a.pos.z);
-
-      for (const el of renderItems) {
-        ctx.save();
-        ctx.translate(el.pos.x, el.pos.y);
-        ctx.scale(el.pos.escala, el.pos.escala);
-
-        const tieneImagen = el.item.img && el.item.img.complete;
-        const tieneTexto = el.item.contenido && el.item.contenido.length > 0;
-
-        if (tieneImagen && tieneTexto) {
-          const w = 68;
-          const h = (el.item.img.height / el.item.img.width) * w;
-
-          ctx.save();
-          ctx.shadowColor = '#38bdf8';
-          ctx.shadowBlur = 18;
-          ctx.drawImage(el.item.img, -w / 2, -h / 2 - 10, w, h);
-          ctx.shadowColor = '#bae6fd';
-          ctx.shadowBlur = 8;
-          ctx.drawImage(el.item.img, -w / 2, -h / 2 - 10, w, h);
-          ctx.restore();
-
-          ctx.font = 'bold 14px Segoe UI, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'top';
-          ctx.shadowColor = '#7dd3fc';
-          ctx.shadowBlur = 14;
-          ctx.strokeStyle = '#bae6fd';
-          ctx.lineWidth = 2.2;
-          ctx.strokeText(el.item.contenido, 0, h / 2 - 4);
-          ctx.fillStyle = el.item.color;
-          ctx.fillText(el.item.contenido, 0, h / 2 - 4);
-        } else if (tieneImagen) {
-          const w = 68;
-          const h = (el.item.img.height / el.item.img.width) * w;
-          ctx.shadowColor = '#38bdf8';
-          ctx.shadowBlur = 18;
-          ctx.drawImage(el.item.img, -w / 2, -h / 2, w, h);
-          ctx.shadowColor = '#bae6fd';
-          ctx.shadowBlur = 8;
-          ctx.drawImage(el.item.img, -w / 2, -h / 2, w, h);
-        } else if (tieneTexto) {
-          ctx.font = 'bold 15px Segoe UI, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.shadowColor = '#7dd3fc';
-          ctx.shadowBlur = 14;
-          ctx.strokeStyle = '#bae6fd';
-          ctx.lineWidth = 2.2;
-          ctx.strokeText(el.item.contenido, 0, 0);
-          ctx.fillStyle = el.item.color;
-          ctx.fillText(el.item.contenido, 0, 0);
-        }
-
-        ctx.restore();
-      }
-
       requestAnimationFrame(animar);
     }
 
-    // --- FUNCIÓN AUTOMÁTICA PARA QUITAR EL FONDO DE LA IMAGEN ---
-    function procesarImagenSinFondo(dataURL, quitarFondo, callback) {
-      if (!quitarFondo) {
-        callback(dataURL);
-        return;
-      }
-      const tempImg = new Image();
-      tempImg.onload = () => {
-        const off = document.createElement('canvas');
-        const maxDim = 420;
-        let w = tempImg.width;
-        let h = tempImg.height;
-        if (w > maxDim || h > maxDim) {
-          if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-          else { w = Math.round((w * maxDim) / h); h = maxDim; }
-        }
-        off.width = w;
-        off.height = h;
-        const c = off.getContext('2d');
-        c.drawImage(tempImg, 0, 0, w, h);
-
-        const imgData = c.getImageData(0, 0, w, h);
-        const d = imgData.data;
-
-        const esquinas = [
-          0,
-          (w - 1) * 4,
-          ((h - 1) * w) * 4,
-          ((h - 1) * w + (w - 1)) * 4
-        ];
-        let bgR = 0, bgG = 0, bgB = 0, muestras = 0;
-        for (const idx of esquinas) {
-          if (d[idx + 3] > 200) {
-            bgR += d[idx];
-            bgG += d[idx + 1];
-            bgB += d[idx + 2];
-            muestras++;
-          }
-        }
-
-        if (muestras > 0) {
-          bgR /= muestras;
-          bgG /= muestras;
-          bgB /= muestras;
-
-          const tolerancia = 58;
-          for (let i = 0; i < d.length; i += 4) {
-            if (d[i + 3] === 0) continue;
-            const dist = Math.hypot(d[i] - bgR, d[i + 1] - bgG, d[i + 2] - bgB);
-            if (dist < tolerancia) {
-              d[i + 3] = 0;
-            } else if (dist < tolerancia + 22) {
-              d[i + 3] = Math.round(((dist - tolerancia) / 22) * d[i + 3]);
-            }
-          }
-          c.putImageData(imgData, 0, 0);
-        }
-
-        callback(off.toDataURL('image/png'));
-      };
-      tempImg.src = dataURL;
-    }
-
-    // --- CONTROLES DE MOUSE ---
+    // Controles táctiles y de ratón para girar y hacer zoom libremente
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
     canvas.addEventListener('mousedown', (e) => {
@@ -884,7 +485,6 @@
       targetZoom = Math.min(Math.max(0.28, targetZoom * factor), 120.0);
     }, { passive: false });
 
-    // --- CONTROLES TÁCTILES ---
     canvas.addEventListener('touchstart', (e) => {
       if (e.touches.length === 1) {
         arrastrando = true;
@@ -933,118 +533,10 @@
       distanciaPellizcoInicial = null;
     });
 
-    // --- BOTONES + Y - DE ZOOM ---
-    document.getElementById('zoom-in').addEventListener('click', () => {
-      targetZoom = Math.min(targetZoom * 1.5, 120.0);
-    });
-
-    document.getElementById('zoom-out').addEventListener('click', () => {
-      targetZoom = Math.max(targetZoom * 0.67, 0.28);
-    });
-
     window.addEventListener('resize', () => {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
       actualizarGradienteFondo();
-    });
-
-    // --- PANEL PARA AGREGAR, QUITAR FONDO Y ELIMINAR ---
-    const btnMenu = document.getElementById('btn-menu');
-    const panel = document.getElementById('panel');
-    const inputFrase = document.getElementById('input-frase');
-    const inputFoto = document.getElementById('input-foto');
-    const labelFoto = document.getElementById('label-foto');
-    const checkQuitarFondo = document.getElementById('check-quitar-fondo');
-    const btnPublicar = document.getElementById('btn-publicar');
-    const listaAgregados = document.getElementById('lista-agregados');
-
-    let imagenOriginalURL = null;
-
-    btnMenu.addEventListener('click', () => panel.classList.toggle('oculto'));
-
-    inputFoto.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        imagenOriginalURL = ev.target.result;
-        labelFoto.textContent = '✅ Imagen lista (' + file.name.slice(0, 14) + ')';
-      };
-      reader.readAsDataURL(file);
-    });
-
-    function actualizarListaAgregados() {
-      listaAgregados.innerHTML = '';
-      elementosEspiral.forEach((el, index) => {
-        const fila = document.createElement('div');
-        fila.className = 'item-lista';
-
-        const info = document.createElement('div');
-        info.className = 'item-info';
-
-        if (el.imgURL) {
-          const mini = document.createElement('img');
-          mini.src = el.imgURL;
-          mini.className = 'item-mini-img';
-          info.appendChild(mini);
-        }
-
-        const textoSpan = document.createElement('span');
-        textoSpan.textContent = el.contenido ? el.contenido : 'Imagen sin texto';
-        info.appendChild(textoSpan);
-
-        const btnBorrar = document.createElement('button');
-        btnBorrar.className = 'btn-eliminar';
-        btnBorrar.textContent = '🗑️ Eliminar';
-        btnBorrar.addEventListener('click', () => {
-          elementosEspiral.splice(index, 1);
-          actualizarListaAgregados();
-        });
-
-        fila.appendChild(info);
-        fila.appendChild(btnBorrar);
-        listaAgregados.appendChild(fila);
-      });
-    }
-
-    btnPublicar.addEventListener('click', () => {
-      const txt = inputFrase.value.trim();
-      if (!txt && !imagenOriginalURL) return;
-
-      const colorAleatorio = coloresTexto[Math.floor(Math.random() * coloresTexto.length)];
-      const quitarFondo = checkQuitarFondo.checked;
-
-      const finalizarPublicacion = (urlFinal) => {
-        let imgObj = null;
-        if (urlFinal) {
-          imgObj = new Image();
-          imgObj.src = urlFinal;
-        }
-
-        elementosEspiral.push({
-          contenido: txt,
-          img: imgObj,
-          imgURL: urlFinal,
-          radio: 110 + Math.random() * 380,
-          angulo: Math.random() * Math.PI * 2,
-          y: 32 + (Math.random() - 0.5) * 18,
-          vel: 0.002,
-          color: colorAleatorio
-        });
-
-        actualizarListaAgregados();
-
-        inputFrase.value = '';
-        inputFoto.value = '';
-        imagenOriginalURL = null;
-        labelFoto.textContent = '📁 2. Elegir imagen (Descargas / Archivos)';
-      };
-
-      if (imagenOriginalURL) {
-        procesarImagenSinFondo(imagenOriginalURL, quitarFondo, finalizarPublicacion);
-      } else {
-        finalizarPublicacion(null);
-      }
     });
   </script>
 </body>
