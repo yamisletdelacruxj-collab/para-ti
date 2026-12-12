@@ -1338,16 +1338,17 @@
         if (ayudaClon) ayudaClon.remove();
 
         const scriptInyeccion = document.createElement('script');
-        scriptInyeccion.textContent =
-          'window.addEventListener("DOMContentLoaded", function() {' +
-          '  localStorage.removeItem("' + STORAGE_KEY + '");' +
-          '  elementosEspiral.length = 0;' +
-          '  var datos = ' + JSON.stringify(datosFinales) + ';' +
-          '  datos.forEach(function(d) {' +
-          '    var imgObj = null;' +
-          '    if (d.imgURL) { imgObj = new Image(); imgObj.src = d.imgURL; }' +
-          '    elementosEspiral.push({ contenido: d.contenido, lineas: d.lineas, img: imgObj, imgURL: d.imgURL, radio: d.radio, angulo: d.angulo, y: d.y, offsetX: d.offsetX, offsetY: d.offsetY, vel: d.vel, color: d.color });' +
-          '  });' +
-          '  var musicaSrc = ' + JSON.stringify(musicaBase64) + ';' +
-          '  if (musicaSrc) {' +
-          '    
+        scriptInyeccion.textContent = [
+          'window.addEventListener("DOMContentLoaded", function() {',
+          '  localStorage.removeItem("' + STORAGE_KEY + '");',
+          '  elementosEspiral.length = 0;',
+          '  var datos = ' + JSON.stringify(datosFinales) + ';',
+          '  datos.forEach(function(d) {',
+          '    var imgObj = null;',
+          '    if (d.imgURL) { imgObj = new Image(); imgObj.src = d.imgURL; }',
+          '    elementosEspiral.push({ contenido: d.contenido, lineas: d.lineas, img: imgObj, imgURL: d.imgURL, radio: d.radio, angulo: d.angulo, y: d.y, offsetX: d.offsetX, offsetY: d.offsetY, vel: d.vel, color: d.color });',
+          '  });',
+          '  var musicaSrc = ' + JSON.stringify(musicaBase64) + ';',
+          '  if (musicaSrc) {',
+          '    var rep = document.getElementById("reproductor-musica");',
+          '
