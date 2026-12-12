@@ -419,7 +419,7 @@
     }
     ajustarResolucion();
 
-    // Sprite ligero y nítido de 20x20px con brillo suave equilibrado (sin quemar el centro)
+    // Sprite ligero y nítido de 20x20px con brillo equilibrado
     const spritesSuaves = {};
     function obtenerSpriteSuave(color) {
       if (spritesSuaves[color]) return spritesSuaves[color];
@@ -562,10 +562,10 @@
       }
     }
 
-    // Corazón con brillo luminoso equilibrado (claro pero sin mancha quemada)
+    // Corazón 3D que gira sobre su propio eje en perspectiva como en tu captura
     const corazonParticulas = [];
     const coloresCorazon = ['#ffffff', '#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd'];
-    for (let i = 0; i < 2300; i++) {
+    for (let i = 0; i < 2400; i++) {
       const t = Math.random() * Math.PI * 2;
       const grosor = 0.85 + Math.random() * 0.15;
       const escalaBase = 4.6;
@@ -575,7 +575,7 @@
       const incl = -0.18;
       const x = x0 * Math.cos(incl) - y0 * Math.sin(incl);
       const y = x0 * Math.sin(incl) + y0 * Math.cos(incl) - 28;
-      const z = (Math.random() - 0.5) * 15;
+      const z = (Math.random() - 0.5) * 14;
       const col = coloresCorazon[Math.floor(Math.random() * coloresCorazon.length)];
 
       corazonParticulas.push({
@@ -583,15 +583,15 @@
         faseFlotar: Math.random() * Math.PI * 2,
         color: col,
         sprite: obtenerSpriteSuave(col),
-        brilla: i % 3 === 0, // 1 de cada 3 tiene halo suave para que brille sin tapar la forma
+        brilla: i % 3 === 0,
         size: Math.random() * 1.1 + 0.8
       });
     }
 
-    // Los 4 brazos con brillo equilibrado y rápido
+    // Los 4 brazos con cintas bien definidas como en tu captura
     const galaxiaParticulas = [];
     const brazos = 4;
-    const totalParticulas = 8200;
+    const totalParticulas = 8500;
     const paleta = ['#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd'];
 
     let creadas = 0;
@@ -609,7 +609,7 @@
       const giro = Math.pow(progreso, 0.86) * 3.1;
 
       const g1 = (Math.random() + Math.random() + Math.random()) / 3 - 0.5;
-      const anchoCinta = 0.42 + progreso * 0.30;
+      const anchoCinta = 0.40 + progreso * 0.28;
       const dispAngular = g1 * anchoCinta;
       const angulo = anguloBrazo + giro + dispAngular;
 
@@ -624,12 +624,12 @@
         radio,
         angulo,
         y: altura3D,
-        vel: 0.0032,
+        vel: 0.0035,
         faseFlotar: Math.random() * Math.PI * 2,
         amplitudFlotar: esFlotanteArriba ? (2.0 + Math.random() * 2.5) : (0.8 + Math.random() * 1.2),
         color: col,
         sprite: obtenerSpriteSuave(col),
-        brilla: creadas % 4 === 0, // Brillo suave en 25% de estrellas para el look luminoso exacto sin lag
+        brilla: creadas % 4 === 0,
         size: Math.random() * 0.95 + 0.7,
         alpha: 0.78 + Math.random() * 0.22
       });
@@ -648,7 +648,7 @@
         radio,
         angulo,
         y: altura3D,
-        vel: 0.0032,
+        vel: 0.0035,
         faseFlotar: Math.random() * Math.PI * 2,
         amplitudFlotar: 2.0 + Math.random() * 2.5,
         color: col,
@@ -671,14 +671,27 @@
     actualizarGradienteFondo();
 
     let tiempo = 0;
+    let giroCorazon = 0;
+
     function animar() {
       tiempo += 0.055;
       zoom += (targetZoom - zoom) * 0.16;
+
+      if (!arrastrando && distanciaPellizcoInicial === null) {
+        rotY += 0.0042;
+      }
+      // Giro propio del corazón para que tenga perspectiva 3D como en tu imagen
+      giroCorazon += 0.0075;
 
       const cosY = Math.cos(rotY);
       const sinY = Math.sin(rotY);
       const cosX = Math.cos(rotX);
       const sinX = Math.sin(rotX);
+
+      const rotTotalCorazon = rotY + giroCorazon;
+      const cosYC = Math.cos(rotTotalCorazon);
+      const sinYC = Math.sin(rotTotalCorazon);
+
       const fov = 620;
       const distanciaCamara = 380 / zoom;
       const factorEscalaZoom = fov * Math.sqrt(zoom);
@@ -704,10 +717,6 @@
       ctx.globalAlpha = 1;
 
       actualizarYDibujarEstrellaFugaz();
-
-      if (!arrastrando && distanciaPellizcoInicial === null) {
-        rotY += 0.0038;
-      }
 
       // 1. Los 4 brazos con brillo suave equilibrado y velocidad fluida
       const lenG = galaxiaParticulas.length;
@@ -743,7 +752,7 @@
         }
       }
 
-      // 2. Corazón luminoso equilibrado
+      // 2. Corazón girando en perspectiva 3D como en tu captura
       const lenC = corazonParticulas.length;
       for (let i = 0; i < lenC; i++) {
         const c = corazonParticulas[i];
@@ -751,8 +760,8 @@
         const cy3 = c.y * latido + Math.sin(tiempo * 1.1 + c.faseFlotar) * 1.6;
         const cz3 = c.z * latido;
 
-        const x1 = cx3 * cosY - cz3 * sinY;
-        const z1 = cz3 * cosY + cx3 * sinY;
+        const x1 = cx3 * cosYC - cz3 * sinYC;
+        const z1 = cz3 * cosYC + cx3 * sinYC;
         const y2 = cy3 * cosX - z1 * sinX;
         const z2 = z1 * cosX + cy3 * sinX;
         const prof = fov + z2 + distanciaCamara;
@@ -1129,7 +1138,7 @@
           radio: 110 + Math.random() * 380,
           angulo: Math.random() * Math.PI * 2,
           y: 32 + (Math.random() - 0.5) * 18,
-          vel: 0.0032,
+          vel: 0.0035,
           color: colorActual
         });
 
