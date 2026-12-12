@@ -1,1259 +1,199 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Pa usted mamacha</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-
-    body {
-      overflow: hidden;
-      background-color: #040c18;
-      color: white;
-      user-select: none;
-      touch-action: none;
-    }
-
-    /* PANTALLA DE ENTRADA */
-    #pantalla-entrada {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: radial-gradient(circle at center, #081c36 0%, #040c18 75%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      transition: opacity 0.8s ease, visibility 0.8s ease;
-    }
-
-    #pantalla-entrada.oculto {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    #pantalla-entrada h1 {
-      font-size: clamp(28px, 6vw, 46px);
-      color: #f0f9ff;
-      text-shadow: 0 0 22px rgba(186, 230, 253, 0.85), 0 0 40px rgba(125, 211, 252, 0.45);
-      margin-bottom: 28px;
-      letter-spacing: 0.5px;
-    }
-
-    #btn-entrar {
-      padding: 14px 36px;
-      font-size: 16px;
-      font-weight: bold;
-      color: #021226;
-      background: linear-gradient(90deg, #bae6fd, #ffffff);
-      border: 1px solid #ffffff;
-      border-radius: 30px;
-      cursor: pointer;
-      box-shadow: 0 0 25px rgba(186, 230, 253, 0.8);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    #btn-entrar:hover {
-      transform: scale(1.05);
-      box-shadow: 0 0 35px rgba(255, 255, 255, 1);
-    }
-
-    #btn-entrar:active {
-      transform: scale(0.96);
-    }
-
-    canvas {
-      display: block;
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: 1;
-    }
-
-    /* BOTÓN SUPERIOR AGREGAR / ELIMINAR */
-    #btn-menu {
-      position: fixed;
-      top: 15px;
-      right: 15px;
-      z-index: 20;
-      background: linear-gradient(90deg, #38bdf8, #bae6fd);
-      color: #021226;
-      border: 1px solid #e0f2fe;
-      padding: 10px 18px;
-      border-radius: 25px;
-      font-weight: bold;
-      font-size: 13px;
-      cursor: pointer;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.65);
-    }
-
-    /* PANEL COMPLETO */
-    #panel {
-      position: fixed;
-      top: 64px;
-      right: 15px;
-      width: 315px;
-      max-height: 82vh;
-      overflow-y: auto;
-      z-index: 20;
-      background: rgba(5, 15, 32, 0.95);
-      border: 1px solid rgba(125, 211, 252, 0.6);
-      border-radius: 18px;
-      padding: 16px;
-      backdrop-filter: blur(14px);
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.9);
-      transition: all 0.25s ease;
-    }
-
-    #panel.oculto {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(-10px);
-    }
-
-    #panel h3 {
-      font-size: 16px;
-      text-align: center;
-      color: #e0f2fe;
-      margin-bottom: 12px;
-    }
-
-    textarea#input-frase {
-      width: 100%;
-      height: 64px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(125, 211, 252, 0.4);
-      background: rgba(255, 255, 255, 0.06);
-      color: white;
-      margin-bottom: 10px;
-      font-size: 13px;
-      resize: vertical;
-      outline: none;
-    }
-
-    .caja-colores {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(125, 211, 252, 0.25);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 10px;
-    }
-
-    .caja-colores label {
-      display: block;
-      font-size: 12px;
-      color: #bae6fd;
-      margin-bottom: 8px;
-    }
-
-    .fila-swatches {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .swatch {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .swatch.activo {
-      border-color: #ffffff;
-      transform: scale(1.12);
-      box-shadow: 0 0 12px rgba(255, 255, 255, 0.9);
-    }
-
-    #color-libre-wrap {
-      width: 34px;
-      height: 28px;
-      border-radius: 6px;
-      border: 1px solid rgba(186, 230, 253, 0.6);
-      overflow: hidden;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #0ea5e9;
-    }
-
-    #input-color-libre {
-      width: 44px;
-      height: 38px;
-      border: none;
-      background: none;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .btn-foto {
-      display: block;
-      width: 100%;
-      padding: 10px;
-      text-align: center;
-      border: 1px dashed #7dd3fc;
-      border-radius: 10px;
-      background: rgba(56, 189, 248, 0.12);
-      color: #e0f2fe;
-      font-weight: bold;
-      font-size: 12px;
-      cursor: pointer;
-      margin-bottom: 10px;
-    }
-
-    .opcion-fondo {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 12px;
-      color: #bae6fd;
-      margin-bottom: 10px;
-      cursor: pointer;
-      background: rgba(255, 255, 255, 0.04);
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid rgba(125, 211, 252, 0.25);
-    }
-
-    .opcion-fondo input {
-      accent-color: #38bdf8;
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-    }
-
-    .btn-azul {
-      width: 100%;
-      padding: 11px;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(90deg, #38bdf8, #bae6fd);
-      color: #021226;
-      font-weight: bold;
-      font-size: 13px;
-      cursor: pointer;
-      margin-bottom: 10px;
-    }
-
-    .btn-musica {
-      display: block;
-      width: 100%;
-      padding: 10px;
-      text-align: center;
-      border: 1px dashed #a78bfa;
-      border-radius: 10px;
-      background: rgba(139, 92, 246, 0.15);
-      color: #ddd6fe;
-      font-weight: bold;
-      font-size: 12px;
-      cursor: pointer;
-      margin-bottom: 10px;
-    }
-
-    .btn-tiktok {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 10px;
-      background: linear-gradient(90deg, #10b981, #34d399);
-      color: #022c22;
-      font-weight: bold;
-      font-size: 13px;
-      cursor: pointer;
-      box-shadow: 0 0 18px rgba(16, 185, 129, 0.45);
-    }
-
-    input[type="file"] {
-      display: none;
-    }
-
-    #lista-agregados {
-      margin-top: 12px;
-      border-top: 1px solid rgba(125, 211, 252, 0.25);
-      padding-top: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .item-lista {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(125, 211, 252, 0.25);
-      border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 12px;
-      color: #e0f2fe;
-    }
-
-    .item-info {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .item-mini-img {
-      width: 24px;
-      height: 24px;
-      border-radius: 4px;
-      object-fit: cover;
-      flex-shrink: 0;
-    }
-
-    .btn-eliminar {
-      background: rgba(239, 68, 68, 0.25);
-      color: #fca5a5;
-      border: 1px solid rgba(248, 113, 113, 0.5);
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: bold;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .btn-eliminar:hover {
-      background: rgba(239, 68, 68, 0.45);
-      color: #ffffff;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galaxia Corazón 60FPS</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #040914;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+  }
+  /* Luz suave en las esquinas (acelerada por GPU, 0% lag) */
+  .soft-corners {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 0% 0%, rgba(120, 180, 255, 0.16), transparent 45%),
+      radial-gradient(circle at 100% 0%, rgba(150, 200, 255, 0.14), transparent 45%),
+      radial-gradient(circle at 0% 100%, rgba(100, 160, 255, 0.14), transparent 45%),
+      radial-gradient(circle at 100% 100%, rgba(140, 190, 255, 0.18), transparent 45%),
+      radial-gradient(circle at 50% 45%, rgba(180, 220, 255, 0.08), transparent 55%);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
 </head>
 <body>
-
-  <!-- PANTALLA DE ENTRADA -->
-  <div id="pantalla-entrada">
-    <h1>Pa usted mamacha</h1>
-    <button id="btn-entrar">Presionar</button>
-  </div>
-
-  <canvas id="galaxia"></canvas>
-
-  <button id="btn-menu">✨ Agregar / Eliminar</button>
-
-  <div id="panel" class="oculto">
-    <h3>🩵 Editar Galaxia</h3>
-    <textarea id="input-frase" placeholder="1. Escribe tu frase infinita aquí..." maxlength="80"></textarea>
-
-    <div class="caja-colores">
-      <label>🎨 Color y brillo (letras e imagen):</label>
-      <div class="fila-swatches">
-        <button type="button" class="swatch activo" data-color="#38bdf8" style="background:#38bdf8;"></button>
-        <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff;"></button>
-        <button type="button" class="swatch" data-color="#f472b6" style="background:#f472b6;"></button>
-        <button type="button" class="swatch" data-color="#facc15" style="background:#facc15;"></button>
-        <button type="button" class="swatch" data-color="#c084fc" style="background:#c084fc;"></button>
-        <button type="button" class="swatch" data-color="#34d399" style="background:#34d399;"></button>
-        <div id="color-libre-wrap" title="Elegir otro color">
-          <input type="color" id="input-color-libre" value="#38bdf8">
-        </div>
-      </div>
-    </div>
-
-    <label class="btn-foto" id="label-foto" for="input-foto">📁 2. Elegir imagen (Descargas / Archivos)</label>
-    <input type="file" id="input-foto" accept=".png,.jpg,.jpeg,.webp,.gif,image/*">
-
-    <label class="opcion-fondo">
-      <input type="checkbox" id="check-quitar-fondo" checked>
-      <span>🪄 Quitar fondo a la imagen</span>
-    </label>
-
-    <button type="button" class="btn-azul" id="btn-publicar">➕ Poner en la galaxia</button>
-
-    <label class="btn-musica" id="label-musica" for="input-musica">🎵 Poner música (Elegir canción)</label>
-    <input type="file" id="input-musica" accept="audio/*">
-
-    <button type="button" class="btn-tiktok" id="btn-tiktok">💾 Descargar Listo para TikTok</button>
-
-    <div id="lista-agregados"></div>
-  </div>
-
-  <audio id="reproductor-musica" loop></audio>
-
-  <script id="codigo-galaxia">
-    const pantallaEntrada = document.getElementById('pantalla-entrada');
-    const btnEntrar = document.getElementById('btn-entrar');
-    const reproductorMusica = document.getElementById('reproductor-musica');
-    let galaxiaIniciada = false;
-
-    btnEntrar.addEventListener('click', () => {
-      pantallaEntrada.classList.add('oculto');
-      if (reproductorMusica.src) {
-        reproductorMusica.play().catch(() => {});
-      }
-      if (!galaxiaIniciada) {
-        galaxiaIniciada = true;
-        requestAnimationFrame(animar);
-      }
-    });
-
-    const canvas = document.getElementById('galaxia');
-    const ctx = canvas.getContext('2d', { alpha: false });
-
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-
-    // Sprite ligero de 22x22px para destellos controlados sin saturar
-    const spritesSuaves = {};
-    function obtenerSpriteSuave(color) {
-      if (spritesSuaves[color]) return spritesSuaves[color];
-      const sp = document.createElement('canvas');
-      const sz = 22;
-      sp.width = sz;
-      sp.height = sz;
-      const sctx = sp.getContext('2d');
-      const mid = sz * 0.5;
-      const g = sctx.createRadialGradient(mid, mid, 0.8, mid, mid, mid);
-      g.addColorStop(0, '#ffffff');
-      g.addColorStop(0.38, color);
-      g.addColorStop(0.72, 'rgba(186, 230, 253, 0.28)');
-      g.addColorStop(1, 'rgba(186, 230, 253, 0)');
-      sctx.fillStyle = g;
-      sctx.beginPath();
-      sctx.arc(mid, mid, mid, 0, Math.PI * 2);
-      sctx.fill();
-      spritesSuaves[color] = sp;
-      return sp;
-    }
-
-    // Estrellas del fondo + brillos bien marcados en las 4 esquinas (sin pasarse)
-    const estrellasFondo = [];
-    function generarEstrellasFondo() {
-      estrellasFondo.length = 0;
-      for (let i = 0; i < 240; i++) {
-        const col = Math.random() > 0.3 ? '#ffffff' : '#bae6fd';
-        estrellasFondo.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          size: Math.random() > 0.72 ? 1.7 : 1.05,
-          fase: Math.random() * Math.PI * 2,
-          color: col,
-          sprite: obtenerSpriteSuave(col),
-          brilla: Math.random() < 0.20
-        });
-      }
-      // Brillos extra en las 4 esquinas
-      for (let i = 0; i < 190; i++) {
-        const esq = i % 4;
-        const rx = Math.pow(Math.random(), 1.55) * (width * 0.38);
-        const ry = Math.pow(Math.random(), 1.55) * (height * 0.40);
-        const x = (esq === 0 || esq === 2) ? rx : width - rx;
-        const y = (esq === 0 || esq === 1) ? ry : height - ry;
-        const col = Math.random() > 0.30 ? '#ffffff' : '#7dd3fc';
-        estrellasFondo.push({
-          x,
-          y,
-          size: Math.random() * 1.45 + 0.95,
-          fase: Math.random() * Math.PI * 2,
-          color: col,
-          sprite: obtenerSpriteSuave(col),
-          brilla: i % 2 === 0
-        });
-      }
-    }
-
-    function ajustarResolucion() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-      generarEstrellasFondo();
-    }
-    ajustarResolucion();
-
-    let rotX = 0.56;
-    let rotY = 0.22;
-    let panX = 0;
-    let panY = 0;
-    let zoom = 1.15;
-    let targetZoom = 1.15;
-
-    let arrastrando = false;
-    let modoDesplazar = false;
-    let ultimoX = 0;
-    let ultimoY = 0;
-    let distanciaPellizcoInicial = null;
-    let zoomInicialPellizco = 1.15;
-
-    // Estrella fugaz azul con blanco sutil (1 cada 25 segundos)
-    let estrellaFugaz = null;
-
-    function crearEstrellaFugaz() {
-      if (!galaxiaIniciada || estrellaFugaz) return;
-
-      const desdeIzq = Math.random() > 0.5;
-      const inicioX = desdeIzq ? -50 : width + 50;
-      const inicioY = height * (0.06 + Math.random() * 0.16);
-      const velocidad = (width / 110) + 5.8;
-      const angulo = desdeIzq
-        ? (0.16 + Math.random() * 0.10)
-        : (Math.PI - (0.16 + Math.random() * 0.10));
-
-      estrellaFugaz = {
-        x: inicioX,
-        y: inicioY,
-        vx: Math.cos(angulo) * velocidad,
-        vy: Math.sin(angulo) * velocidad,
-        longitudCola: Math.min(180, width * 0.17),
-        chispas: []
-      };
-    }
-
-    setInterval(crearEstrellaFugaz, 25000);
-
-    function actualizarYDibujarEstrellaFugaz() {
-      if (!estrellaFugaz) return;
-
-      const ef = estrellaFugaz;
-      ef.x += ef.vx;
-      ef.y += ef.vy;
-
-      if (Math.random() > 0.55) {
-        ef.chispas.push({
-          x: ef.x + (Math.random() - 0.5) * 3,
-          y: ef.y + (Math.random() - 0.5) * 3,
-          vida: 0.75,
-          size: Math.random() * 1.1 + 0.35
-        });
-      }
-
-      const mag = Math.hypot(ef.vx, ef.vy);
-      const dirX = ef.vx / mag;
-      const dirY = ef.vy / mag;
-
-      const colaX = ef.x - dirX * ef.longitudCola;
-      const colaY = ef.y - dirY * ef.longitudCola;
-
-      ctx.save();
-
-      const gradCola = ctx.createLinearGradient(ef.x, ef.y, colaX, colaY);
-      gradCola.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
-      gradCola.addColorStop(0.3, 'rgba(186, 230, 253, 0.50)');
-      gradCola.addColorStop(0.7, 'rgba(56, 189, 248, 0.18)');
-      gradCola.addColorStop(1, 'rgba(255, 255, 255, 0)');
-
-      ctx.strokeStyle = gradCola;
-      ctx.lineWidth = 1.6;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(ef.x, ef.y);
-      ctx.lineTo(colaX, colaY);
-      ctx.stroke();
-
-      const glow = ctx.createRadialGradient(ef.x, ef.y, 0.3, ef.x, ef.y, 8);
-      glow.addColorStop(0, 'rgba(255, 255, 255, 0.90)');
-      glow.addColorStop(0.45, 'rgba(56, 189, 248, 0.50)');
-      glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(ef.x, ef.y, 8, 0, Math.PI * 2);
-      ctx.fill();
-
-      for (let i = ef.chispas.length - 1; i >= 0; i--) {
-        const ch = ef.chispas[i];
-        ch.vida -= 0.04;
-        if (ch.vida <= 0) {
-          ef.chispas.splice(i, 1);
-          continue;
-        }
-        ctx.fillStyle = `rgba(186, 230, 253, ${ch.vida * 0.75})`;
-        ctx.beginPath();
-        ctx.arc(ch.x, ch.y, ch.size * ch.vida, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.restore();
-
-      if (ef.x < -300 || ef.x > width + 300 || ef.y > height + 300) {
-        estrellaFugaz = null;
-      }
-    }
-
-    // Corazón en contorno grueso granulado como en tu imagen
-    const corazonParticulas = [];
-    const coloresCorazon = ['#ffffff', '#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd'];
-    for (let i = 0; i < 2700; i++) {
-      const t = Math.random() * Math.PI * 2;
-      const grosor = 0.76 + Math.random() * 0.28;
-      const escalaBase = 4.5;
-      const x0 = 16 * Math.pow(Math.sin(t), 3) * grosor * escalaBase + (Math.random() - 0.5) * 4.2;
-      const y0 = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * grosor * escalaBase + (Math.random() - 0.5) * 4.2;
-
-      const incl = -0.18;
-      const x = x0 * Math.cos(incl) - y0 * Math.sin(incl);
-      const y = x0 * Math.sin(incl) + y0 * Math.cos(incl) - 28;
-      const z = (Math.random() - 0.5) * 14;
-      const col = coloresCorazon[Math.floor(Math.random() * coloresCorazon.length)];
-
-      corazonParticulas.push({
-        x, y, z,
-        faseFlotar: Math.random() * Math.PI * 2,
-        color: col,
-        sprite: obtenerSpriteSuave(col),
-        brilla: i % 3 === 0,
-        size: Math.random() * 1.35 + 0.95
-      });
-    }
-
-    // Los 4 brazos en cintas estrechas y bien marcadas como en tu imagen
-    const galaxiaParticulas = [];
-    const brazos = 4;
-    const totalParticulas = 8200;
-    const paleta = ['#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd'];
-
-    let creadas = 0;
-    let intentos = 0;
-    while (creadas < totalParticulas && intentos < totalParticulas * 4) {
-      intentos++;
-      const brazoIdx = creadas % brazos;
-      const progreso = Math.pow(Math.random(), 0.82);
-      const radio = 85 + progreso * 520;
-
-      const ondaDensidad = 0.58 + 0.42 * Math.sin(radio * 0.028 + brazoIdx * 1.8) * Math.cos(radio * 0.014 - brazoIdx);
-      if (Math.random() > ondaDensidad) continue;
-
-      const anguloBrazo = (brazoIdx / brazos) * Math.PI * 2;
-      const giro = Math.pow(progreso, 0.86) * 3.1;
-
-      const g1 = (Math.random() + Math.random() + Math.random()) / 3 - 0.5;
-      const anchoCinta = 0.24 + progreso * 0.20;
-      const dispAngular = g1 * anchoCinta;
-      const angulo = anguloBrazo + giro + dispAngular;
-
-      const esFlotanteArriba = Math.random() < 0.20;
-      const elevacionArriba = esFlotanteArriba
-        ? -(5 + Math.pow(Math.random(), 1.3) * 22)
-        : (Math.random() - 0.5) * 7;
-      const altura3D = 38 + elevacionArriba;
-      const col = paleta[Math.floor(Math.random() * paleta.length)];
-
-      galaxiaParticulas.push({
-        radio,
-        angulo,
-        y: altura3D,
-        vel: 0.0035,
-        faseFlotar: Math.random() * Math.PI * 2,
-        amplitudFlotar: esFlotanteArriba ? (1.8 + Math.random() * 2.0) : (0.6 + Math.random() * 0.9),
-        color: col,
-        sprite: obtenerSpriteSuave(col),
-        brilla: creadas % 4 === 0,
-        size: Math.random() * 1.2 + 0.85,
-        alpha: 0.86 + Math.random() * 0.14
-      });
-      creadas++;
-    }
-
-    for (let i = 0; i < 500; i++) {
-      const progreso = Math.pow(Math.random(), 0.88);
-      const radio = 95 + progreso * 500;
-      const angulo = Math.random() * Math.PI * 2;
-      const elevacionArriba = -(2 + Math.pow(Math.random(), 1.2) * 28);
-      const altura3D = 38 + elevacionArriba;
-      const col = paleta[Math.floor(Math.random() * paleta.length)];
-
-      galaxiaParticulas.push({
-        radio,
-        angulo,
-        y: altura3D,
-        vel: 0.0035,
-        faseFlotar: Math.random() * Math.PI * 2,
-        amplitudFlotar: 1.8 + Math.random() * 2.0,
-        color: col,
-        sprite: obtenerSpriteSuave(col),
-        brilla: i % 3 === 0,
-        size: Math.random() * 0.9 + 0.65,
-        alpha: 0.68 + Math.random() * 0.25
-      });
-    }
-
-    const elementosEspiral = [];
-
-    let gradLuzNoche = null;
-    function actualizarGradienteFondo() {
-      gradLuzNoche = ctx.createRadialGradient(width * 0.5, height * 0.45, 20, width * 0.5, height * 0.48, width * 0.68);
-      gradLuzNoche.addColorStop(0, 'rgba(14, 116, 144, 0.13)');
-      gradLuzNoche.addColorStop(0.55, 'rgba(7, 45, 82, 0.05)');
-      gradLuzNoche.addColorStop(1, 'rgba(4, 12, 24, 0)');
-    }
-    actualizarGradienteFondo();
-
-    let tiempo = 0;
-    let giroCorazon = 0;
-
-    function animar() {
-      tiempo += 0.055;
-      zoom += (targetZoom - zoom) * 0.16;
-
-      if (!arrastrando && distanciaPellizcoInicial === null) {
-        rotY += 0.0042;
-      }
-      giroCorazon += 0.0075;
-
-      const cosY = Math.cos(rotY);
-      const sinY = Math.sin(rotY);
-      const cosX = Math.cos(rotX);
-      const sinX = Math.sin(rotX);
-
-      const rotTotalCorazon = rotY + giroCorazon;
-      const cosYC = Math.cos(rotTotalCorazon);
-      const sinYC = Math.sin(rotTotalCorazon);
-
-      const fov = 620;
-      const distanciaCamara = 380 / zoom;
-      const factorEscalaZoom = fov * Math.sqrt(zoom);
-      const cx = width * 0.5 + panX * (zoom < 3 ? zoom : 3);
-      const cy = height * 0.5 + panY * (zoom < 3 ? zoom : 3);
-
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = '#040c18';
-      ctx.fillRect(0, 0, width, height);
-
-      ctx.fillStyle = gradLuzNoche;
-      ctx.fillRect(0, 0, width, height);
-
-      const latido = 1 + Math.sin(tiempo * 2.2) * 0.06;
-
-      // Estrellas de fondo + brillos en las esquinas
-      for (let i = 0; i < estrellasFondo.length; i++) {
-        const ef = estrellasFondo[i];
-        const alpha = 0.45 + Math.sin(tiempo + ef.fase) * 0.32;
-        ctx.globalAlpha = alpha < 0.20 ? 0.20 : alpha;
-        if (ef.brilla) {
-          const halo = ef.size * 4.6;
-          const mitad = halo * 0.5;
-          ctx.drawImage(ef.sprite, ef.x - mitad, ef.y - mitad, halo, halo);
-        } else {
-          ctx.fillStyle = ef.color;
-          ctx.fillRect(ef.x, ef.y, ef.size, ef.size);
-        }
-      }
-      ctx.globalAlpha = 1;
-
-      actualizarYDibujarEstrellaFugaz();
-
-      // 1. Los 4 brazos en cintas definidas
-      const lenG = galaxiaParticulas.length;
-      for (let i = 0; i < lenG; i++) {
-        const p = galaxiaParticulas[i];
-        p.angulo += p.vel;
-        const gx = Math.cos(p.angulo) * p.radio;
-        const gz = Math.sin(p.angulo) * p.radio;
-        const yFlotante = p.y + Math.sin(tiempo * 0.85 + p.faseFlotar) * p.amplitudFlotar;
-
-        const x1 = gx * cosY - gz * sinY;
-        const z1 = gz * cosY + gx * sinY;
-        const y2 = yFlotante * cosX - z1 * sinX;
-        const z2 = z1 * cosX + yFlotante * sinX;
-        const prof = fov + z2 + distanciaCamara;
-
-        if (prof > 15) {
-          const escala = factorEscalaZoom / prof;
-          const px = cx + x1 * escala;
-          const py = cy + y2 * escala;
-          if (px > -20 && px < width + 20 && py > -20 && py < height + 20) {
-            const s = p.size * (escala > 1.8 ? 1.8 : (escala < 0.78 ? 0.78 : escala));
-            ctx.globalAlpha = p.alpha;
-            if (p.brilla) {
-              const halo = s * 3.5;
-              const mitad = halo * 0.5;
-              ctx.drawImage(p.sprite, px - mitad, py - mitad, halo, halo);
-            } else {
-              ctx.fillStyle = p.color;
-              ctx.fillRect(px, py, s, s);
-            }
-          }
-        }
-      }
-
-      // 2. Corazón granulado girando en perspectiva 3D
-      const lenC = corazonParticulas.length;
-      for (let i = 0; i < lenC; i++) {
-        const c = corazonParticulas[i];
-        const cx3 = c.x * latido;
-        const cy3 = c.y * latido + Math.sin(tiempo * 1.1 + c.faseFlotar) * 1.6;
-        const cz3 = c.z * latido;
-
-        const x1 = cx3 * cosYC - cz3 * sinYC;
-        const z1 = cz3 * cosYC + cx3 * sinYC;
-        const y2 = cy3 * cosX - z1 * sinX;
-        const z2 = z1 * cosX + cy3 * sinX;
-        const prof = fov + z2 + distanciaCamara;
-
-        if (prof > 15) {
-          const escala = factorEscalaZoom / prof;
-          const px = cx + x1 * escala;
-          const py = cy + y2 * escala;
-          if (px > -20 && px < width + 20 && py > -20 && py < height + 20) {
-            const s = c.size * (escala > 2.2 ? 2.2 : (escala < 0.88 ? 0.88 : escala));
-            ctx.globalAlpha = 0.96;
-            if (c.brilla) {
-              const halo = s * 3.4;
-              const mitad = halo * 0.5;
-              ctx.drawImage(c.sprite, px - mitad, py - mitad, halo, halo);
-            } else {
-              ctx.fillStyle = c.color;
-              ctx.fillRect(px, py, s, s);
-            }
-          }
-        }
-      }
-      ctx.globalAlpha = 1;
-
-      // 3. Imágenes y textos agregados
-      if (elementosEspiral.length > 0) {
-        const renderItems = [];
-        for (let i = 0; i < elementosEspiral.length; i++) {
-          const item = elementosEspiral[i];
-          item.angulo += item.vel;
-          const ix = Math.cos(item.angulo) * item.radio;
-          const iz = Math.sin(item.angulo) * item.radio;
-
-          const x1 = ix * cosY - iz * sinY;
-          const z1 = iz * cosY + ix * sinY;
-          const y2 = item.y * cosX - z1 * sinX;
-          const z2 = z1 * cosX + item.y * sinX;
-          const prof = fov + z2 + distanciaCamara;
-
-          if (prof > 15) {
-            const escala = factorEscalaZoom / prof;
-            renderItems.push({
-              item,
-              pos: { x: cx + x1 * escala, y: cy + y2 * escala, escala, z: z2 }
-            });
-          }
-        }
-
-        renderItems.sort((a, b) => b.pos.z - a.pos.z);
-
-        for (const el of renderItems) {
-          ctx.save();
-          ctx.translate(el.pos.x, el.pos.y);
-          ctx.scale(el.pos.escala, el.pos.escala);
-
-          const tieneImagen = el.item.img && el.item.img.complete;
-          const tieneTexto = el.item.contenido && el.item.contenido.length > 0;
-          const colorEl = el.item.color || '#38bdf8';
-
-          const lineas = [];
-          if (tieneTexto) {
-            const palabras = el.item.contenido.split(' ');
-            let lineaActual = '';
-            for (const pal of palabras) {
-              if ((lineaActual + ' ' + pal).trim().length > 24 && lineaActual.length > 0) {
-                lineas.push(lineaActual.trim());
-                lineaActual = pal;
-              } else {
-                lineaActual = (lineaActual + ' ' + pal).trim();
-              }
-            }
-            if (lineaActual) lineas.push(lineaActual);
-          }
-
-          if (tieneImagen && tieneTexto) {
-            const w = 72;
-            const h = (el.item.img.height / el.item.img.width) * w;
-
-            ctx.save();
-            ctx.shadowColor = colorEl;
-            ctx.shadowBlur = 14;
-            ctx.drawImage(el.item.img, -w / 2, -h / 2 - 12, w, h);
-            ctx.restore();
-
-            ctx.font = 'bold 14px Segoe UI, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'top';
-            ctx.shadowColor = colorEl;
-            ctx.shadowBlur = 12;
-            ctx.strokeStyle = 'rgba(2, 18, 38, 0.88)';
-            ctx.lineWidth = 3;
-            lineas.forEach((lin, idx) => {
-              const pyLin = h / 2 - 4 + idx * 17;
-              ctx.strokeText(lin, 0, pyLin);
-              ctx.fillStyle = colorEl;
-              ctx.fillText(lin, 0, pyLin);
-            });
-          } else if (tieneImagen) {
-            const w = 72;
-            const h = (el.item.img.height / el.item.img.width) * w;
-            ctx.shadowColor = colorEl;
-            ctx.shadowBlur = 14;
-            ctx.drawImage(el.item.img, -w / 2, -h / 2, w, h);
-          } else if (tieneTexto) {
-            ctx.font = 'bold 15px Segoe UI, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.shadowColor = colorEl;
-            ctx.shadowBlur = 12;
-            ctx.strokeStyle = 'rgba(2, 18, 38, 0.88)';
-            ctx.lineWidth = 3;
-            const offsetInicial = -((lineas.length - 1) * 18) / 2;
-            lineas.forEach((lin, idx) => {
-              const pyLin = offsetInicial + idx * 18;
-              ctx.strokeText(lin, 0, pyLin);
-              ctx.fillStyle = colorEl;
-              ctx.fillText(lin, 0, pyLin);
-            });
-          }
-
-          ctx.restore();
-        }
-      }
-
-      requestAnimationFrame(animar);
-    }
-
-    // --- FUNCIÓN AUTOMÁTICA PARA QUITAR EL FONDO DE LA IMAGEN ---
-    function procesarImagenSinFondo(dataURL, quitarFondo, callback) {
-      if (!quitarFondo) {
-        callback(dataURL);
-        return;
-      }
-      const tempImg = new Image();
-      tempImg.onload = () => {
-        const off = document.createElement('canvas');
-        const maxDim = 420;
-        let w = tempImg.width;
-        let h = tempImg.height;
-        if (w > maxDim || h > maxDim) {
-          if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-          else { w = Math.round((w * maxDim) / h); h = maxDim; }
-        }
-        off.width = w;
-        off.height = h;
-        const c = off.getContext('2d');
-        c.drawImage(tempImg, 0, 0, w, h);
-
-        const imgData = c.getImageData(0, 0, w, h);
-        const d = imgData.data;
-
-        const esquinas = [
-          0,
-          (w - 1) * 4,
-          ((h - 1) * w) * 4,
-          ((h - 1) * w + (w - 1)) * 4
-        ];
-        let bgR = 0, bgG = 0, bgB = 0, muestras = 0;
-        for (const idx of esquinas) {
-          if (d[idx + 3] > 200) {
-            bgR += d[idx];
-            bgG += d[idx + 1];
-            bgB += d[idx + 2];
-            muestras++;
-          }
-        }
-
-        if (muestras > 0) {
-          bgR /= muestras;
-          bgG /= muestras;
-          bgB /= muestras;
-
-          const tolerancia = 58;
-          for (let i = 0; i < d.length; i += 4) {
-            if (d[i + 3] === 0) continue;
-            const dist = Math.hypot(d[i] - bgR, d[i + 1] - bgG, d[i + 2] - bgB);
-            if (dist < tolerancia) {
-              d[i + 3] = 0;
-            } else if (dist < tolerancia + 22) {
-              d[i + 3] = Math.round(((dist - tolerancia) / 22) * d[i + 3]);
-            }
-          }
-          c.putImageData(imgData, 0, 0);
-        }
-
-        callback(off.toDataURL('image/png'));
-      };
-      tempImg.src = dataURL;
-    }
-
-    // --- CONTROLES TÁCTILES Y DE RATÓN ---
-    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-
-    canvas.addEventListener('mousedown', (e) => {
-      arrastrando = true;
-      modoDesplazar = (e.button === 2 || e.shiftKey);
-      ultimoX = e.clientX;
-      ultimoY = e.clientY;
-    });
-
-    window.addEventListener('mousemove', (e) => {
-      if (!arrastrando) return;
-      const dx = e.clientX - ultimoX;
-      const dy = e.clientY - ultimoY;
-      if (modoDesplazar) {
-        panX += dx;
-        panY += dy;
-      } else {
-        rotY += dx * 0.008;
-        rotX += dy * 0.008;
-      }
-      ultimoX = e.clientX;
-      ultimoY = e.clientY;
-    });
-
-    window.addEventListener('mouseup', () => {
-      arrastrando = false;
-      modoDesplazar = false;
-    });
-
-    canvas.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.25 : 0.8;
-      targetZoom = Math.min(Math.max(0.28, targetZoom * factor), 120.0);
-    }, { passive: false });
-
-    canvas.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) {
-        arrastrando = true;
-        ultimoX = e.touches[0].clientX;
-        ultimoY = e.touches[0].clientY;
-      } else if (e.touches.length === 2) {
-        arrastrando = false;
-        distanciaPellizcoInicial = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
-        zoomInicialPellizco = targetZoom;
-        ultimoX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
-        ultimoY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-      }
-    }, { passive: false });
-
-    canvas.addEventListener('touchmove', (e) => {
-      e.preventDefault();
-      if (e.touches.length === 1 && arrastrando) {
-        const dx = e.touches[0].clientX - ultimoX;
-        const dy = e.touches[0].clientY - ultimoY;
-        rotY += dx * 0.0085;
-        rotX += dy * 0.0085;
-        ultimoX = e.touches[0].clientX;
-        ultimoY = e.touches[0].clientY;
-      } else if (e.touches.length === 2 && distanciaPellizcoInicial !== null) {
-        const distActual = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
-        const factor = distActual / distanciaPellizcoInicial;
-        targetZoom = Math.min(Math.max(0.28, zoomInicialPellizco * factor), 120.0);
-
-        const centroX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
-        const centroY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-        panX += centroX - ultimoX;
-        panY += centroY - ultimoY;
-        ultimoX = centroX;
-        ultimoY = centroY;
-      }
-    }, { passive: false });
-
-    canvas.addEventListener('touchend', () => {
-      arrastrando = false;
-      distanciaPellizcoInicial = null;
-    });
-
-    window.addEventListener('resize', () => {
-      ajustarResolucion();
-      actualizarGradienteFondo();
-    });
-
-    // --- PANEL DE EDICIÓN COMPLETO ---
-    const btnMenu = document.getElementById('btn-menu');
-    const panel = document.getElementById('panel');
-    const inputFrase = document.getElementById('input-frase');
-    const inputFoto = document.getElementById('input-foto');
-    const labelFoto = document.getElementById('label-foto');
-    const checkQuitarFondo = document.getElementById('check-quitar-fondo');
-    const btnPublicar = document.getElementById('btn-publicar');
-    const listaAgregados = document.getElementById('lista-agregados');
-    const swatches = document.querySelectorAll('.swatch');
-    const inputColorLibre = document.getElementById('input-color-libre');
-    const colorLibreWrap = document.getElementById('color-libre-wrap');
-    const inputMusica = document.getElementById('input-musica');
-    const labelMusica = document.getElementById('label-musica');
-    const btnTiktok = document.getElementById('btn-tiktok');
-
-    let colorSeleccionado = '#38bdf8';
-    let imagenOriginalURL = null;
-    let musicaDataURL = '';
-
-    btnMenu.addEventListener('click', () => panel.classList.toggle('oculto'));
-
-    swatches.forEach(btn => {
-      btn.addEventListener('click', () => {
-        swatches.forEach(s => s.classList.remove('activo'));
-        btn.classList.add('activo');
-        colorSeleccionado = btn.dataset.color;
-        inputColorLibre.value = colorSeleccionado;
-        colorLibreWrap.style.background = colorSeleccionado;
-      });
-    });
-
-    inputColorLibre.addEventListener('input', (e) => {
-      swatches.forEach(s => s.classList.remove('activo'));
-      colorSeleccionado = e.target.value;
-      colorLibreWrap.style.background = colorSeleccionado;
-    });
-
-    inputFoto.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        imagenOriginalURL = ev.target.result;
-        labelFoto.textContent = '✅ Imagen lista (' + file.name.slice(0, 14) + ')';
-      };
-      reader.readAsDataURL(file);
-    });
-
-    inputMusica.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        musicaDataURL = ev.target.result;
-        reproductorMusica.src = musicaDataURL;
-        reproductorMusica.play().catch(() => {});
-        labelMusica.textContent = '🎶 ' + file.name.slice(0, 20);
-      };
-      reader.readAsDataURL(file);
-    });
-
-    function actualizarListaAgregados() {
-      listaAgregados.innerHTML = '';
-      elementosEspiral.forEach((el, index) => {
-        const fila = document.createElement('div');
-        fila.className = 'item-lista';
-
-        const info = document.createElement('div');
-        info.className = 'item-info';
-
-        if (el.imgURL) {
-          const mini = document.createElement('img');
-          mini.src = el.imgURL;
-          mini.className = 'item-mini-img';
-          info.appendChild(mini);
-        }
-
-        const textoSpan = document.createElement('span');
-        textoSpan.style.color = el.color;
-        textoSpan.textContent = el.contenido ? el.contenido : 'Imagen sin texto';
-        info.appendChild(textoSpan);
-
-        const btnBorrar = document.createElement('button');
-        btnBorrar.type = 'button';
-        btnBorrar.className = 'btn-eliminar';
-        btnBorrar.textContent = '🗑️ Eliminar';
-        btnBorrar.addEventListener('click', () => {
-          elementosEspiral.splice(index, 1);
-          actualizarListaAgregados();
-        });
-
-        fila.appendChild(info);
-        fila.appendChild(btnBorrar);
-        listaAgregados.appendChild(fila);
-      });
-    }
-
-    btnPublicar.addEventListener('click', () => {
-      const txt = inputFrase.value.trim();
-      if (!txt && !imagenOriginalURL) return;
-
-      const quitarFondo = checkQuitarFondo.checked;
-      const colorActual = colorSeleccionado;
-
-      const finalizarPublicacion = (urlFinal) => {
-        let imgObj = null;
-        if (urlFinal) {
-          imgObj = new Image();
-          imgObj.src = urlFinal;
-        }
-
-        elementosEspiral.push({
-          contenido: txt,
-          img: imgObj,
-          imgURL: urlFinal,
-          radio: 110 + Math.random() * 380,
-          angulo: Math.random() * Math.PI * 2,
-          y: 32 + (Math.random() - 0.5) * 18,
-          vel: 0.0035,
-          color: colorActual
-        });
-
-        actualizarListaAgregados();
-
-        inputFrase.value = '';
-        inputFoto.value = '';
-        imagenOriginalURL = null;
-        labelFoto.textContent = '📁 2. Elegir imagen (Descargas / Archivos)';
-      };
-
-      if (imagenOriginalURL) {
-        procesarImagenSinFondo(imagenOriginalURL, quitarFondo, finalizarPublicacion);
-      } else {
-        finalizarPublicacion(null);
-      }
-    });
-
-    // --- DESCARGAR LISTO PARA TIKTOK ---
-    btnTiktok.addEventListener('click', () => {
-      const datosExportar = elementosEspiral.map(el => ({
-        contenido: el.contenido,
-        imgURL: el.imgURL,
-        radio: el.radio,
-        angulo: el.angulo,
-        y: el.y,
-        vel: el.vel,
-        color: el.color
-      }));
-
-      const docClon = document.documentElement.cloneNode(true);
-      const p = docClon.querySelector('#panel');
-      const m = docClon.querySelector('#btn-menu');
-      if (p) p.remove();
-      if (m) m.remove();
-
-      const scriptExtra = docClon.ownerDocument.createElement('script');
-      scriptExtra.textContent = `
-        window.addEventListener('DOMContentLoaded', () => {
-          const cargados = ${JSON.stringify(datosExportar)};
-          cargados.forEach(d => {
-            let im = null;
-            if (d.imgURL) { im = new Image(); im.src = d.imgURL; }
-            elementosEspiral.push({ ...d, img: im });
-          });
-          const musicaGuardada = ${JSON.stringify(musicaDataURL)};
-          if (musicaGuardada) {
-            const aud = document.getElementById('reproductor-musica');
-            if (aud) aud.src = musicaGuardada;
-          }
-        });
-      `;
-      docClon.querySelector('body').appendChild(scriptExtra);
-
-      const htmlFinal = '<!DOCTYPE html>\n' + docClon.outerHTML;
-      const blob = new Blob([htmlFinal], { type: 'text/html;charset=utf-8' });
-      const enlace = document.createElement('a');
-      enlace.href = URL.createObjectURL(blob);
-      enlace.download = 'galaxia-mamacha-tiktok.html';
-      enlace.click();
-      URL.revokeObjectURL(enlace.href);
-    });
-  </script>
+<div class="soft-corners"></div>
+<canvas id="c"></canvas>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d', { alpha: false });
+
+let w, h, cx, cy, scale;
+
+function resize() {
+  // DPR limitado a 1.5 para garantizar 60fps estables sin lag
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  w = window.innerWidth;
+  h = window.innerHeight;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx = w * 0.46; // Corazón ligeramente a la izquierda como en la imagen
+  cy = h * 0.42;
+  scale = Math.min(w, h) / 700;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Sprite diminuto pre-renderizado para brillo suave sin gastar CPU
+const glowDot = document.createElement('canvas');
+glowDot.width = 16;
+glowDot.height = 16;
+const gCtx = glowDot.getContext('2d');
+const grad = gCtx.createRadialGradient(8, 8, 0, 8, 8, 8);
+grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+grad.addColorStop(0.35, 'rgba(210, 232, 255, 0.65)');
+grad.addColorStop(1, 'rgba(150, 200, 255, 0)');
+gCtx.fillStyle = grad;
+gCtx.fillRect(0, 0, 16, 16);
+
+// --- 1. PARTÍCULAS DEL CORAZÓN CENTRAL ---
+const HEART_COUNT = 650;
+const heartData = new Float32Array(HEART_COUNT * 4); // x, y, size, phase
+
+for (let i = 0; i < HEART_COUNT; i++) {
+  const t = Math.random() * Math.PI * 2;
+  // Fórmula del corazón
+  let hx = 16 * Math.pow(Math.sin(t), 3);
+  let hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+  
+  // Grosor orgánico del trazo del corazón
+  const jitter = (Math.random() - 0.5) * 2.2;
+  hx = hx * 3.1 + jitter;
+  hy = hy * 3.1 + jitter;
+
+  // Ligera inclinación a la izquierda como en tu foto
+  const rot = -0.14;
+  const rx = hx * Math.cos(rot) - hy * Math.sin(rot);
+  const ry = hx * Math.sin(rot) + hy * Math.cos(rot);
+
+  const idx = i * 4;
+  heartData[idx] = rx;
+  heartData[idx + 1] = ry;
+  heartData[idx + 2] = Math.random() * 4.5 + 2.5;
+  heartData[idx + 3] = Math.random() * Math.PI * 2;
+}
+
+// --- 2. BRAZOS ESPIRALES DE LA GALAXIA (PERSPECTIVA INCLINADA) ---
+const ARM_PARTICLES = 2600;
+const armData = new Float32Array(ARM_PARTICLES * 5); // radius, angle, spreadY, size, speed
+
+const ARMS = 3; // Brazos principales como en la imagen
+for (let i = 0; i < ARM_PARTICLES; i++) {
+  const arm = i % ARMS;
+  const dist = Math.pow(Math.random(), 0.85); // Más denso cerca del centro
+  const radius = 55 + dist * 460;
+  
+  // Curvatura espiral
+  const baseAngle = (arm * (Math.PI * 2 / ARMS)) + dist * 3.4;
+  // Dispersión del ancho del brazo
+  const spread = (Math.random() - 0.5) * (28 + dist * 55);
+  const angle = baseAngle + (spread / radius);
+
+  const idx = i * 5;
+  armData[idx] = radius + (Math.random() - 0.5) * 18;
+  armData[idx + 1] = angle;
+  armData[idx + 2] = (Math.random() - 0.5) * 14; // Grosor vertical
+  armData[idx + 3] = Math.random() * 3.8 + 1.5;
+  armData[idx + 4] = (0.18 - dist * 0.08); // Velocidad suave
+}
+
+// --- 3. ESTRELLAS DE FONDO ---
+const STAR_COUNT = 220;
+const stars = new Float32Array(STAR_COUNT * 3);
+for (let i = 0; i < STAR_COUNT; i++) {
+  stars[i * 3] = Math.random();
+  stars[i * 3 + 1] = Math.random();
+  stars[i * 3 + 2] = Math.random() * 1.6 + 0.5;
+}
+
+let lastTime = performance.now();
+let rotation = 0;
+
+function render(now) {
+  const dt = Math.min((now - lastTime) * 0.001, 0.05);
+  lastTime = now;
+  rotation += dt * 0.22; // Giro lento y fluido
+
+  // Fondo azul noche profundo
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#040914';
+  ctx.fillRect(0, 0, w, h);
+
+  // Dibujar estrellas fijas de fondo (muy ligero)
+  ctx.fillStyle = 'rgba(215, 232, 255, 0.65)';
+  for (let i = 0; i < STAR_COUNT; i++) {
+    const idx = i * 3;
+    const s = stars[idx + 2];
+    ctx.fillRect(stars[idx] * w, stars[idx + 1] * h, s, s);
+  }
+
+  // Modo aditivo para brillo luminoso real
+  ctx.globalCompositeOperation = 'lighter';
+
+  // Dibujar brazos espirales en perspectiva 3D inclinada (como en la foto)
+  const tiltY = 0.34; // Aplastamiento vertical para efecto disco galáctico
+  const galaxyTilt = 0.12; // Inclinación diagonal
+  const cosG = Math.cos(galaxyTilt);
+  const sinG = Math.sin(galaxyTilt);
+
+  for (let i = 0; i < ARM_PARTICLES; i++) {
+    const idx = i * 5;
+    const r = armData[idx];
+    const a = armData[idx + 1] + rotation * (1.1 - r / 650);
+    const zOffset = armData[idx + 2];
+    const size = armData[idx + 3] * scale;
+
+    // Coordenadas en el plano galáctico
+    const gx = Math.cos(a) * r;
+    const gy = Math.sin(a) * r * tiltY + zOffset;
+
+    // Rotar todo el disco galáctico ligeramente
+    const fx = (gx * cosG - gy * sinG) * scale + cx;
+    const fy = (gx * sinG + gy * cosG) * scale + (cy + 35 * scale);
+
+    // Recorte fuera de pantalla para ahorrar GPU
+    if (fx < -10 || fx > w + 10 || fy < -10 || fy > h + 10) continue;
+
+    ctx.drawImage(glowDot, fx - size, fy - size, size * 2, size * 2);
+  }
+
+  // Dibujar el corazón brillante en el centro superior
+  const pulse = 1 + Math.sin(now * 0.003) * 0.03;
+  for (let i = 0; i < HEART_COUNT; i++) {
+    const idx = i * 4;
+    const hx = heartData[idx] * pulse * scale + cx;
+    const hy = heartData[idx + 1] * pulse * scale + cy;
+    const size = heartData[idx + 2] * scale;
+
+    ctx.drawImage(glowDot, hx - size, hy - size, size * 2, size * 2);
+  }
+
+  requestAnimationFrame(render);
+}
+
+requestAnimationFrame(render);
+</script>
 </body>
 </html>
