@@ -1,22 +1,35 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Galaxia Interactiva Infinita</title>
+  <title>Galaxia Corazón 3D Infinita</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
-      background: radial-gradient(circle at center, #081226 0%, #02050c 100%);
+      background: #03050c;
       color: #ffffff;
       overflow: hidden;
       height: 100vh;
       width: 100vw;
     }
+
+    /* Iluminación suave neón en las esquinas */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.22), transparent 42%),
+        radial-gradient(circle at 100% 0%, rgba(244, 114, 182, 0.20), transparent 42%),
+        radial-gradient(circle at 0% 100%, rgba(192, 132, 252, 0.20), transparent 42%),
+        radial-gradient(circle at 100% 100%, rgba(56, 189, 248, 0.22), transparent 42%);
+    }
+
     canvas { display: block; position: fixed; top: 0; left: 0; z-index: 1; }
 
-    /* Botón superior derecho */
     #toggleBtn {
       position: fixed;
       top: 18px;
@@ -30,12 +43,11 @@
       border-radius: 999px;
       padding: 10px 18px;
       cursor: pointer;
-      box-shadow: 0 4px 20px rgba(86, 204, 242, 0.4);
+      box-shadow: 0 4px 20px rgba(86, 204, 242, 0.45);
       transition: transform 0.2s;
     }
     #toggleBtn:hover { transform: scale(1.04); }
 
-    /* Panel de control igual a la referencia */
     #panel {
       position: fixed;
       top: 68px;
@@ -44,15 +56,15 @@
       width: 330px;
       max-height: calc(100vh - 85px);
       overflow-y: auto;
-      background: rgba(11, 18, 34, 0.85);
-      backdrop-filter: blur(14px);
+      background: rgba(11, 18, 34, 0.86);
+      backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 22px;
       padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.75);
       transition: opacity 0.25s, transform 0.25s;
     }
     #panel.hidden {
@@ -65,7 +77,6 @@
       font-size: 17px;
       font-weight: 700;
       color: #e2f1ff;
-      margin-bottom: 2px;
     }
     .box {
       background: rgba(255, 255, 255, 0.04);
@@ -102,8 +113,8 @@
     }
     .color-dot.active {
       border-color: #ffffff;
-      box-shadow: 0 0 10px currentColor;
-      transform: scale(1.1);
+      box-shadow: 0 0 12px currentColor;
+      transform: scale(1.12);
     }
     input[type="color"] {
       width: 30px;
@@ -215,7 +226,7 @@
 
   <script>
     const canvas = document.getElementById('galaxyCanvas');
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false });
     let width = canvas.width = window.innerWidth;
     let height = canvas.height = window.innerHeight;
 
@@ -224,11 +235,9 @@
       height = canvas.height = window.innerHeight;
     });
 
-    // Mostrar / Ocultar panel
     const panel = document.getElementById('panel');
     document.getElementById('toggleBtn').onclick = () => panel.classList.toggle('hidden');
 
-    // Selección de color
     let selectedColor = '#38bdf8';
     const dots = document.querySelectorAll('.color-dot');
     const customColor = document.getElementById('customColor');
@@ -246,38 +255,64 @@
       selectedColor = e.target.value;
     };
 
-    // Partículas de la galaxia espiral (idéntica a la imagen 1)
-    const particles = [];
-    const numParticles = 3200;
-    const arms = 4;
+    // Pre-renderizado de bolitas brillantes para mantener 60 FPS sin lag
+    const spriteCache = {};
+    function getOrbSprite(color) {
+      if (spriteCache[color]) return spriteCache[color];
+      const off = document.createElement('canvas');
+      off.width = 24;
+      off.height = 24;
+      const octx = off.getContext('2d');
+      const grad = octx.createRadialGradient(12, 12, 1, 12, 12, 11);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.35, color);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      octx.fillStyle = grad;
+      octx.beginPath();
+      octx.arc(12, 12, 11, 0, Math.PI * 2);
+      octx.fill();
+      spriteCache[color] = off;
+      return off;
+    }
 
-    for (let i = 0; i < numParticles; i++) {
-      const dist = Math.pow(Math.random(), 1.3) * Math.min(width, height) * 0.58;
-      const armAngle = (i % arms) * ((Math.PI * 2) / arms);
-      const spin = dist * 0.0095;
-      const spread = (Math.random() - 0.5) * (0.28 + dist * 0.0005);
-      particles.push({
-        dist,
-        angle: armAngle + spin + spread,
-        size: Math.random() * 1.6 + 0.4,
-        alpha: Math.random() * 0.75 + 0.25,
-        speed: 0.0018 + (1 / (dist + 45)) * 0.08
+    // 3,600 bolitas formando una galaxia en forma de corazón 3D con anillos orbitales
+    const heartOrbs = [];
+    const orbColors = ['#38bdf8', '#f472b6', '#c084fc', '#ffffff', '#60a5fa'];
+    const totalOrbs = 3600;
+
+    for (let i = 0; i < totalOrbs; i++) {
+      const t = Math.random() * Math.PI * 2;
+      // Ecuación paramétrica de corazón
+      const hx = 16 * Math.pow(Math.sin(t), 3);
+      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+
+      // Concentración en bordes del corazón + relleno volumétrico 3D + halo exterior
+      const isRing = i < 2400;
+      const spread = isRing ? (0.88 + Math.random() * 0.24) : (Math.random() * 1.45);
+      const zDepth = (Math.random() - 0.5) * (isRing ? 8 : 16);
+
+      heartOrbs.push({
+        bx: hx * spread + (Math.random() - 0.5) * 1.4,
+        by: hy * spread + (Math.random() - 0.5) * 1.4,
+        bz: zDepth,
+        size: isRing ? (Math.random() * 4.5 + 2.2) : (Math.random() * 3.5 + 1.5),
+        color: orbColors[i % orbColors.length],
+        phase: Math.random() * Math.PI * 2
       });
     }
 
-    // Estrellas de fondo
-    const bgStars = Array.from({ length: 220 }, () => ({
+    // Estrellas lejanas del espacio
+    const stars = Array.from({ length: 240 }, () => ({
       x: Math.random(),
       y: Math.random(),
-      size: Math.random() * 1.2 + 0.3,
-      alpha: Math.random() * 0.6 + 0.1
+      size: Math.random() * 1.5 + 0.4,
+      alpha: Math.random() * 0.7 + 0.2
     }));
 
-    // Elementos agregados por el usuario (textos infinitos e imágenes)
+    // Textos infinitos e imágenes que orbitan el corazón
     let galaxyItems = [];
     let pendingImage = null;
 
-    // Procesar imagen y quitar fondo automáticamente si está marcado
     document.getElementById('imageInput').onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -285,11 +320,9 @@
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          if (document.getElementById('removeBgCheck').checked) {
-            pendingImage = removeImageBackground(img);
-          } else {
-            pendingImage = img;
-          }
+          pendingImage = document.getElementById('removeBgCheck').checked
+            ? removeImageBackground(img)
+            : img;
         };
         img.src = ev.target.result;
       };
@@ -306,14 +339,11 @@
       octx.drawImage(img, 0, 0, off.width, off.height);
       const imgData = octx.getImageData(0, 0, off.width, off.height);
       const d = imgData.data;
-
-      // Toma el color de la esquina superior izquierda como referencia de fondo
       const r0 = d[0], g0 = d[1], b0 = d[2];
-      const tolerance = 55;
 
       for (let i = 0; i < d.length; i += 4) {
         const diff = Math.abs(d[i] - r0) + Math.abs(d[i + 1] - g0) + Math.abs(d[i + 2] - b0);
-        if (diff < tolerance) d[i + 3] = 0;
+        if (diff < 55) d[i + 3] = 0;
       }
       octx.putImageData(imgData, 0, 0);
       const cleanImg = new Image();
@@ -321,27 +351,26 @@
       return cleanImg;
     }
 
-    // Botón: Poner en la galaxia (Soporta textos infinitos sin límite)
+    // Agregar frases infinitas sin límite de letras
     document.getElementById('addBtn').onclick = () => {
       const rawText = document.getElementById('textInput').value.trim();
       if (!rawText && !pendingImage) return;
 
-      // Si el texto es muy largo ("infinito"), lo divide en segmentos orbitales fluidos
       if (rawText) {
-        const chunkSize = 42;
+        const chunkSize = 38;
         const chunks = [];
         for (let i = 0; i < rawText.length; i += chunkSize) {
           chunks.push(rawText.slice(i, i + chunkSize));
         }
         chunks.forEach((chunk, idx) => {
-          const orbitDist = 95 + ((galaxyItems.length + idx) % 7) * 42;
           galaxyItems.push({
             type: 'text',
             content: chunk,
             color: selectedColor,
-            dist: orbitDist,
-            angle: (idx * 0.55) + Math.random() * Math.PI * 2,
-            speed: 0.0022
+            angle: (idx * 0.5) + Math.random() * Math.PI * 2,
+            radiusX: 165 + ((galaxyItems.length + idx) % 6) * 34,
+            radiusY: 75 + ((galaxyItems.length + idx) % 6) * 16,
+            speed: 0.0085
           });
         });
         document.getElementById('textInput').value = '';
@@ -352,16 +381,16 @@
           type: 'image',
           img: pendingImage,
           color: selectedColor,
-          dist: 110 + (galaxyItems.length % 5) * 45,
           angle: Math.random() * Math.PI * 2,
-          speed: 0.002
+          radiusX: 185 + (galaxyItems.length % 5) * 38,
+          radiusY: 85 + (galaxyItems.length % 5) * 18,
+          speed: 0.0075
         });
         pendingImage = null;
         document.getElementById('imageInput').value = '';
       }
     };
 
-    // Música
     const bgAudio = document.getElementById('bgAudio');
     document.getElementById('musicInput').onchange = (e) => {
       const file = e.target.files[0];
@@ -371,12 +400,10 @@
       }
     };
 
-    // Limpiar
     document.getElementById('clearBtn').onclick = () => {
       galaxyItems = [];
     };
 
-    // Grabar / Descargar video listo para TikTok (WebM/MP4)
     document.getElementById('recordBtn').onclick = () => {
       const status = document.getElementById('recStatus');
       status.style.display = 'block';
@@ -390,61 +417,63 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = 'mi-galaxia-tiktok.webm';
+        a.download = 'galaxia-corazon-tiktok.webm';
         a.click();
         status.style.display = 'none';
       };
 
       recorder.start();
-      setTimeout(() => recorder.stop(), 10000); // Graba 10 segundos a 60 FPS
+      setTimeout(() => recorder.stop(), 10000);
     };
 
-    // Bucle de animación a 60 FPS
-    let corePulse = 0;
+    // Animación 3D fluida a 60 FPS
+    let rotY = 0;
+    let beatTime = 0;
+
     function animate() {
-      ctx.fillStyle = 'rgba(3, 8, 18, 0.32)';
+      ctx.fillStyle = '#03050c';
       ctx.fillRect(0, 0, width, height);
 
       const cx = width / 2;
       const cy = height / 2;
 
-      // Estrellas lejanas
+      // Estrellas de fondo
       ctx.fillStyle = '#ffffff';
-      for (let s of bgStars) {
+      for (let s of stars) {
         ctx.globalAlpha = s.alpha;
         ctx.fillRect(s.x * width, s.y * height, s.size, s.size);
       }
-
-      // Espiral de partículas (con perspectiva inclinada como la foto 1)
-      for (let p of particles) {
-        p.angle += p.speed;
-        const x = cx + Math.cos(p.angle) * p.dist;
-        const y = cy + Math.sin(p.angle) * (p.dist * 0.58);
-
-        ctx.globalAlpha = p.alpha;
-        ctx.fillStyle = '#e2f1ff';
-        ctx.beginPath();
-        ctx.arc(x, y, p.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Núcleo vertical brillante en el centro (igual a la foto 1)
-      corePulse += 0.04;
-      const coreGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 38 + Math.sin(corePulse) * 4);
-      coreGrad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-      coreGrad.addColorStop(0.4, 'rgba(200, 230, 255, 0.6)');
-      coreGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
       ctx.globalAlpha = 1;
-      ctx.fillStyle = coreGrad;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, 10, 34, 0, 0, Math.PI * 2);
-      ctx.fill();
 
-      // Dibujar textos infinitos e imágenes en órbita
+      rotY += 0.009;
+      beatTime += 0.05;
+      const pulse = 1 + Math.sin(beatTime) * 0.035;
+      const baseScale = (Math.min(width, height) / 44) * pulse;
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+
+      // Dibujar todas las bolitas del corazón 3D
+      for (let i = 0; i < heartOrbs.length; i++) {
+        const o = heartOrbs[i];
+        const x3d = o.bx * cosY - o.bz * sinY;
+        const z3d = o.bz * cosY + o.bx * sinY;
+
+        const perspective = 320 / (320 + z3d * 8);
+        const sx = cx + x3d * baseScale * perspective;
+        const sy = cy + o.by * baseScale * perspective;
+        const drawSize = o.size * perspective * 2.2;
+
+        const sprite = getOrbSprite(o.color);
+        ctx.globalAlpha = Math.min(1, Math.max(0.25, perspective * 0.9));
+        ctx.drawImage(sprite, sx - drawSize / 2, sy - drawSize / 2, drawSize, drawSize);
+      }
+      ctx.globalAlpha = 1;
+
+      // Dibujar textos infinitos e imágenes orbitando el corazón
       for (let item of galaxyItems) {
         item.angle += item.speed;
-        const ix = cx + Math.cos(item.angle) * item.dist;
-        const iy = cy + Math.sin(item.angle) * (item.dist * 0.58);
+        const ix = cx + Math.cos(item.angle) * item.radiusX;
+        const iy = cy + Math.sin(item.angle) * item.radiusY;
 
         ctx.save();
         ctx.shadowColor = item.color;
