@@ -1,499 +1,665 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Galaxia Corazón 3D Infinita</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body {
-      background: #03050c;
-      color: #ffffff;
-      overflow: hidden;
-      height: 100vh;
-      width: 100vw;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Galaxia 360° Corazón 60FPS</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body {
+    background: #02040a;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    color: #fff;
+    user-select: none;
+    touch-action: none;
+  }
 
-    /* Iluminación suave neón en las esquinas */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 2;
-      background:
-        radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.22), transparent 42%),
-        radial-gradient(circle at 100% 0%, rgba(244, 114, 182, 0.20), transparent 42%),
-        radial-gradient(circle at 0% 100%, rgba(192, 132, 252, 0.20), transparent 42%),
-        radial-gradient(circle at 100% 100%, rgba(56, 189, 248, 0.22), transparent 42%);
-    }
+  .corner-glow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background:
+      radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.18), transparent 48%),
+      radial-gradient(circle at 100% 0%, rgba(168, 85, 247, 0.16), transparent 48%),
+      radial-gradient(circle at 0% 100%, rgba(236, 72, 153, 0.15), transparent 48%),
+      radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.18), transparent 48%);
+  }
 
-    canvas { display: block; position: fixed; top: 0; left: 0; z-index: 1; }
+  canvas {
+    position: fixed;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    cursor: grab;
+  }
+  canvas:active { cursor: grabbing; }
 
-    #toggleBtn {
-      position: fixed;
-      top: 18px;
-      right: 18px;
-      z-index: 20;
-      background: linear-gradient(135deg, #56ccf2, #2f80ed);
-      color: #051326;
-      font-weight: 700;
-      font-size: 14px;
-      border: none;
-      border-radius: 999px;
-      padding: 10px 18px;
-      cursor: pointer;
-      box-shadow: 0 4px 20px rgba(86, 204, 242, 0.45);
-      transition: transform 0.2s;
-    }
-    #toggleBtn:hover { transform: scale(1.04); }
+  .toggle-btn {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 20;
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    color: #040914;
+    font-weight: 700;
+    font-size: 14px;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(56, 189, 248, 0.45);
+  }
 
-    #panel {
-      position: fixed;
-      top: 68px;
-      right: 18px;
-      z-index: 15;
-      width: 330px;
-      max-height: calc(100vh - 85px);
-      overflow-y: auto;
-      background: rgba(11, 18, 34, 0.86);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 22px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.75);
-      transition: opacity 0.25s, transform 0.25s;
-    }
-    #panel.hidden {
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(-10px);
-    }
-    .panel-title {
-      text-align: center;
-      font-size: 17px;
-      font-weight: 700;
-      color: #e2f1ff;
-    }
-    .box {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 14px;
-      padding: 10px 12px;
-    }
-    textarea {
-      width: 100%;
-      height: 75px;
-      background: transparent;
-      border: none;
-      color: #fff;
-      font-size: 13px;
-      resize: vertical;
-      outline: none;
-    }
-    textarea::placeholder { color: #8fa3bf; }
+  .panel {
+    position: fixed;
+    top: 66px;
+    right: 16px;
+    width: min(350px, calc(100vw - 32px));
+    max-height: calc(100vh - 84px);
+    overflow-y: auto;
+    background: rgba(8, 15, 28, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(148, 197, 255, 0.22);
+    border-radius: 20px;
+    padding: 18px;
+    z-index: 15;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.65);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: opacity 0.25s, transform 0.25s;
+    touch-action: auto;
+  }
+  .panel.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-10px);
+  }
 
-    .label-small { font-size: 12px; color: #cbd5e1; margin-bottom: 8px; display: block; }
-    .colors-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .color-dot {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      cursor: pointer;
-      border: 2px solid transparent;
-      transition: transform 0.15s;
-    }
-    .color-dot.active {
-      border-color: #ffffff;
-      box-shadow: 0 0 12px currentColor;
-      transform: scale(1.12);
-    }
-    input[type="color"] {
-      width: 30px;
-      height: 26px;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-    }
+  .panel-title {
+    text-align: center;
+    font-size: 17px;
+    font-weight: 700;
+    color: #e2e8f0;
+  }
 
-    .file-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      padding: 11px;
-      border-radius: 12px;
-      border: 1px dashed rgba(255, 255, 255, 0.25);
-      background: rgba(255, 255, 255, 0.04);
-      color: #e2e8f0;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 13px;
-      color: #e2e8f0;
-      cursor: pointer;
-    }
-    .check-row input { width: 17px; height: 17px; accent-color: #56ccf2; cursor: pointer; }
+  .box {
+    background: rgba(15, 25, 45, 0.75);
+    border: 1px solid rgba(148, 197, 255, 0.16);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
 
-    .btn {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 12px;
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: filter 0.2s, transform 0.1s;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn:hover { filter: brightness(1.08); }
+  textarea {
+    width: 100%;
+    min-height: 74px;
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 14px;
+    resize: vertical;
+    outline: none;
+  }
+  textarea::placeholder { color: #7c8ba1; }
 
-    .btn-add { background: linear-gradient(90deg, #74b9ff, #a29bfe); color: #081226; }
-    .btn-music { background: #1e1b4b; color: #c7d2fe; border: 1px solid #3730a3; }
-    .btn-tiktok { background: #10b981; color: #042f2e; }
-    .btn-clear { background: #451a2b; color: #fda4af; border: 1px solid #881337; }
-    #recStatus { font-size: 11px; text-align: center; color: #34d399; display: none; }
-  </style>
+  .label-small {
+    font-size: 12.5px;
+    color: #cbd5e1;
+    margin-bottom: 8px;
+  }
+
+  .colors {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .color-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+  }
+  .color-dot.active {
+    border-color: #fff;
+    transform: scale(1.12);
+    box-shadow: 0 0 12px currentColor;
+  }
+  input[type="color"] {
+    width: 32px;
+    height: 30px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .file-btn {
+    width: 100%;
+    background: rgba(15, 25, 45, 0.75);
+    border: 1px dashed rgba(148, 197, 255, 0.4);
+    color: #e2e8f0;
+    padding: 11px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    color: #e2e8f0;
+    cursor: pointer;
+  }
+  .checkbox-row input {
+    width: 18px;
+    height: 18px;
+    accent-color: #38bdf8;
+  }
+
+  .action-btn {
+    width: 100%;
+    border: none;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-add { background: linear-gradient(90deg, #60a5fa, #93c5fd); color: #040914; }
+  .btn-music { background: rgba(30, 27, 75, 0.85); border: 1px solid rgba(165, 180, 252, 0.35); color: #e0e7ff; }
+  .btn-tiktok { background: linear-gradient(90deg, #10b981, #34d399); color: #03150e; }
+  .btn-clear { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; font-size: 12px; padding: 8px; }
+</style>
 </head>
 <body>
 
-  <canvas id="galaxyCanvas"></canvas>
+<div class="corner-glow"></div>
+<canvas id="galaxy"></canvas>
 
-  <button id="toggleBtn">✨ Agregar / Eliminar</button>
+<button class="toggle-btn" id="toggleMenu">✨ Agregar / Eliminar</button>
 
-  <div id="panel">
-    <div class="panel-title">🩵 Editar Galaxia</div>
+<div class="panel" id="editorPanel">
+  <div class="panel-title">🩵 Editar Galaxia 360°</div>
 
-    <div class="box">
-      <textarea id="textInput" placeholder="1. Escribe tu frase infinita aquí... (sin límite de letras)"></textarea>
-    </div>
-
-    <div class="box">
-      <span class="label-small">🎨 Color y brillo (letras e imagen):</span>
-      <div class="colors-row" id="colorPalette">
-        <div class="color-dot active" data-color="#38bdf8" style="background:#38bdf8; color:#38bdf8;"></div>
-        <div class="color-dot" data-color="#ffffff" style="background:#ffffff; color:#ffffff;"></div>
-        <div class="color-dot" data-color="#f472b6" style="background:#f472b6; color:#f472b6;"></div>
-        <div class="color-dot" data-color="#facc15" style="background:#facc15; color:#facc15;"></div>
-        <div class="color-dot" data-color="#c084fc" style="background:#c084fc; color:#c084fc;"></div>
-        <div class="color-dot" data-color="#34d399" style="background:#34d399; color:#34d399;"></div>
-        <input type="color" id="customColor" value="#38bdf8" title="Color personalizado">
-      </div>
-    </div>
-
-    <label class="file-btn">
-      📁 2. Elegir imagen (Descargas / Archivos)
-      <input type="file" id="imageInput" accept="image/*" hidden>
-    </label>
-
-    <label class="box check-row">
-      <input type="checkbox" id="removeBgCheck" checked>
-      <span>🪄 Quitar fondo a la imagen</span>
-    </label>
-
-    <button class="btn btn-add" id="addBtn">➕ Poner en la galaxia</button>
-
-    <label class="btn btn-music">
-      🎵 Poner música (Elegir canción)
-      <input type="file" id="musicInput" accept="audio/*" hidden>
-    </label>
-
-    <button class="btn btn-tiktok" id="recordBtn">💾 Descargar Listo para TikTok</button>
-    <div id="recStatus">⏺️ Grabando video (10 seg)...</div>
-
-    <button class="btn btn-clear" id="clearBtn">🗑️ Limpiar textos e imágenes</button>
+  <div class="box">
+    <textarea id="infiniteText" placeholder="1. Escribe tu frase infinita aquí... (sin límite)"></textarea>
   </div>
 
-  <audio id="bgAudio" loop></audio>
+  <div class="box">
+    <div class="label-small">🎨 Color y brillo (corazón, letras e imagen):</div>
+    <div class="colors" id="colorPalette">
+      <div class="color-dot active" data-color="#38bdf8" style="background:#38bdf8; color:#38bdf8;"></div>
+      <div class="color-dot" data-color="#ffffff" style="background:#ffffff; color:#ffffff;"></div>
+      <div class="color-dot" data-color="#f472b6" style="background:#f472b6; color:#f472b6;"></div>
+      <div class="color-dot" data-color="#facc15" style="background:#facc15; color:#facc15;"></div>
+      <div class="color-dot" data-color="#c084fc" style="background:#c084fc; color:#c084fc;"></div>
+      <div class="color-dot" data-color="#34d399" style="background:#34d399; color:#34d399;"></div>
+      <input type="color" id="customColor" value="#38bdf8">
+    </div>
+  </div>
 
-  <script>
-    const canvas = document.getElementById('galaxyCanvas');
-    const ctx = canvas.getContext('2d', { alpha: false });
-    let width = canvas.width = window.innerWidth;
-    let height = canvas.height = window.innerHeight;
+  <label class="file-btn">
+    📁 2. Elegir imagen (Descargas / Archivos)
+    <input type="file" id="imgInput" accept="image/*" hidden>
+  </label>
 
-    window.addEventListener('resize', () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    });
+  <label class="box checkbox-row">
+    <input type="checkbox" id="removeBgCheck" checked>
+    <span>🪄 Quitar fondo a la imagen</span>
+  </label>
 
-    const panel = document.getElementById('panel');
-    document.getElementById('toggleBtn').onclick = () => panel.classList.toggle('hidden');
+  <button class="action-btn btn-add" id="addBtn">➕ Poner en la galaxia</button>
 
-    let selectedColor = '#38bdf8';
-    const dots = document.querySelectorAll('.color-dot');
-    const customColor = document.getElementById('customColor');
+  <label class="action-btn btn-music">
+    🎵 Poner música (Elegir canción)
+    <input type="file" id="musicInput" accept="audio/*" hidden>
+  </label>
 
-    dots.forEach(dot => {
-      dot.onclick = () => {
-        dots.forEach(d => d.classList.remove('active'));
-        dot.classList.add('active');
-        selectedColor = dot.dataset.color;
-        customColor.value = selectedColor;
-      };
-    });
-    customColor.oninput = (e) => {
-      dots.forEach(d => d.classList.remove('active'));
-      selectedColor = e.target.value;
+  <button class="action-btn btn-tiktok" id="exportBtn">💾 Descargar Listo para TikTok</button>
+  <button class="action-btn btn-clear" id="clearBtn">🗑️ Limpiar textos e imágenes</button>
+</div>
+
+<audio id="bgAudio" loop></audio>
+
+<script>
+const canvas = document.getElementById('galaxy');
+const ctx = canvas.getContext('2d', { alpha: false });
+
+let w, h, cx, cy, fov;
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  w = window.innerWidth;
+  h = window.innerHeight;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx = w * 0.5;
+  cy = h * 0.5;
+  fov = Math.min(w, h) * 0.85;
+}
+window.addEventListener('resize', resize);
+resize();
+
+// --- CONTROLES DE CÁMARA 360° Y ZOOM (MOUSE + TÁCTIL) ---
+let camYaw = 0;          // Giro horizontal 360°
+let camPitch = 0.45;     // Inclinación vertical 360°
+let camZoom = 1.0;       // Nivel de acercamiento
+let targetYaw = 0;
+let targetPitch = 0.45;
+let targetZoom = 1.0;
+
+let isDragging = false;
+let lastX = 0, lastY = 0;
+let initialPinchDist = null;
+let initialZoom = 1.0;
+
+// Mouse: Arrastrar para girar 360°
+canvas.addEventListener('mousedown', (e) => {
+  isDragging = true;
+  lastX = e.clientX;
+  lastY = e.clientY;
+});
+window.addEventListener('mousemove', (e) => {
+  if (!isDragging) return;
+  const dx = e.clientX - lastX;
+  const dy = e.clientY - lastY;
+  lastX = e.clientX;
+  lastY = e.clientY;
+  targetYaw += dx * 0.007;
+  targetPitch += dy * 0.007;
+});
+window.addEventListener('mouseup', () => { isDragging = false; });
+
+// Mouse: Rueda para acercar y alejar
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  targetZoom *= e.deltaY > 0 ? 0.92 : 1.08;
+  targetZoom = Math.max(0.35, Math.min(3.5, targetZoom));
+}, { passive: false });
+
+// Táctil: 1 dedo gira 360°, 2 dedos acercan/alejan (Pinch)
+canvas.addEventListener('touchstart', (e) => {
+  if (e.touches.length === 1) {
+    isDragging = true;
+    lastX = e.touches[0].clientX;
+    lastY = e.touches[0].clientY;
+  } else if (e.touches.length === 2) {
+    isDragging = false;
+    initialPinchDist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    initialZoom = targetZoom;
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchmove', (e) => {
+  e.preventDefault();
+  if (e.touches.length === 1 && isDragging) {
+    const dx = e.touches[0].clientX - lastX;
+    const dy = e.touches[0].clientY - lastY;
+    lastX = e.touches[0].clientX;
+    lastY = e.touches[0].clientY;
+    targetYaw += dx * 0.008;
+    targetPitch += dy * 0.008;
+  } else if (e.touches.length === 2 && initialPinchDist) {
+    const dist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    targetZoom = Math.max(0.35, Math.min(3.5, initialZoom * (dist / initialPinchDist)));
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchend', () => {
+  isDragging = false;
+  initialPinchDist = null;
+});
+
+// Función de proyección 3D completa (Yaw + Pitch + Zoom)
+function project3D(x, y, z, cosY, sinY, cosP, sinP, camDist) {
+  // Rotar alrededor de Y (360° horizontal)
+  const x1 = x * cosY - z * sinY;
+  const z1 = x * sinY + z * cosY;
+  // Rotar alrededor de X (360° vertical)
+  const y2 = y * cosP - z1 * sinP;
+  const z2 = y * sinP + z1 * cosP + camDist;
+
+  if (z2 <= 30) return null;
+  const scale = (fov * camZoom) / z2;
+  return {
+    sx: cx + x1 * scale,
+    sy: cy + y2 * scale,
+    scale: scale,
+    z: z2
+  };
+}
+
+// --- DATOS DE LA GALAXIA Y CORAZÓN 3D ---
+let selectedColor = '#38bdf8';
+
+const HEART_COUNT = 1600;
+const heart3D = new Float32Array(HEART_COUNT * 4);
+for (let i = 0; i < HEART_COUNT; i++) {
+  const t = Math.random() * Math.PI * 2;
+  const layer = Math.pow(Math.random(), 0.35);
+  const hx = 16 * Math.pow(Math.sin(t), 3) * layer;
+  const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * layer;
+  const maxZ = Math.sqrt(Math.max(0, 1 - layer * layer)) * 6.5;
+  const hz = (Math.random() * 2 - 1) * maxZ;
+
+  const idx = i * 4;
+  heart3D[idx] = hx * 4.2;
+  heart3D[idx + 1] = hy * 4.2 - 35;
+  heart3D[idx + 2] = hz * 4.2;
+  heart3D[idx + 3] = Math.random() * 1.8 + 0.8;
+}
+
+const GALAXY_COUNT = 5200;
+const galaxy3D = new Float32Array(GALAXY_COUNT * 5);
+const BRANCHES = 5;
+for (let i = 0; i < GALAXY_COUNT; i++) {
+  const branch = i % BRANCHES;
+  const distNorm = Math.pow(Math.random(), 1.35);
+  const radius = 55 + distNorm * 580;
+  const spin = distNorm * 4.6;
+  const branchAngle = (branch / BRANCHES) * Math.PI * 2;
+  const scatter = Math.pow(Math.random(), 2.2) * (Math.random() < 0.5 ? 1 : -1) * (0.45 + distNorm * 0.65);
+  const angle = branchAngle + spin + scatter;
+  const thickness = (1 - distNorm * 0.7) * 26;
+  const y = (Math.random() - 0.5) * thickness + 25;
+
+  const idx = i * 5;
+  galaxy3D[idx] = radius;
+  galaxy3D[idx + 1] = angle;
+  galaxy3D[idx + 2] = y;
+  galaxy3D[idx + 3] = Math.random() * 1.9 + 0.6;
+  galaxy3D[idx + 4] = i % 3;
+}
+
+const STAR_COUNT = 320;
+const bgStars = new Float32Array(STAR_COUNT * 3);
+for (let i = 0; i < STAR_COUNT; i++) {
+  bgStars[i * 3] = (Math.random() - 0.5) * 2400;
+  bgStars[i * 3 + 1] = (Math.random() - 0.5) * 2400;
+  bgStars[i * 3 + 2] = (Math.random() - 0.5) * 2400;
+}
+
+// --- MENÚ INTERACTIVO ---
+let pendingImage = null;
+const orbitItems = [];
+
+const panel = document.getElementById('editorPanel');
+document.getElementById('toggleMenu').onclick = () => panel.classList.toggle('hidden');
+
+document.querySelectorAll('.color-dot').forEach(dot => {
+  dot.onclick = () => {
+    document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+    dot.classList.add('active');
+    selectedColor = dot.dataset.color;
+    document.getElementById('customColor').value = selectedColor;
+  };
+});
+
+document.getElementById('customColor').oninput = (e) => {
+  document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+  selectedColor = e.target.value;
+};
+
+document.getElementById('imgInput').onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      pendingImage = processImage(img, document.getElementById('removeBgCheck').checked);
+      alert('✅ Imagen lista. Pulsa "+ Poner en la galaxia"');
     };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+};
 
-    // Pre-renderizado de bolitas brillantes para mantener 60 FPS sin lag
-    const spriteCache = {};
-    function getOrbSprite(color) {
-      if (spriteCache[color]) return spriteCache[color];
-      const off = document.createElement('canvas');
-      off.width = 24;
-      off.height = 24;
-      const octx = off.getContext('2d');
-      const grad = octx.createRadialGradient(12, 12, 1, 12, 12, 11);
-      grad.addColorStop(0, '#ffffff');
-      grad.addColorStop(0.35, color);
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      octx.fillStyle = grad;
-      octx.beginPath();
-      octx.arc(12, 12, 11, 0, Math.PI * 2);
-      octx.fill();
-      spriteCache[color] = off;
-      return off;
+function processImage(img, removeBg) {
+  const off = document.createElement('canvas');
+  const maxDim = 150;
+  const ratio = Math.min(maxDim / img.width, maxDim / img.height, 1);
+  off.width = Math.round(img.width * ratio);
+  off.height = Math.round(img.height * ratio);
+  const oCtx = off.getContext('2d');
+  oCtx.drawImage(img, 0, 0, off.width, off.height);
+
+  if (removeBg) {
+    const imgData = oCtx.getImageData(0, 0, off.width, off.height);
+    const d = imgData.data;
+    const bgR = d[0], bgG = d[1], bgB = d[2];
+    for (let i = 0; i < d.length; i += 4) {
+      const diff = Math.abs(d[i] - bgR) + Math.abs(d[i+1] - bgG) + Math.abs(d[i+2] - bgB);
+      if (diff < 65) d[i + 3] = 0;
     }
+    oCtx.putImageData(imgData, 0, 0);
+  }
+  return off;
+}
 
-    // 3,600 bolitas formando una galaxia en forma de corazón 3D con anillos orbitales
-    const heartOrbs = [];
-    const orbColors = ['#38bdf8', '#f472b6', '#c084fc', '#ffffff', '#60a5fa'];
-    const totalOrbs = 3600;
+document.getElementById('addBtn').onclick = () => {
+  const rawText = document.getElementById('infiniteText').value.trim();
 
-    for (let i = 0; i < totalOrbs; i++) {
-      const t = Math.random() * Math.PI * 2;
-      // Ecuación paramétrica de corazón
-      const hx = 16 * Math.pow(Math.sin(t), 3);
-      const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+  if (rawText.length > 0) {
+    const words = rawText.split(/\s+/);
+    let chunk = '';
+    const chunks = [];
+    for (const word of words) {
+      if ((chunk + ' ' + word).length > 26) {
+        chunks.push(chunk.trim());
+        chunk = word;
+      } else {
+        chunk += ' ' + word;
+      }
+    }
+    if (chunk.trim()) chunks.push(chunk.trim());
 
-      // Concentración en bordes del corazón + relleno volumétrico 3D + halo exterior
-      const isRing = i < 2400;
-      const spread = isRing ? (0.88 + Math.random() * 0.24) : (Math.random() * 1.45);
-      const zDepth = (Math.random() - 0.5) * (isRing ? 8 : 16);
-
-      heartOrbs.push({
-        bx: hx * spread + (Math.random() - 0.5) * 1.4,
-        by: hy * spread + (Math.random() - 0.5) * 1.4,
-        bz: zDepth,
-        size: isRing ? (Math.random() * 4.5 + 2.2) : (Math.random() * 3.5 + 1.5),
-        color: orbColors[i % orbColors.length],
-        phase: Math.random() * Math.PI * 2
+    chunks.forEach((textPart, index) => {
+      orbitItems.push({
+        type: 'text',
+        text: textPart,
+        color: selectedColor,
+        angle: (index * 0.85),
+        radius: 175 + (index % 5) * 65,
+        yOffset: ((index % 3) - 1) * 22 + 15,
+        speed: 0.25 - (index % 4) * 0.015
       });
+    });
+    document.getElementById('infiniteText').value = '';
+  }
+
+  if (pendingImage) {
+    orbitItems.push({
+      type: 'image',
+      img: pendingImage,
+      color: selectedColor,
+      angle: Math.random() * Math.PI * 2,
+      radius: 190 + Math.random() * 170,
+      yOffset: (Math.random() - 0.5) * 35 + 15,
+      speed: 0.22
+    });
+    pendingImage = null;
+    document.getElementById('imgInput').value = '';
+  }
+};
+
+document.getElementById('musicInput').onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const audio = document.getElementById('bgAudio');
+  audio.src = URL.createObjectURL(file);
+  audio.play();
+};
+
+document.getElementById('clearBtn').onclick = () => { orbitItems.length = 0; };
+
+document.getElementById('exportBtn').onclick = () => {
+  panel.classList.add('hidden');
+  setTimeout(() => {
+    const link = document.createElement('a');
+    link.download = 'galaxia-corazon-360.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }, 250);
+};
+
+function hexToRgb(hex) {
+  const num = parseInt(hex.slice(1), 16);
+  return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
+}
+
+// --- RENDERIZADO 60 FPS CON SUAVIZADO DE CÁMARA ---
+let lastTime = performance.now();
+let galaxyRot = 0;
+let heartRot = 0;
+
+function animate(now) {
+  const dt = Math.min((now - lastTime) * 0.001, 0.05);
+  lastTime = now;
+  galaxyRot += dt * 0.22;
+  heartRot += dt * 0.75;
+
+  // Interpolación suave para que el giro 360° y zoom sean mantequilla pura
+  camYaw += (targetYaw - camYaw) * 0.12;
+  camPitch += (targetPitch - camPitch) * 0.12;
+  camZoom += (targetZoom - camZoom) * 0.12;
+
+  const cosY = Math.cos(camYaw);
+  const sinY = Math.sin(camYaw);
+  const cosP = Math.cos(camPitch);
+  const sinP = Math.sin(camPitch);
+  const camDist = 680;
+
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#02040a';
+  ctx.fillRect(0, 0, w, h);
+
+  const rgb = hexToRgb(selectedColor);
+
+  // Nebulosa central
+  const nebula = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.min(w, h) * 0.42 * camZoom);
+  nebula.addColorStop(0, `rgba(${rgb}, 0.22)`);
+  nebula.addColorStop(0.5, 'rgba(99, 102, 241, 0.08)');
+  nebula.addColorStop(1, 'rgba(2, 4, 10, 0)');
+  ctx.fillStyle = nebula;
+  ctx.fillRect(0, 0, w, h);
+
+  // Estrellas de fondo que también rotan en 360°
+  ctx.fillStyle = 'rgba(220, 235, 255, 0.55)';
+  for (let i = 0; i < STAR_COUNT; i++) {
+    const idx = i * 3;
+    const proj = project3D(bgStars[idx], bgStars[idx + 1], bgStars[idx + 2], cosY, sinY, cosP, sinP, 1100);
+    if (!proj) continue;
+    ctx.fillRect(proj.sx, proj.sy, 1.4, 1.4);
+  }
+
+  ctx.globalCompositeOperation = 'lighter';
+
+  // 1. Disco galáctico 3D
+  for (let i = 0; i < GALAXY_COUNT; i++) {
+    const idx = i * 5;
+    const r = galaxy3D[idx];
+    const a = galaxy3D[idx + 1] + galaxyRot * (1.2 - r / 900);
+    const y0 = galaxy3D[idx + 2];
+    const baseSize = galaxy3D[idx + 3];
+    const cType = galaxy3D[idx + 4];
+
+    const x3d = Math.cos(a) * r;
+    const z3d = Math.sin(a) * r;
+
+    const proj = project3D(x3d, y0, z3d, cosY, sinY, cosP, sinP, camDist);
+    if (!proj) continue;
+    if (proj.sx < -5 || proj.sx > w + 5 || proj.sy < -5 || proj.sy > h + 5) continue;
+
+    const sz = Math.max(0.8, baseSize * proj.scale);
+    const alpha = Math.min(0.95, proj.scale * 0.72);
+
+    if (cType === 0) ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+    else if (cType === 1) ctx.fillStyle = `rgba(${rgb}, ${alpha})`;
+    else ctx.fillStyle = `rgba(165, 180, 252, ${alpha * 0.85})`;
+
+    ctx.fillRect(proj.sx, proj.sy, sz, sz);
+  }
+
+  // 2. Corazón 3D volumétrico
+  const cosH = Math.cos(heartRot);
+  const sinH = Math.sin(heartRot);
+  const pulse = 1 + Math.sin(now * 0.0035) * 0.04;
+
+  for (let i = 0; i < HEART_COUNT; i++) {
+    const idx = i * 4;
+    const hx0 = heart3D[idx] * pulse;
+    const hy0 = heart3D[idx + 1] * pulse;
+    const hz0 = heart3D[idx + 2] * pulse;
+
+    const x3d = hx0 * cosH - hz0 * sinH;
+    const z3d = hx0 * sinH + hz0 * cosH;
+
+    const proj = project3D(x3d, hy0, z3d, cosY, sinY, cosP, sinP, camDist);
+    if (!proj) continue;
+
+    const sz = Math.max(1.1, heart3D[idx + 3] * proj.scale);
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.9)' : `rgba(${rgb}, 0.92)`;
+    ctx.fillRect(proj.sx, proj.sy, sz, sz);
+  }
+
+  // 3. Textos infinitos e imágenes orbitando en 360°
+  ctx.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < orbitItems.length; i++) {
+    const item = orbitItems[i];
+    item.angle += item.speed * dt;
+
+    const x3d = Math.cos(item.angle) * item.radius;
+    const z3d = Math.sin(item.angle) * item.radius;
+    const proj = project3D(x3d, item.yOffset, z3d, cosY, sinY, cosP, sinP, camDist);
+    if (!proj) continue;
+
+    ctx.save();
+    ctx.translate(proj.sx, proj.sy);
+    ctx.scale(proj.scale, proj.scale);
+    ctx.shadowColor = item.color;
+    ctx.shadowBlur = 14;
+
+    if (item.type === 'text') {
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillStyle = item.color;
+      ctx.textAlign = 'center';
+      ctx.fillText(item.text, 0, 0);
+    } else if (item.type === 'image') {
+      const iw = item.img.width * 0.7;
+      const ih = item.img.height * 0.7;
+      ctx.drawImage(item.img, -iw / 2, -ih / 2, iw, ih);
     }
+    ctx.restore();
+  }
 
-    // Estrellas lejanas del espacio
-    const stars = Array.from({ length: 240 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      size: Math.random() * 1.5 + 0.4,
-      alpha: Math.random() * 0.7 + 0.2
-    }));
+  requestAnimationFrame(animate);
+}
 
-    // Textos infinitos e imágenes que orbitan el corazón
-    let galaxyItems = [];
-    let pendingImage = null;
-
-    document.getElementById('imageInput').onchange = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          pendingImage = document.getElementById('removeBgCheck').checked
-            ? removeImageBackground(img)
-            : img;
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    };
-
-    function removeImageBackground(img) {
-      const off = document.createElement('canvas');
-      const maxDim = 220;
-      const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
-      off.width = img.width * scale;
-      off.height = img.height * scale;
-      const octx = off.getContext('2d');
-      octx.drawImage(img, 0, 0, off.width, off.height);
-      const imgData = octx.getImageData(0, 0, off.width, off.height);
-      const d = imgData.data;
-      const r0 = d[0], g0 = d[1], b0 = d[2];
-
-      for (let i = 0; i < d.length; i += 4) {
-        const diff = Math.abs(d[i] - r0) + Math.abs(d[i + 1] - g0) + Math.abs(d[i + 2] - b0);
-        if (diff < 55) d[i + 3] = 0;
-      }
-      octx.putImageData(imgData, 0, 0);
-      const cleanImg = new Image();
-      cleanImg.src = off.toDataURL();
-      return cleanImg;
-    }
-
-    // Agregar frases infinitas sin límite de letras
-    document.getElementById('addBtn').onclick = () => {
-      const rawText = document.getElementById('textInput').value.trim();
-      if (!rawText && !pendingImage) return;
-
-      if (rawText) {
-        const chunkSize = 38;
-        const chunks = [];
-        for (let i = 0; i < rawText.length; i += chunkSize) {
-          chunks.push(rawText.slice(i, i + chunkSize));
-        }
-        chunks.forEach((chunk, idx) => {
-          galaxyItems.push({
-            type: 'text',
-            content: chunk,
-            color: selectedColor,
-            angle: (idx * 0.5) + Math.random() * Math.PI * 2,
-            radiusX: 165 + ((galaxyItems.length + idx) % 6) * 34,
-            radiusY: 75 + ((galaxyItems.length + idx) % 6) * 16,
-            speed: 0.0085
-          });
-        });
-        document.getElementById('textInput').value = '';
-      }
-
-      if (pendingImage) {
-        galaxyItems.push({
-          type: 'image',
-          img: pendingImage,
-          color: selectedColor,
-          angle: Math.random() * Math.PI * 2,
-          radiusX: 185 + (galaxyItems.length % 5) * 38,
-          radiusY: 85 + (galaxyItems.length % 5) * 18,
-          speed: 0.0075
-        });
-        pendingImage = null;
-        document.getElementById('imageInput').value = '';
-      }
-    };
-
-    const bgAudio = document.getElementById('bgAudio');
-    document.getElementById('musicInput').onchange = (e) => {
-      const file = e.target.files[0];
-      if (file) {
-        bgAudio.src = URL.createObjectURL(file);
-        bgAudio.play();
-      }
-    };
-
-    document.getElementById('clearBtn').onclick = () => {
-      galaxyItems = [];
-    };
-
-    document.getElementById('recordBtn').onclick = () => {
-      const status = document.getElementById('recStatus');
-      status.style.display = 'block';
-      const stream = canvas.captureStream(60);
-      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
-      const chunks = [];
-
-      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
-      recorder.onstop = () => {
-        const blob = new Blob(chunks, { type: 'video/webm' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'galaxia-corazon-tiktok.webm';
-        a.click();
-        status.style.display = 'none';
-      };
-
-      recorder.start();
-      setTimeout(() => recorder.stop(), 10000);
-    };
-
-    // Animación 3D fluida a 60 FPS
-    let rotY = 0;
-    let beatTime = 0;
-
-    function animate() {
-      ctx.fillStyle = '#03050c';
-      ctx.fillRect(0, 0, width, height);
-
-      const cx = width / 2;
-      const cy = height / 2;
-
-      // Estrellas de fondo
-      ctx.fillStyle = '#ffffff';
-      for (let s of stars) {
-        ctx.globalAlpha = s.alpha;
-        ctx.fillRect(s.x * width, s.y * height, s.size, s.size);
-      }
-      ctx.globalAlpha = 1;
-
-      rotY += 0.009;
-      beatTime += 0.05;
-      const pulse = 1 + Math.sin(beatTime) * 0.035;
-      const baseScale = (Math.min(width, height) / 44) * pulse;
-      const cosY = Math.cos(rotY);
-      const sinY = Math.sin(rotY);
-
-      // Dibujar todas las bolitas del corazón 3D
-      for (let i = 0; i < heartOrbs.length; i++) {
-        const o = heartOrbs[i];
-        const x3d = o.bx * cosY - o.bz * sinY;
-        const z3d = o.bz * cosY + o.bx * sinY;
-
-        const perspective = 320 / (320 + z3d * 8);
-        const sx = cx + x3d * baseScale * perspective;
-        const sy = cy + o.by * baseScale * perspective;
-        const drawSize = o.size * perspective * 2.2;
-
-        const sprite = getOrbSprite(o.color);
-        ctx.globalAlpha = Math.min(1, Math.max(0.25, perspective * 0.9));
-        ctx.drawImage(sprite, sx - drawSize / 2, sy - drawSize / 2, drawSize, drawSize);
-      }
-      ctx.globalAlpha = 1;
-
-      // Dibujar textos infinitos e imágenes orbitando el corazón
-      for (let item of galaxyItems) {
-        item.angle += item.speed;
-        const ix = cx + Math.cos(item.angle) * item.radiusX;
-        const iy = cy + Math.sin(item.angle) * item.radiusY;
-
-        ctx.save();
-        ctx.shadowColor = item.color;
-        ctx.shadowBlur = 14;
-
-        if (item.type === 'text') {
-          ctx.font = 'bold 15px "Segoe UI", sans-serif';
-          ctx.fillStyle = item.color;
-          ctx.textAlign = 'center';
-          ctx.fillText(item.content, ix, iy);
-        } else if (item.type === 'image' && item.img.complete) {
-          const size = 54;
-          ctx.drawImage(item.img, ix - size / 2, iy - size / 2, size, size);
-        }
-        ctx.restore();
-      }
-
-      requestAnimationFrame(animate);
-    }
-    animate();
-  </script>
+requestAnimationFrame(animate);
+</script>
 </body>
 </html>
