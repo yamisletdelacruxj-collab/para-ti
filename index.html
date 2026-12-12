@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Galaxia Celeste 🩵</title>
+  <title>Para Ti 🩵</title>
   <style>
     * {
       box-sizing: border-box;
@@ -157,7 +157,6 @@
       background: rgba(56, 189, 248, 0.45);
     }
 
-    /* BOTÓN DISCRETO PARA PAUSAR O REANUDAR LA MÚSICA */
     #btn-audio-toggle {
       position: fixed;
       bottom: 36px;
@@ -337,22 +336,22 @@
       cursor: pointer;
     }
 
-    .btn-esconder-todo {
+    .btn-guardar-final {
       width: 100%;
       margin-top: 12px;
-      padding: 8px;
-      border: 1px solid rgba(248, 113, 113, 0.45);
+      padding: 10px;
+      border: 1px solid #86efac;
       border-radius: 8px;
-      background: rgba(127, 29, 29, 0.35);
-      color: #fecaca;
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      color: #ffffff;
       font-weight: bold;
       font-size: 12px;
       cursor: pointer;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.45);
     }
 
-    .btn-esconder-todo:hover {
-      background: rgba(239, 68, 68, 0.45);
-      color: #ffffff;
+    .btn-guardar-final:active {
+      transform: scale(0.97);
     }
 
     input[type="file"] {
@@ -452,7 +451,6 @@
 </head>
 <body>
 
-  <!-- REPRODUCTOR DE MÚSICA OCULTO EN BUCLE -->
   <audio id="reproductor-musica" loop preload="auto"></audio>
 
   <!-- PANTALLA DE ENTRADA TRANSPARENTE SOBRE EL ESPACIO -->
@@ -468,8 +466,6 @@
   <div id="luz-inferior"></div>
 
   <button id="btn-menu">✨ Agregar / Eliminar</button>
-
-  <!-- BOTÓN DISCRETO DE MÚSICA (APARECE CUANDO PONES UNA CANCIÓN) -->
   <button id="btn-audio-toggle" title="Pausar / Reanudar música">🔊</button>
 
   <div id="controles-zoom">
@@ -504,13 +500,13 @@
 
     <button class="btn-azul" id="btn-publicar">➕ Poner en la galaxia</button>
 
-    <!-- BOTÓN PARA PONER MÚSICA -->
     <label class="btn-musica" id="label-musica" for="input-musica" style="margin-top: 10px;">🎵 Poner música (Elegir canción)</label>
     <input type="file" id="input-musica" accept="audio/*">
 
     <div id="lista-agregados"></div>
 
-    <button class="btn-esconder-todo" id="btn-esconder-todo">👁️ Listo (Ocultar para siempre)</button>
+    <!-- BOTÓN PARA GUARDAR Y DESCARGAR EL ARCHIVO FINAL LISTO PARA TIKTOK -->
+    <button class="btn-guardar-final" id="btn-guardar-final">💾 Guardar y Descargar para TikTok</button>
   </div>
 
   <div id="ayuda-gestos">Mueve libremente hacia todos los lados • Acércate hasta entrar al corazón</div>
@@ -521,7 +517,6 @@
     const inputMusica = document.getElementById('input-musica');
     const labelMusica = document.getElementById('label-musica');
 
-    // SELECCIÓN DE CANCIÓN DESDE ARCHIVOS
     inputMusica.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -534,7 +529,6 @@
       btnAudioToggle.textContent = '🔊';
     });
 
-    // PAUSAR O REANUDAR CON EL BOTÓN INFERIOR IZQUIERDO
     btnAudioToggle.addEventListener('click', () => {
       if (reproductorMusica.paused) {
         reproductorMusica.play();
@@ -582,7 +576,6 @@
     }
     ajustarResolucion();
 
-    // SHADERS WEBGL PARA RENDERIZADO INSTANTÁNEO EN GPU
     const vsSource = `
       attribute vec3 aPos;
       attribute vec4 aMeta;
@@ -717,7 +710,6 @@
       return [(num >> 16 & 255) / 255, (num >> 8 & 255) / 255, (num & 255) / 255];
     }
 
-    // 1. Estrellas del espacio (450)
     for (let i = 0; i < 450; i++) {
       posList.push(Math.random() * 2500, Math.random() * 2500, 0);
       metaList.push(0, Math.random() * Math.PI * 2, Math.random() * 1.5 + 0.5, 0);
@@ -725,7 +717,6 @@
       colList.push(c[0], c[1], c[2], 0.85);
     }
 
-    // 2. Galaxia de 4 brazos con más bolitas luminosas (18,500)
     const brazos = 4;
     const paleta = ['#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc'];
     let creadas = 0, intentos = 0;
@@ -752,7 +743,6 @@
       creadas++;
     }
 
-    // Bolitas luminosas extra rellenando suavemente los espacios entre brazos (2,400)
     for (let i = 0; i < 2400; i++) {
       const progreso = Math.pow(Math.random(), 0.86);
       const radio = 90 + progreso * 510;
@@ -765,7 +755,6 @@
       colList.push(c[0], c[1], c[2], 0.78);
     }
 
-    // 3. Corazón hueco (3,100)
     const coloresCorazon = ['#38bdf8', '#7dd3fc', '#bae6fd', '#e0f2fe'];
     for (let i = 0; i < 3100; i++) {
       const t = Math.random() * Math.PI * 2;
@@ -813,6 +802,39 @@
     let ultimoX = 0, ultimoY = 0, distanciaPellizcoInicial = null, zoomInicialPellizco = 1.15;
 
     const elementosEspiral = [];
+    const STORAGE_KEY = 'galaxia_celeste_guardada_v1';
+
+    // GUARDADO AUTOMÁTICO LOCAL PARA QUE NO SE PIERDA NADA SI RECARGAS
+    function guardarEnMemoriaLocal() {
+      try {
+        const datos = elementosEspiral.map((el) => ({
+          contenido: el.contenido,
+          lineas: el.lineas,
+          imgURL: el.imgURL,
+          radio: el.radio,
+          angulo: el.angulo,
+          y: el.y,
+          offsetX: el.offsetX,
+          offsetY: el.offsetY,
+          vel: el.vel,
+          color: el.color
+        }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(datos));
+      } catch (e) {}
+    }
+
+    function cargarDeMemoriaLocal() {
+      try {
+        const guardado = localStorage.getItem(STORAGE_KEY);
+        if (!guardado) return;
+        const datos = JSON.parse(guardado);
+        datos.forEach((d) => {
+          let imgObj = null;
+          if (d.imgURL) { imgObj = new Image(); imgObj.src = d.imgURL; }
+          elementosEspiral.push({ ...d, img: imgObj });
+        });
+      } catch (e) {}
+    }
 
     function dividirEnLineas(texto, maxCaracteresPorLinea) {
       const lineas = [];
@@ -1077,7 +1099,10 @@
       ultimoX = e.clientX; ultimoY = e.clientY;
     });
 
-    window.addEventListener('mouseup', () => { arrastrando = false; modoDesplazar = false; itemArrastrado = null; });
+    window.addEventListener('mouseup', () => {
+      if (itemArrastrado) guardarEnMemoriaLocal();
+      arrastrando = false; modoDesplazar = false; itemArrastrado = null;
+    });
 
     glCanvas.addEventListener('wheel', (e) => {
       e.preventDefault();
@@ -1122,7 +1147,10 @@
       }
     }, { passive: false });
 
-    glCanvas.addEventListener('touchend', () => { arrastrando = false; itemArrastrado = null; distanciaPellizcoInicial = null; });
+    glCanvas.addEventListener('touchend', () => {
+      if (itemArrastrado) guardarEnMemoriaLocal();
+      arrastrando = false; itemArrastrado = null; distanciaPellizcoInicial = null;
+    });
 
     document.getElementById('zoom-in').addEventListener('click', () => targetZoom = Math.min(targetZoom * 1.5, 120.0));
     document.getElementById('zoom-out').addEventListener('click', () => targetZoom = Math.max(targetZoom * 0.67, 0.28));
@@ -1136,8 +1164,7 @@
     const checkQuitarFondo = document.getElementById('check-quitar-fondo');
     const btnPublicar = document.getElementById('btn-publicar');
     const listaAgregados = document.getElementById('lista-agregados');
-    const btnEsconderTodo = document.getElementById('btn-esconder-todo');
-    const ayudaGestos = document.getElementById('ayuda-gestos');
+    const btnGuardarFinal = document.getElementById('btn-guardar-final');
 
     const chipsColor = document.querySelectorAll('.chip-color');
     const inputColorCustom = document.getElementById('input-color-custom');
@@ -1160,12 +1187,6 @@
     let imagenOriginalURL = null;
 
     btnMenu.addEventListener('click', () => panel.classList.toggle('oculto'));
-
-    btnEsconderTodo.addEventListener('click', () => {
-      panel.remove();
-      btnMenu.remove();
-      if (ayudaGestos) ayudaGestos.remove();
-    });
 
     inputFoto.addEventListener('change', (e) => {
       const file = e.target.files[0];
@@ -1191,7 +1212,7 @@
         info.className = 'item-info';
 
         const puntoColor = document.createElement('span');
-        puntoColor.style.cssText = `width: 10px; height: 10px; border-radius: 50%; background: ${el.color}; flex-shrink: 0;`;
+        puntoColor.style.cssText = `width: 10px; height: 10px; border-radius: 50%; background: \${el.color}; flex-shrink: 0;`;
         info.appendChild(puntoColor);
 
         if (el.imgURL) {
@@ -1211,6 +1232,7 @@
         btnBorrar.addEventListener('click', () => {
           elementosEspiral.splice(index, 1);
           actualizarListaAgregados();
+          guardarEnMemoriaLocal();
         });
 
         top.appendChild(info);
@@ -1220,11 +1242,11 @@
         controlesMover.className = 'controles-mover';
 
         [
-          { label: '⬆️', accion: () => el.offsetY -= 25 },
-          { label: '⬇️', accion: () => el.offsetY += 25 },
-          { label: '⬅️', accion: () => el.offsetX -= 25 },
-          { label: '➡️', accion: () => el.offsetX += 25 },
-          { label: '👁️ Frente', accion: () => { el.angulo = Math.PI / 2 - rotY; el.offsetX = 0; el.offsetY = -20; } }
+          { label: '⬆️', accion: () => { el.offsetY -= 25; guardarEnMemoriaLocal(); } },
+          { label: '⬇️', accion: () => { el.offsetY += 25; guardarEnMemoriaLocal(); } },
+          { label: '⬅️', accion: () => { el.offsetX -= 25; guardarEnMemoriaLocal(); } },
+          { label: '➡️', accion: () => { el.offsetX += 25; guardarEnMemoriaLocal(); } },
+          { label: '👁️ Frente', accion: () => { el.angulo = Math.PI / 2 - rotY; el.offsetX = 0; el.offsetY = -20; guardarEnMemoriaLocal(); } }
         ].forEach((b) => {
           const btn = document.createElement('button');
           btn.className = 'btn-mover';
@@ -1266,6 +1288,7 @@
         });
 
         actualizarListaAgregados();
+        guardarEnMemoriaLocal();
         inputFrase.value = '';
         inputFoto.value = '';
         imagenOriginalURL = null;
@@ -1276,7 +1299,37 @@
       else finalizarPublicacion(null);
     });
 
-    animar();
-  </script>
-</body>
-</html>
+    // BOTÓN PARA GUARDAR Y DESCARGAR EL ARCHIVO FINAL YA TERMINADO (SIN MENÚ)
+    btnGuardarFinal.addEventListener('click', async () => {
+      btnGuardarFinal.textContent = '⏳ Empaquetando galaxia y música...';
+
+      let musicaBase64 = '';
+      if (inputMusica.files && inputMusica.files[0]) {
+        musicaBase64 = await new Promise((res) => {
+          const r = new FileReader();
+          r.onload = (e) => res(e.target.result);
+          r.readAsDataURL(inputMusica.files[0]);
+        });
+      }
+
+      const datosFinales = elementosEspiral.map((el) => ({
+        contenido: el.contenido,
+        lineas: el.lineas,
+        imgURL: el.imgURL,
+        radio: el.radio,
+        angulo: el.angulo,
+        y: el.y,
+        offsetX: el.offsetX,
+        offsetY: el.offsetY,
+        vel: el.vel,
+        color: el.color
+      }));
+
+      const clonDoc = document.documentElement.cloneNode(true);
+      clonDoc.querySelector('#panel')?.remove();
+      clonDoc.querySelector('#btn-menu')?.remove();
+      clonDoc.querySelector('#ayuda-gestos')?.remove();
+
+      const scriptInyeccion = document.createElement('script');
+      scriptInyeccion.textContent = `
+        window.addEventListener('DOMContentLoaded', () => {
