@@ -1,1 +1,470 @@
-8017a8c8e7220976f5668934e835180f087d64aa
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galaxia Interactiva Infinita</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at center, #081226 0%, #02050c 100%);
+      color: #ffffff;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+    canvas { display: block; position: fixed; top: 0; left: 0; z-index: 1; }
+
+    /* Botón superior derecho */
+    #toggleBtn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 20;
+      background: linear-gradient(135deg, #56ccf2, #2f80ed);
+      color: #051326;
+      font-weight: 700;
+      font-size: 14px;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(86, 204, 242, 0.4);
+      transition: transform 0.2s;
+    }
+    #toggleBtn:hover { transform: scale(1.04); }
+
+    /* Panel de control igual a la referencia */
+    #panel {
+      position: fixed;
+      top: 68px;
+      right: 18px;
+      z-index: 15;
+      width: 330px;
+      max-height: calc(100vh - 85px);
+      overflow-y: auto;
+      background: rgba(11, 18, 34, 0.85);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    #panel.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px);
+    }
+    .panel-title {
+      text-align: center;
+      font-size: 17px;
+      font-weight: 700;
+      color: #e2f1ff;
+      margin-bottom: 2px;
+    }
+    .box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+    textarea {
+      width: 100%;
+      height: 75px;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 13px;
+      resize: vertical;
+      outline: none;
+    }
+    textarea::placeholder { color: #8fa3bf; }
+
+    .label-small { font-size: 12px; color: #cbd5e1; margin-bottom: 8px; display: block; }
+    .colors-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .color-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.15s;
+    }
+    .color-dot.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 10px currentColor;
+      transform: scale(1.1);
+    }
+    input[type="color"] {
+      width: 30px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .file-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+    .check-row input { width: 17px; height: 17px; accent-color: #56ccf2; cursor: pointer; }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: filter 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:hover { filter: brightness(1.08); }
+
+    .btn-add { background: linear-gradient(90deg, #74b9ff, #a29bfe); color: #081226; }
+    .btn-music { background: #1e1b4b; color: #c7d2fe; border: 1px solid #3730a3; }
+    .btn-tiktok { background: #10b981; color: #042f2e; }
+    .btn-clear { background: #451a2b; color: #fda4af; border: 1px solid #881337; }
+    #recStatus { font-size: 11px; text-align: center; color: #34d399; display: none; }
+  </style>
+</head>
+<body>
+
+  <canvas id="galaxyCanvas"></canvas>
+
+  <button id="toggleBtn">✨ Agregar / Eliminar</button>
+
+  <div id="panel">
+    <div class="panel-title">🩵 Editar Galaxia</div>
+
+    <div class="box">
+      <textarea id="textInput" placeholder="1. Escribe tu frase infinita aquí... (sin límite de letras)"></textarea>
+    </div>
+
+    <div class="box">
+      <span class="label-small">🎨 Color y brillo (letras e imagen):</span>
+      <div class="colors-row" id="colorPalette">
+        <div class="color-dot active" data-color="#38bdf8" style="background:#38bdf8; color:#38bdf8;"></div>
+        <div class="color-dot" data-color="#ffffff" style="background:#ffffff; color:#ffffff;"></div>
+        <div class="color-dot" data-color="#f472b6" style="background:#f472b6; color:#f472b6;"></div>
+        <div class="color-dot" data-color="#facc15" style="background:#facc15; color:#facc15;"></div>
+        <div class="color-dot" data-color="#c084fc" style="background:#c084fc; color:#c084fc;"></div>
+        <div class="color-dot" data-color="#34d399" style="background:#34d399; color:#34d399;"></div>
+        <input type="color" id="customColor" value="#38bdf8" title="Color personalizado">
+      </div>
+    </div>
+
+    <label class="file-btn">
+      📁 2. Elegir imagen (Descargas / Archivos)
+      <input type="file" id="imageInput" accept="image/*" hidden>
+    </label>
+
+    <label class="box check-row">
+      <input type="checkbox" id="removeBgCheck" checked>
+      <span>🪄 Quitar fondo a la imagen</span>
+    </label>
+
+    <button class="btn btn-add" id="addBtn">➕ Poner en la galaxia</button>
+
+    <label class="btn btn-music">
+      🎵 Poner música (Elegir canción)
+      <input type="file" id="musicInput" accept="audio/*" hidden>
+    </label>
+
+    <button class="btn btn-tiktok" id="recordBtn">💾 Descargar Listo para TikTok</button>
+    <div id="recStatus">⏺️ Grabando video (10 seg)...</div>
+
+    <button class="btn btn-clear" id="clearBtn">🗑️ Limpiar textos e imágenes</button>
+  </div>
+
+  <audio id="bgAudio" loop></audio>
+
+  <script>
+    const canvas = document.getElementById('galaxyCanvas');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    // Mostrar / Ocultar panel
+    const panel = document.getElementById('panel');
+    document.getElementById('toggleBtn').onclick = () => panel.classList.toggle('hidden');
+
+    // Selección de color
+    let selectedColor = '#38bdf8';
+    const dots = document.querySelectorAll('.color-dot');
+    const customColor = document.getElementById('customColor');
+
+    dots.forEach(dot => {
+      dot.onclick = () => {
+        dots.forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+        selectedColor = dot.dataset.color;
+        customColor.value = selectedColor;
+      };
+    });
+    customColor.oninput = (e) => {
+      dots.forEach(d => d.classList.remove('active'));
+      selectedColor = e.target.value;
+    };
+
+    // Partículas de la galaxia espiral (idéntica a la imagen 1)
+    const particles = [];
+    const numParticles = 3200;
+    const arms = 4;
+
+    for (let i = 0; i < numParticles; i++) {
+      const dist = Math.pow(Math.random(), 1.3) * Math.min(width, height) * 0.58;
+      const armAngle = (i % arms) * ((Math.PI * 2) / arms);
+      const spin = dist * 0.0095;
+      const spread = (Math.random() - 0.5) * (0.28 + dist * 0.0005);
+      particles.push({
+        dist,
+        angle: armAngle + spin + spread,
+        size: Math.random() * 1.6 + 0.4,
+        alpha: Math.random() * 0.75 + 0.25,
+        speed: 0.0018 + (1 / (dist + 45)) * 0.08
+      });
+    }
+
+    // Estrellas de fondo
+    const bgStars = Array.from({ length: 220 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      size: Math.random() * 1.2 + 0.3,
+      alpha: Math.random() * 0.6 + 0.1
+    }));
+
+    // Elementos agregados por el usuario (textos infinitos e imágenes)
+    let galaxyItems = [];
+    let pendingImage = null;
+
+    // Procesar imagen y quitar fondo automáticamente si está marcado
+    document.getElementById('imageInput').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          if (document.getElementById('removeBgCheck').checked) {
+            pendingImage = removeImageBackground(img);
+          } else {
+            pendingImage = img;
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    function removeImageBackground(img) {
+      const off = document.createElement('canvas');
+      const maxDim = 220;
+      const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
+      off.width = img.width * scale;
+      off.height = img.height * scale;
+      const octx = off.getContext('2d');
+      octx.drawImage(img, 0, 0, off.width, off.height);
+      const imgData = octx.getImageData(0, 0, off.width, off.height);
+      const d = imgData.data;
+
+      // Toma el color de la esquina superior izquierda como referencia de fondo
+      const r0 = d[0], g0 = d[1], b0 = d[2];
+      const tolerance = 55;
+
+      for (let i = 0; i < d.length; i += 4) {
+        const diff = Math.abs(d[i] - r0) + Math.abs(d[i + 1] - g0) + Math.abs(d[i + 2] - b0);
+        if (diff < tolerance) d[i + 3] = 0;
+      }
+      octx.putImageData(imgData, 0, 0);
+      const cleanImg = new Image();
+      cleanImg.src = off.toDataURL();
+      return cleanImg;
+    }
+
+    // Botón: Poner en la galaxia (Soporta textos infinitos sin límite)
+    document.getElementById('addBtn').onclick = () => {
+      const rawText = document.getElementById('textInput').value.trim();
+      if (!rawText && !pendingImage) return;
+
+      // Si el texto es muy largo ("infinito"), lo divide en segmentos orbitales fluidos
+      if (rawText) {
+        const chunkSize = 42;
+        const chunks = [];
+        for (let i = 0; i < rawText.length; i += chunkSize) {
+          chunks.push(rawText.slice(i, i + chunkSize));
+        }
+        chunks.forEach((chunk, idx) => {
+          const orbitDist = 95 + ((galaxyItems.length + idx) % 7) * 42;
+          galaxyItems.push({
+            type: 'text',
+            content: chunk,
+            color: selectedColor,
+            dist: orbitDist,
+            angle: (idx * 0.55) + Math.random() * Math.PI * 2,
+            speed: 0.0022
+          });
+        });
+        document.getElementById('textInput').value = '';
+      }
+
+      if (pendingImage) {
+        galaxyItems.push({
+          type: 'image',
+          img: pendingImage,
+          color: selectedColor,
+          dist: 110 + (galaxyItems.length % 5) * 45,
+          angle: Math.random() * Math.PI * 2,
+          speed: 0.002
+        });
+        pendingImage = null;
+        document.getElementById('imageInput').value = '';
+      }
+    };
+
+    // Música
+    const bgAudio = document.getElementById('bgAudio');
+    document.getElementById('musicInput').onchange = (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        bgAudio.src = URL.createObjectURL(file);
+        bgAudio.play();
+      }
+    };
+
+    // Limpiar
+    document.getElementById('clearBtn').onclick = () => {
+      galaxyItems = [];
+    };
+
+    // Grabar / Descargar video listo para TikTok (WebM/MP4)
+    document.getElementById('recordBtn').onclick = () => {
+      const status = document.getElementById('recStatus');
+      status.style.display = 'block';
+      const stream = canvas.captureStream(60);
+      const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+      const chunks = [];
+
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'mi-galaxia-tiktok.webm';
+        a.click();
+        status.style.display = 'none';
+      };
+
+      recorder.start();
+      setTimeout(() => recorder.stop(), 10000); // Graba 10 segundos a 60 FPS
+    };
+
+    // Bucle de animación a 60 FPS
+    let corePulse = 0;
+    function animate() {
+      ctx.fillStyle = 'rgba(3, 8, 18, 0.32)';
+      ctx.fillRect(0, 0, width, height);
+
+      const cx = width / 2;
+      const cy = height / 2;
+
+      // Estrellas lejanas
+      ctx.fillStyle = '#ffffff';
+      for (let s of bgStars) {
+        ctx.globalAlpha = s.alpha;
+        ctx.fillRect(s.x * width, s.y * height, s.size, s.size);
+      }
+
+      // Espiral de partículas (con perspectiva inclinada como la foto 1)
+      for (let p of particles) {
+        p.angle += p.speed;
+        const x = cx + Math.cos(p.angle) * p.dist;
+        const y = cy + Math.sin(p.angle) * (p.dist * 0.58);
+
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = '#e2f1ff';
+        ctx.beginPath();
+        ctx.arc(x, y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Núcleo vertical brillante en el centro (igual a la foto 1)
+      corePulse += 0.04;
+      const coreGrad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 38 + Math.sin(corePulse) * 4);
+      coreGrad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+      coreGrad.addColorStop(0.4, 'rgba(200, 230, 255, 0.6)');
+      coreGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = coreGrad;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 10, 34, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Dibujar textos infinitos e imágenes en órbita
+      for (let item of galaxyItems) {
+        item.angle += item.speed;
+        const ix = cx + Math.cos(item.angle) * item.dist;
+        const iy = cy + Math.sin(item.angle) * (item.dist * 0.58);
+
+        ctx.save();
+        ctx.shadowColor = item.color;
+        ctx.shadowBlur = 14;
+
+        if (item.type === 'text') {
+          ctx.font = 'bold 15px "Segoe UI", sans-serif';
+          ctx.fillStyle = item.color;
+          ctx.textAlign = 'center';
+          ctx.fillText(item.content, ix, iy);
+        } else if (item.type === 'image' && item.img.complete) {
+          const size = 54;
+          ctx.drawImage(item.img, ix - size / 2, iy - size / 2, size, size);
+        }
+        ctx.restore();
+      }
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
