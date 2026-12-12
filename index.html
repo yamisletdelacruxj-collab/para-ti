@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Para Ti 🩵</title>
+  <title>Para Usted Mamacha 🩵</title>
   <style>
     * {
       box-sizing: border-box;
@@ -40,53 +40,55 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 28px;
-      transition: opacity 1.5s ease, transform 1.5s ease;
+      gap: 30px;
+      padding: 20px;
+      text-align: center;
+      transition: opacity 1.6s ease, transform 1.6s ease;
     }
 
     #pantalla-inicio.desaparecer {
       opacity: 0;
-      transform: scale(1.06);
+      transform: scale(1.08);
       pointer-events: none;
     }
 
     #titulo-inicio {
-      font-size: 42px;
+      font-size: clamp(26px, 6.5vw, 42px);
       font-weight: 900;
-      letter-spacing: 7px;
+      letter-spacing: 5px;
       color: #ffffff;
-      text-shadow: 0 0 18px rgba(56, 189, 248, 0.9), 0 0 40px rgba(239, 68, 68, 0.75);
-      animation: flotarTitulo 2.5s ease-in-out infinite;
+      text-shadow: 0 0 18px rgba(56, 189, 248, 0.95), 0 0 40px rgba(34, 197, 94, 0.8);
+      animation: flotarTitulo 2.6s ease-in-out infinite;
     }
 
     @keyframes flotarTitulo {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-9px) scale(1.03); }
     }
 
-    #btn-entrar-rojo {
-      width: 124px;
-      height: 124px;
+    #btn-entrar-verde {
+      width: 128px;
+      height: 128px;
       border-radius: 50%;
-      border: 4px solid #fca5a5;
-      background: radial-gradient(circle at 35% 35%, #f87171, #dc2626 60%, #7f1d1d 100%);
-      color: white;
+      border: 4px solid #86efac;
+      background: radial-gradient(circle at 35% 35%, #4ade80, #16a34a 60%, #14532d 100%);
+      color: #ffffff;
       font-size: 13px;
       font-weight: 900;
-      letter-spacing: 1px;
+      letter-spacing: 1.2px;
       cursor: pointer;
-      box-shadow: 0 0 25px rgba(239, 68, 68, 0.85), 0 0 60px rgba(220, 38, 38, 0.5), inset 0 -6px 12px rgba(0, 0, 0, 0.4);
-      animation: latidoBoton 1.4s infinite;
+      box-shadow: 0 0 28px rgba(34, 197, 94, 0.9), 0 0 65px rgba(22, 163, 74, 0.55), inset 0 -6px 12px rgba(0, 0, 0, 0.35);
+      animation: latidoBotonVerde 1.5s ease-in-out infinite;
       transition: transform 0.15s ease;
     }
 
-    #btn-entrar-rojo:active {
+    #btn-entrar-verde:active {
       transform: scale(0.9);
     }
 
-    @keyframes latidoBoton {
-      0%, 100% { transform: scale(1); box-shadow: 0 0 25px rgba(239, 68, 68, 0.85), 0 0 55px rgba(220, 38, 38, 0.45); }
-      50% { transform: scale(1.08); box-shadow: 0 0 38px rgba(248, 113, 113, 1), 0 0 80px rgba(239, 68, 68, 0.75); }
+    @keyframes latidoBotonVerde {
+      0%, 100% { transform: scale(1) translateY(0); box-shadow: 0 0 26px rgba(34, 197, 94, 0.85), 0 0 55px rgba(22, 163, 74, 0.45); }
+      50% { transform: scale(1.09) translateY(-4px); box-shadow: 0 0 42px rgba(74, 222, 128, 1), 0 0 85px rgba(34, 197, 94, 0.8); }
     }
 
     #luz-inferior {
@@ -515,8 +517,8 @@
   <audio id="reproductor-musica" loop preload="auto"></audio>
 
   <div id="pantalla-inicio">
-    <div id="titulo-inicio">PARA TI</div>
-    <button type="button" id="btn-entrar-rojo">PRESIONAR</button>
+    <div id="titulo-inicio">PARA USTED MAMACHA</div>
+    <button type="button" id="btn-entrar-verde">PRESIONAR</button>
   </div>
 
   <canvas id="gl-galaxia"></canvas>
@@ -623,18 +625,18 @@
     });
 
     const pantallaInicio = document.getElementById('pantalla-inicio');
-    const btnEntrarRojo = document.getElementById('btn-entrar-rojo');
+    const btnEntrarVerde = document.getElementById('btn-entrar-verde');
     let juegoIniciado = false;
     let opacidadGalaxia = 0;
 
-    btnEntrarRojo.addEventListener('click', () => {
+    btnEntrarVerde.addEventListener('click', () => {
       juegoIniciado = true;
       if (reproductorMusica.src && reproductorMusica.paused) {
         reproductorMusica.play().catch(() => {});
         btnAudioToggle.textContent = '🔊';
       }
       pantallaInicio.classList.add('desaparecer');
-      setTimeout(() => pantallaInicio.remove(), 1550);
+      setTimeout(() => pantallaInicio.remove(), 1650);
     });
 
     const glCanvas = document.getElementById('gl-galaxia');
@@ -885,7 +887,7 @@
     let ultimoX = 0, ultimoY = 0, distanciaPellizcoInicial = null, zoomInicialPellizco = 1.15;
 
     const elementosEspiral = [];
-    const STORAGE_KEY = 'galaxia_celeste_guardada_v5';
+    const STORAGE_KEY = 'galaxia_mamacha_guardada_v1';
 
     function guardarEnMemoriaLocal() {
       try {
@@ -988,7 +990,7 @@
       zoom += (targetZoom - zoom) * 0.14;
 
       if (juegoIniciado && opacidadGalaxia < 1) {
-        opacidadGalaxia = Math.min(1, opacidadGalaxia + 0.015);
+        opacidadGalaxia = Math.min(1, opacidadGalaxia + 0.014);
       }
 
       if (!arrastrando && !itemArrastrado && distanciaPellizcoInicial === null) {
@@ -1355,5 +1357,4 @@
           { label: '⬆️', accion: () => { el.offsetY -= 25; guardarEnMemoriaLocal(); } },
           { label: '⬇️', accion: () => { el.offsetY += 25; guardarEnMemoriaLocal(); } },
           { label: '⬅️', accion: () => { el.offsetX -= 25; guardarEnMemoriaLocal(); } },
-          { label: '➡️', accion: () => { el.offsetX += 25; guardarEnMemoriaLocal(); } },
-          { label: '👁️ Frente', accion: () => { el.angulo = Math.PI / 2 - rotY; el.offsetX = 0; el.offsetY = -20; guardarEnMemoriaLocal(); }
+          { label: '➡️', accion: () => { el.offsetX += 25;
