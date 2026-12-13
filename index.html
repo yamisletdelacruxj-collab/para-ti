@@ -43,7 +43,6 @@
     box-shadow: 0 4px 20px rgba(56, 189, 248, 0.45);
   }
 
-  /* Controles discretos de Zoom (+, -, centrar) en la esquina inferior derecha */
   .zoom-controls {
     position: fixed;
     bottom: 18px;
@@ -261,7 +260,7 @@
   </div>
 
   <div class="box">
-    <textarea id="infiniteText" placeholder="1. Escribe tu frase infinita aquí... (puedes arrastrarla a donde quieras)"></textarea>
+    <textarea id="infiniteText" placeholder="1. Escribe tu frase infinita aquí... (girará junto con la galaxia)"></textarea>
   </div>
 
   <div class="box">
@@ -461,15 +460,15 @@ function updateAndDrawShootingStar(dt) {
   ctx.restore();
 }
 
-// --- ELEMENTOS ---
+// --- ELEMENTOS EN EL ESPACIO 3D DE LA GALAXIA ---
 const orbitItems = [];
 let draggedItem = null;
 let dragOffsetX = 0;
 let dragOffsetY = 0;
 let isViewerMode = false;
+let isHoldingItemToRead = false; // Pausa al mantener tocado sobre un texto/imagen
 
 function findItemAt(px, py) {
-  if (isViewerMode) return null;
   for (let i = orbitItems.length - 1; i >= 0; i--) {
     const item = orbitItems[i];
     if (item.lastScreenX === undefined) continue;
@@ -487,7 +486,7 @@ function findItemAt(px, py) {
   return null;
 }
 
-// --- CONTROLES 360°, DESPLAZAMIENTO (PAN) Y ZOOM PROFUNDO (0.15x a 8.0x) ---
+// --- CONTROLES 360°, DESPLAZAMIENTO Y ZOOM PROFUNDO ---
 let camYaw = 0;
 let camPitch = 0.45;
 let camZoom = 1.0;
@@ -518,13 +517,21 @@ document.getElementById('resetCamBtn').onclick = () => {
   targetPitch = 0.45;
 };
 
-canvas.addEventListener('dblclick', () => {
-  if (targetZoom > 1.8) {
+// Doble clic o doble toque en un texto/imagen enfoca y detiene para leer
+canvas.addEventListener('dblclick', (e) => {
+  const hit = findItemAt(e.clientX, e.clientY);
+  if (hit && targetZoom <= 1.8) {
+    targetZoom = 2.8;
+    targetPanX = cx - hit.lastScreenX;
+    targetPanY = cy - hit.lastScreenY;
+    return;
+  }
+  if (targetZoom > 1.6) {
     targetZoom = 1.0;
     targetPanX = 0;
     targetPanY = 0;
   } else {
-    targetZoom = 3.0;
+    targetZoom = 2.8;
   }
 });
 
@@ -541,6 +548,36 @@ function tryAutoPlayAudio() {
   }
 }
 
+// Convertir coordenadas de pantalla a coordenadas 3D dentro del disco de la galaxia
+function screenToGalaxyCoords(sx, sy, yPlane = 15) {
+  const cosY = Math.cos(camYaw);
+  const sinY = Math.sin(camYaw);
+  const cosP = Math.cos(camPitch);
+  const sinP = Math.sin(camPitch);
+  const camDist = 680;
+  const fz = fov * camZoom;
+
+  const nx = (sx - (cx + panX)) / fz;
+  const ny = (sy - (cy + panY)) / fz;
+
+  // Resolver intersección con el plano Y = yPlane de la galaxia
+  const denom = cosP - ny * sinP;
+  if (Math.abs(denom) < 0.08) return null;
+
+  const z1 = (yPlane * (cosP - ny * sinP) - ny * camDist) / denom;
+  const x1 = nx * (yPlane * sinP + z1 * cosP + camDist);
+
+  // Invertir rotación Yaw para obtener (x3d, z3d) locales de la galaxia
+  const x3d = x1 * cosY + z1 * sinY;
+  const z3d = -x1 * sinY + z1 * cosY;
+
+  const r = Math.min(620, Math.hypot(x3d, z3d));
+  const worldAngle = Math.atan2(z3d, x3d);
+  // Restamos la rotación acumulada de la galaxia para que quede anclado al disco
+  const localAngle = worldAngle - galaxyRot;
+  return { radius: r, angle: localAngle };
+}
+
 canvas.addEventListener('mousedown', (e) => {
   tryAutoPlayAudio();
   if (e.button === 2 || e.shiftKey) {
@@ -551,14 +588,14 @@ canvas.addEventListener('mousedown', (e) => {
   }
   const hit = findItemAt(e.clientX, e.clientY);
   if (hit) {
-    draggedItem = hit;
-    hit.isPinned = true;
-    if (hit.pinX === undefined) {
-      hit.pinX = hit.lastScreenX;
-      hit.pinY = hit.lastScreenY;
+    if (isViewerMode) {
+      // En modo visitante, mantener presionado detiene la galaxia para leer cómodo
+      isHoldingItemToRead = true;
+    } else {
+      draggedItem = hit;
+      dragOffsetX = e.clientX - hit.lastScreenX;
+      dragOffsetY = e.clientY - hit.lastScreenY;
     }
-    dragOffsetX = e.clientX - hit.pinX;
-    dragOffsetY = e.clientY - hit.pinY;
     return;
   }
   isDraggingCam = true;
@@ -568,8 +605,13 @@ canvas.addEventListener('mousedown', (e) => {
 
 window.addEventListener('mousemove', (e) => {
   if (draggedItem) {
-    draggedItem.pinX = e.clientX - dragOffsetX;
-    draggedItem.pinY = e.clientY - dragOffsetY;
+    const targetSx = e.clientX - dragOffsetX;
+    const targetSy = e.clientY - dragOffsetY;
+    const coords = screenToGalaxyCoords(targetSx, targetSy, draggedItem.yOffset);
+    if (coords) {
+      draggedItem.radius = coords.radius;
+      draggedItem.angle = coords.angle;
+    }
     return;
   }
   if (isPanningCam) {
@@ -588,6 +630,7 @@ window.addEventListener('mousemove', (e) => {
 
 window.addEventListener('mouseup', () => {
   draggedItem = null;
+  isHoldingItemToRead = false;
   isDraggingCam = false;
   isPanningCam = false;
 });
@@ -604,14 +647,13 @@ canvas.addEventListener('touchstart', (e) => {
     const ty = e.touches[0].clientY;
     const hit = findItemAt(tx, ty);
     if (hit) {
-      draggedItem = hit;
-      hit.isPinned = true;
-      if (hit.pinX === undefined) {
-        hit.pinX = hit.lastScreenX;
-        hit.pinY = hit.lastScreenY;
+      if (isViewerMode) {
+        isHoldingItemToRead = true;
+      } else {
+        draggedItem = hit;
+        dragOffsetX = tx - hit.lastScreenX;
+        dragOffsetY = ty - hit.lastScreenY;
       }
-      dragOffsetX = tx - hit.pinX;
-      dragOffsetY = ty - hit.pinY;
       return;
     }
     isDraggingCam = true;
@@ -619,6 +661,7 @@ canvas.addEventListener('touchstart', (e) => {
     lastY = ty;
   } else if (e.touches.length === 2) {
     draggedItem = null;
+    isHoldingItemToRead = false;
     isDraggingCam = false;
     initialPinchDist = Math.hypot(
       e.touches[0].clientX - e.touches[1].clientX,
@@ -636,8 +679,13 @@ canvas.addEventListener('touchmove', (e) => {
     const tx = e.touches[0].clientX;
     const ty = e.touches[0].clientY;
     if (draggedItem) {
-      draggedItem.pinX = tx - dragOffsetX;
-      draggedItem.pinY = ty - dragOffsetY;
+      const targetSx = tx - dragOffsetX;
+      const targetSy = ty - dragOffsetY;
+      const coords = screenToGalaxyCoords(targetSx, targetSy, draggedItem.yOffset);
+      if (coords) {
+        draggedItem.radius = coords.radius;
+        draggedItem.angle = coords.angle;
+      }
       return;
     }
     if (isDraggingCam) {
@@ -666,6 +714,7 @@ canvas.addEventListener('touchend', (e) => {
   if (e.touches.length < 2) initialPinchDist = null;
   if (e.touches.length === 0) {
     draggedItem = null;
+    isHoldingItemToRead = false;
     isDraggingCam = false;
   }
 });
@@ -804,6 +853,7 @@ function splitLines(text, maxLen = 28) {
 document.getElementById('addBtn').onclick = () => {
   const rawText = document.getElementById('infiniteText').value.trim();
 
+  // Cada elemento queda anclado al disco de la galaxia y gira exactamente al mismo ritmo
   if (pendingImage && rawText.length > 0) {
     orbitItems.push({
       type: 'combo',
@@ -811,11 +861,9 @@ document.getElementById('addBtn').onclick = () => {
       imgDataUrl: pendingImage.toDataURL('image/webp', 0.85),
       lines: splitLines(rawText, 30),
       color: selectedColor,
-      angle: Math.random() * Math.PI * 2,
+      angle: Math.random() * Math.PI * 2 - galaxyRot,
       radius: 170 + Math.random() * 110,
-      yOffset: 10,
-      speed: 0.22,
-      isPinned: false
+      yOffset: 10
     });
     pendingImage = null;
     document.getElementById('imgInput').value = '';
@@ -830,11 +878,9 @@ document.getElementById('addBtn').onclick = () => {
         type: 'text',
         text: textPart,
         color: selectedColor,
-        angle: (index * 0.85),
+        angle: (index * 0.85) - galaxyRot,
         radius: 175 + (index % 5) * 65,
-        yOffset: ((index % 3) - 1) * 22 + 15,
-        speed: 0.25 - (index % 4) * 0.015,
-        isPinned: false
+        yOffset: ((index % 3) - 1) * 22 + 15
       });
     });
     document.getElementById('infiniteText').value = '';
@@ -846,11 +892,9 @@ document.getElementById('addBtn').onclick = () => {
       img: pendingImage,
       imgDataUrl: pendingImage.toDataURL('image/webp', 0.85),
       color: selectedColor,
-      angle: Math.random() * Math.PI * 2,
+      angle: Math.random() * Math.PI * 2 - galaxyRot,
       radius: 190 + Math.random() * 150,
-      yOffset: (Math.random() - 0.5) * 35 + 15,
-      speed: 0.22,
-      isPinned: false
+      yOffset: (Math.random() - 0.5) * 35 + 15
     });
     pendingImage = null;
     document.getElementById('imgInput').value = '';
@@ -906,11 +950,7 @@ document.getElementById('publishBtn').onclick = async () => {
         color: item.color,
         angle: item.angle,
         radius: item.radius,
-        yOffset: item.yOffset,
-        speed: item.speed,
-        isPinned: item.isPinned || false,
-        pinX: item.pinX || 0,
-        pinY: item.pinY || 0
+        yOffset: item.yOffset
       }))
     };
 
@@ -1051,18 +1091,30 @@ function drawCornerGlowOnCanvas(rgb) {
 let lastTime = performance.now();
 let galaxyRot = 0;
 let heartRot = 0;
+let orbitSpeedMultiplier = 1.0;
 
 function animate(now) {
   const dt = Math.min((now - lastTime) * 0.001, 0.05);
   lastTime = now;
-  galaxyRot += dt * 0.22;
-  heartRot += dt * 0.75;
 
   camYaw += (targetYaw - camYaw) * 0.12;
   camPitch += (targetPitch - camPitch) * 0.12;
   camZoom += (targetZoom - camZoom) * 0.14;
   panX += (targetPanX - panX) * 0.14;
   panY += (targetPanY - panY) * 0.14;
+
+  // --- DETENER SUAVEMENTE LA GALAXIA, FOTOS Y TEXTO AL ACERCARSE PARA LEER O VER DE CERCA ---
+  let desiredSpeed = 1.0;
+  if (draggedItem || isHoldingItemToRead || camZoom >= 1.65) {
+    desiredSpeed = 0.0; // Se detiene por completo al acercarse o tocar
+  } else if (camZoom > 1.2) {
+    desiredSpeed = Math.max(0, 1 - (camZoom - 1.2) / 0.45); // Frenado progresivo al acercar
+  }
+  orbitSpeedMultiplier += (desiredSpeed - orbitSpeedMultiplier) * 0.12;
+
+  const baseSpin = 0.22 * orbitSpeedMultiplier;
+  galaxyRot += dt * baseSpin;
+  heartRot += dt * 0.75 * orbitSpeedMultiplier;
 
   const cosY = Math.cos(camYaw);
   const sinY = Math.sin(camYaw);
@@ -1100,7 +1152,7 @@ function animate(now) {
   for (let i = 0; i < GALAXY_COUNT; i++) {
     const idx = i * 5;
     const r = galaxy3D[idx];
-    const a = galaxy3D[idx + 1] + galaxyRot * (1.2 - r / 900);
+    const a = galaxy3D[idx + 1] + galaxyRot; // Gira sincronizado al mismo ritmo que fotos y texto
     const y0 = galaxy3D[idx + 2];
     const baseSize = galaxy3D[idx + 3];
     const cType = galaxy3D[idx + 4];
@@ -1120,7 +1172,7 @@ function animate(now) {
 
   const cosH = Math.cos(heartRot);
   const sinH = Math.sin(heartRot);
-  const pulse = 1 + Math.sin(now * 0.0035) * 0.04;
+  const pulse = 1 + Math.sin(now * 0.0035) * 0.04 * orbitSpeedMultiplier;
 
   for (let i = 0; i < HEART_COUNT; i++) {
     const idx = i * 4;
@@ -1139,27 +1191,19 @@ function animate(now) {
     ctx.drawImage(i % 2 === 0 ? spriteWhite : spriteCustom, proj.sx - half, proj.sy - half, sz, sz);
   }
 
+  // --- TEXTOS E IMÁGENES GIRAN EXACTAMENTE AL MISMO RITMO DE LA GALAXIA ---
   ctx.globalCompositeOperation = 'source-over';
   for (let i = 0; i < orbitItems.length; i++) {
     const item = orbitItems[i];
-    let sx, sy, sc;
+    const currentAngle = item.angle + galaxyRot;
+    const x3d = Math.cos(currentAngle) * item.radius;
+    const z3d = Math.sin(currentAngle) * item.radius;
+    const proj = project3D(x3d, item.yOffset, z3d, cosY, sinY, cosP, sinP, camDist);
+    if (!proj) continue;
 
-    if (item.isPinned) {
-      const relX = item.pinX - cx;
-      const relY = item.pinY - cy;
-      sx = cx + panX + relX * Math.pow(camZoom, 0.65);
-      sy = cy + panY + relY * Math.pow(camZoom, 0.65) + Math.sin(now * 0.0025 + i) * 5;
-      sc = Math.max(0.30, Math.min(5.0, camZoom));
-    } else {
-      item.angle += item.speed * dt;
-      const x3d = Math.cos(item.angle) * item.radius;
-      const z3d = Math.sin(item.angle) * item.radius;
-      const proj = project3D(x3d, item.yOffset, z3d, cosY, sinY, cosP, sinP, camDist);
-      if (!proj) continue;
-      sx = proj.sx;
-      sy = proj.sy;
-      sc = proj.scale;
-    }
+    const sx = proj.sx;
+    const sy = proj.sy;
+    const sc = proj.scale;
 
     item.lastScreenX = sx;
     item.lastScreenY = sy;
