@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Galaxia 360° HD + Estrella Fugaz Azul (60FPS)</title>
+<title>Galaxia 360° HD</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body {
@@ -244,7 +244,6 @@ const ctx = canvas.getContext('2d', { alpha: false });
 
 let w, h, cx, cy, fov;
 function resize() {
-  // Calidad HD (hasta 2x) optimizada por GPU
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   w = window.innerWidth;
   h = window.innerHeight;
@@ -258,7 +257,6 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-// --- GENERADOR DE SPRITES HD PRE-RENDERIZADOS (BRILLO REAL SIN LAG) ---
 function createGlowSprite(hexColor, size = 32) {
   const s = document.createElement('canvas');
   s.width = size;
@@ -284,8 +282,7 @@ function updateCustomSprite(color) {
   spriteCustom = createGlowSprite(color, 32);
 }
 
-// --- ESTRELLA FUGAZ AZUL (CADA 25 SEGUNDOS) ---
-let shootingStarTimer = 23.5; // Aparece a los 1.5s la primera vez y luego exactamente cada 25s
+let shootingStarTimer = 23.5;
 let shootingStar = null;
 
 function spawnBlueShootingStar() {
@@ -318,7 +315,7 @@ function updateAndDrawShootingStar(dt) {
   shootingStar.y += shootingStar.vy * dt;
 
   const progress = shootingStar.life / shootingStar.maxLife;
-  const alpha = Math.sin(progress * Math.PI); // Entrada y desvanecimiento suave
+  const alpha = Math.sin(progress * Math.PI);
   const tailLen = 190;
   const speedMag = Math.hypot(shootingStar.vx, shootingStar.vy);
   const dx = (shootingStar.vx / speedMag) * tailLen;
@@ -327,7 +324,6 @@ function updateAndDrawShootingStar(dt) {
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
 
-  // Cola luminosa azul eléctrico
   const grad = ctx.createLinearGradient(
     shootingStar.x, shootingStar.y,
     shootingStar.x - dx, shootingStar.y - dy
@@ -345,12 +341,10 @@ function updateAndDrawShootingStar(dt) {
   ctx.lineTo(shootingStar.x - dx, shootingStar.y - dy);
   ctx.stroke();
 
-  // Cabeza brillante de la estrella fugaz
   ctx.drawImage(spriteWhite, shootingStar.x - 16, shootingStar.y - 16, 32, 32);
   ctx.restore();
 }
 
-// --- CONTROLES DE CÁMARA 360° Y ZOOM ---
 let camYaw = 0;
 let camPitch = 0.45;
 let camZoom = 1.0;
@@ -430,7 +424,6 @@ function project3D(x, y, z, cosY, sinY, cosP, sinP, camDist) {
   return { sx: cx + x1 * scale, sy: cy + y2 * scale, scale };
 }
 
-// --- GEOMETRÍA HD DEL CORAZÓN Y GALAXIA ---
 const HEART_COUNT = 1500;
 const heart3D = new Float32Array(HEART_COUNT * 4);
 for (let i = 0; i < HEART_COUNT; i++) {
@@ -479,7 +472,6 @@ for (let i = 0; i < STAR_COUNT; i++) {
   bgStars[i * 4 + 3] = Math.random() * Math.PI * 2;
 }
 
-// --- CONTROLES DEL MENÚ ---
 let pendingImage = null;
 const orbitItems = [];
 
@@ -608,7 +600,6 @@ function hexToRgb(hex) {
   return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
 }
 
-// --- BUCLE DE RENDERIZADO HD A 60 FPS ---
 let lastTime = performance.now();
 let galaxyRot = 0;
 let heartRot = 0;
@@ -635,7 +626,6 @@ function animate(now) {
 
   const rgb = hexToRgb(selectedColor);
 
-  // Nebulosa central HD
   const nebula = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.min(w, h) * 0.45 * camZoom);
   nebula.addColorStop(0, `rgba(${rgb}, 0.26)`);
   nebula.addColorStop(0.45, 'rgba(99, 102, 241, 0.10)');
@@ -643,7 +633,6 @@ function animate(now) {
   ctx.fillStyle = nebula;
   ctx.fillRect(0, 0, w, h);
 
-  // Estrellas de fondo con parpadeo suave
   for (let i = 0; i < STAR_COUNT; i++) {
     const idx = i * 4;
     const proj = project3D(bgStars[idx], bgStars[idx + 1], bgStars[idx + 2], cosY, sinY, cosP, sinP, 1100);
@@ -653,19 +642,17 @@ function animate(now) {
     ctx.fillRect(proj.sx, proj.sy, 1.6, 1.6);
   }
 
-  // Estrella fugaz azul cada 25 segundos
   updateAndDrawShootingStar(dt);
 
   ctx.globalCompositeOperation = 'lighter';
 
-  // 1. Disco galáctico HD con sprites luminosos
   for (let i = 0; i < GALAXY_COUNT; i++) {
     const idx = i * 5;
     const r = galaxy3D[idx];
     const a = galaxy3D[idx + 1] + galaxyRot * (1.2 - r / 900);
     const y0 = galaxy3D[idx + 2];
     const baseSize = galaxy3D[idx + 3];
-    const cType = galaxy3D[idx + 4];
+    const alphaBase = galaxy3D[idx + 4];
 
     const x3d = Math.cos(a) * r;
     const z3d = Math.sin(a) * r;
@@ -676,11 +663,10 @@ function animate(now) {
 
     const sz = Math.max(2.2, baseSize * proj.scale);
     const half = sz * 0.5;
-    const sprite = cType === 0 ? spriteWhite : (cType === 1 ? spriteCustom : spriteViolet);
+    const sprite = alphaBase === 0 ? spriteWhite : (alphaBase === 1 ? spriteCustom : spriteViolet);
     ctx.drawImage(sprite, proj.sx - half, proj.sy - half, sz, sz);
   }
 
-  // 2. Corazón 3D volumétrico HD
   const cosH = Math.cos(heartRot);
   const sinH = Math.sin(heartRot);
   const pulse = 1 + Math.sin(now * 0.0035) * 0.04;
@@ -702,7 +688,6 @@ function animate(now) {
     ctx.drawImage(i % 2 === 0 ? spriteWhite : spriteCustom, proj.sx - half, proj.sy - half, sz, sz);
   }
 
-  // 3. Textos infinitos e imágenes orbitando en 360°
   ctx.globalCompositeOperation = 'source-over';
   for (let i = 0; i < orbitItems.length; i++) {
     const item = orbitItems[i];
