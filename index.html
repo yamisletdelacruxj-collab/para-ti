@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Galaxia 360° HD</title>
+<title>Galaxia 360° HD + Mover Libre</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body {
@@ -14,18 +14,6 @@
     color: #fff;
     user-select: none;
     touch-action: none;
-  }
-
-  .corner-glow {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 1;
-    background:
-      radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.20), transparent 48%),
-      radial-gradient(circle at 100% 0%, rgba(168, 85, 247, 0.16), transparent 48%),
-      radial-gradient(circle at 0% 100%, rgba(236, 72, 153, 0.15), transparent 48%),
-      radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.20), transparent 48%);
   }
 
   canvas {
@@ -53,6 +41,30 @@
     border-radius: 999px;
     cursor: pointer;
     box-shadow: 0 4px 20px rgba(56, 189, 248, 0.45);
+  }
+
+  .stop-rec-btn {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 25;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #fff;
+    font-weight: 700;
+    font-size: 14px;
+    border: 2px solid rgba(255,255,255,0.4);
+    padding: 10px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(239, 68, 68, 0.65);
+    display: none;
+    align-items: center;
+    gap: 8px;
+    animation: pulseRec 1.2s infinite;
+  }
+  @keyframes pulseRec {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
   }
 
   .panel {
@@ -190,16 +202,16 @@
 </head>
 <body>
 
-<div class="corner-glow"></div>
 <canvas id="galaxy"></canvas>
 
+<button class="stop-rec-btn" id="stopRecBtn">⏹️ Detener y Descargar Video (<span id="recTimer">0s</span>)</button>
 <button class="toggle-btn" id="toggleMenu">✨ Agregar / Eliminar</button>
 
 <div class="panel" id="editorPanel">
   <div class="panel-title">🩵 Editar Galaxia HD 360°</div>
 
   <div class="box">
-    <textarea id="infiniteText" placeholder="1. Escribe tu frase infinita aquí... (sin límite)"></textarea>
+    <textarea id="infiniteText" placeholder="1. Escribe tu frase infinita aquí... (puedes arrastrarla a donde quieras)"></textarea>
   </div>
 
   <div class="box">
@@ -216,7 +228,7 @@
   </div>
 
   <label class="file-btn">
-    📁 2. Elegir imagen (Descargas / Archivos)
+    📁 2. Elegir imagen (se unirá con tu texto si escribiste algo)
     <input type="file" id="imgInput" accept="image/*" hidden>
   </label>
 
@@ -232,11 +244,11 @@
     <input type="file" id="musicInput" accept="audio/*" hidden>
   </label>
 
-  <button class="action-btn btn-tiktok" id="exportBtn">💾 Descargar Listo para TikTok</button>
+  <button class="action-btn btn-tiktok" id="exportBtn">🎥 Grabar Video Listo para TikTok</button>
   <button class="action-btn btn-clear" id="clearBtn">🗑️ Limpiar textos e imágenes</button>
 </div>
 
-<audio id="bgAudio" loop></audio>
+<audio id="bgAudio" loop crossorigin="anonymous"></audio>
 
 <script>
 const canvas = document.getElementById('galaxy');
@@ -282,6 +294,7 @@ function updateCustomSprite(color) {
   spriteCustom = createGlowSprite(color, 32);
 }
 
+// --- ESTRELLA FUGAZ AZUL CADA 25 SEGUNDOS ---
 let shootingStarTimer = 23.5;
 let shootingStar = null;
 
@@ -345,6 +358,31 @@ function updateAndDrawShootingStar(dt) {
   ctx.restore();
 }
 
+// --- SISTEMA DE ELEMENTOS ARRASTRABLES (FOTO + TEXTO JUNTOS O SEPARADOS) ---
+const orbitItems = [];
+let draggedItem = null;
+let dragOffsetX = 0;
+let dragOffsetY = 0;
+
+function findItemAt(px, py) {
+  for (let i = orbitItems.length - 1; i >= 0; i--) {
+    const item = orbitItems[i];
+    if (item.lastScreenX === undefined) continue;
+    const hitW = item.hitW || 80;
+    const hitH = item.hitH || 45;
+    if (
+      px >= item.lastScreenX - hitW &&
+      px <= item.lastScreenX + hitW &&
+      py >= item.lastScreenY - hitH &&
+      py <= item.lastScreenY + hitH
+    ) {
+      return item;
+    }
+  }
+  return null;
+}
+
+// --- CONTROLES 360°, ZOOM Y ARRASTRE DE ELEMENTOS ---
 let camYaw = 0;
 let camPitch = 0.45;
 let camZoom = 1.0;
@@ -352,24 +390,46 @@ let targetYaw = 0;
 let targetPitch = 0.45;
 let targetZoom = 1.0;
 
-let isDragging = false;
+let isDraggingCam = false;
 let lastX = 0, lastY = 0;
 let initialPinchDist = null;
 let initialZoom = 1.0;
 
 canvas.addEventListener('mousedown', (e) => {
-  isDragging = true;
+  const hit = findItemAt(e.clientX, e.clientY);
+  if (hit) {
+    draggedItem = hit;
+    hit.isPinned = true; // Lo fija en pantalla para moverlo libremente a donde sea
+    if (hit.pinX === undefined) {
+      hit.pinX = hit.lastScreenX;
+      hit.pinY = hit.lastScreenY;
+    }
+    dragOffsetX = e.clientX - hit.pinX;
+    dragOffsetY = e.clientY - hit.pinY;
+    return;
+  }
+  isDraggingCam = true;
   lastX = e.clientX;
   lastY = e.clientY;
 });
+
 window.addEventListener('mousemove', (e) => {
-  if (!isDragging) return;
+  if (draggedItem) {
+    draggedItem.pinX = e.clientX - dragOffsetX;
+    draggedItem.pinY = e.clientY - dragOffsetY;
+    return;
+  }
+  if (!isDraggingCam) return;
   targetYaw += (e.clientX - lastX) * 0.007;
   targetPitch += (e.clientY - lastY) * 0.007;
   lastX = e.clientX;
   lastY = e.clientY;
 });
-window.addEventListener('mouseup', () => { isDragging = false; });
+
+window.addEventListener('mouseup', () => {
+  draggedItem = null;
+  isDraggingCam = false;
+});
 
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
@@ -379,11 +439,26 @@ canvas.addEventListener('wheel', (e) => {
 
 canvas.addEventListener('touchstart', (e) => {
   if (e.touches.length === 1) {
-    isDragging = true;
-    lastX = e.touches[0].clientX;
-    lastY = e.touches[0].clientY;
+    const tx = e.touches[0].clientX;
+    const ty = e.touches[0].clientY;
+    const hit = findItemAt(tx, ty);
+    if (hit) {
+      draggedItem = hit;
+      hit.isPinned = true;
+      if (hit.pinX === undefined) {
+        hit.pinX = hit.lastScreenX;
+        hit.pinY = hit.lastScreenY;
+      }
+      dragOffsetX = tx - hit.pinX;
+      dragOffsetY = ty - hit.pinY;
+      return;
+    }
+    isDraggingCam = true;
+    lastX = tx;
+    lastY = ty;
   } else if (e.touches.length === 2) {
-    isDragging = false;
+    draggedItem = null;
+    isDraggingCam = false;
     initialPinchDist = Math.hypot(
       e.touches[0].clientX - e.touches[1].clientX,
       e.touches[0].clientY - e.touches[1].clientY
@@ -394,11 +469,20 @@ canvas.addEventListener('touchstart', (e) => {
 
 canvas.addEventListener('touchmove', (e) => {
   e.preventDefault();
-  if (e.touches.length === 1 && isDragging) {
-    targetYaw += (e.touches[0].clientX - lastX) * 0.008;
-    targetPitch += (e.touches[0].clientY - lastY) * 0.008;
-    lastX = e.touches[0].clientX;
-    lastY = e.touches[0].clientY;
+  if (e.touches.length === 1) {
+    const tx = e.touches[0].clientX;
+    const ty = e.touches[0].clientY;
+    if (draggedItem) {
+      draggedItem.pinX = tx - dragOffsetX;
+      draggedItem.pinY = ty - dragOffsetY;
+      return;
+    }
+    if (isDraggingCam) {
+      targetYaw += (tx - lastX) * 0.008;
+      targetPitch += (ty - lastY) * 0.008;
+      lastX = tx;
+      lastY = ty;
+    }
   } else if (e.touches.length === 2 && initialPinchDist) {
     const dist = Math.hypot(
       e.touches[0].clientX - e.touches[1].clientX,
@@ -409,7 +493,8 @@ canvas.addEventListener('touchmove', (e) => {
 }, { passive: false });
 
 canvas.addEventListener('touchend', () => {
-  isDragging = false;
+  draggedItem = null;
+  isDraggingCam = false;
   initialPinchDist = null;
 });
 
@@ -473,10 +558,10 @@ for (let i = 0; i < STAR_COUNT; i++) {
 }
 
 let pendingImage = null;
-const orbitItems = [];
 
 const panel = document.getElementById('editorPanel');
-document.getElementById('toggleMenu').onclick = () => panel.classList.toggle('hidden');
+const toggleBtn = document.getElementById('toggleMenu');
+toggleBtn.onclick = () => panel.classList.toggle('hidden');
 
 document.querySelectorAll('.color-dot').forEach(dot => {
   dot.onclick = () => {
@@ -500,7 +585,7 @@ document.getElementById('imgInput').onchange = (e) => {
     const img = new Image();
     img.onload = () => {
       pendingImage = processImage(img, document.getElementById('removeBgCheck').checked);
-      alert('✅ Imagen lista. Pulsa "+ Poner en la galaxia"');
+      alert('✅ Imagen lista. Si escribiste texto, saldrán juntos al pulsar "+ Poner en la galaxia"');
     };
     img.src = ev.target.result;
   };
@@ -509,7 +594,7 @@ document.getElementById('imgInput').onchange = (e) => {
 
 function processImage(img, removeBg) {
   const off = document.createElement('canvas');
-  const maxDim = 160;
+  const maxDim = 175;
   const ratio = Math.min(maxDim / img.width, maxDim / img.height, 1);
   off.width = Math.round(img.width * ratio);
   off.height = Math.round(img.height * ratio);
@@ -529,23 +614,48 @@ function processImage(img, removeBg) {
   return off;
 }
 
+// Divide textos largos en líneas limpias para mostrarlos juntos con la foto
+function splitLines(text, maxLen = 28) {
+  const words = text.split(/\s+/);
+  const lines = [];
+  let current = '';
+  for (const word of words) {
+    if ((current + ' ' + word).trim().length > maxLen) {
+      if (current) lines.push(current.trim());
+      current = word;
+    } else {
+      current += ' ' + word;
+    }
+  }
+  if (current.trim()) lines.push(current.trim());
+  return lines;
+}
+
 document.getElementById('addBtn').onclick = () => {
   const rawText = document.getElementById('infiniteText').value.trim();
 
-  if (rawText.length > 0) {
-    const words = rawText.split(/\s+/);
-    let chunk = '';
-    const chunks = [];
-    for (const word of words) {
-      if ((chunk + ' ' + word).length > 26) {
-        chunks.push(chunk.trim());
-        chunk = word;
-      } else {
-        chunk += ' ' + word;
-      }
-    }
-    if (chunk.trim()) chunks.push(chunk.trim());
+  // CASO 1: Imagen + Texto juntos en un mismo bloque móvil
+  if (pendingImage && rawText.length > 0) {
+    orbitItems.push({
+      type: 'combo',
+      img: pendingImage,
+      lines: splitLines(rawText, 30),
+      color: selectedColor,
+      angle: Math.random() * Math.PI * 2,
+      radius: 170 + Math.random() * 110,
+      yOffset: 10,
+      speed: 0.22,
+      isPinned: false
+    });
+    pendingImage = null;
+    document.getElementById('imgInput').value = '';
+    document.getElementById('infiniteText').value = '';
+    return;
+  }
 
+  // CASO 2: Solo Texto (sin límite de longitud, arrastrable)
+  if (rawText.length > 0) {
+    const chunks = splitLines(rawText, 28);
     chunks.forEach((textPart, index) => {
       orbitItems.push({
         type: 'text',
@@ -554,45 +664,120 @@ document.getElementById('addBtn').onclick = () => {
         angle: (index * 0.85),
         radius: 175 + (index % 5) * 65,
         yOffset: ((index % 3) - 1) * 22 + 15,
-        speed: 0.25 - (index % 4) * 0.015
+        speed: 0.25 - (index % 4) * 0.015,
+        isPinned: false
       });
     });
     document.getElementById('infiniteText').value = '';
   }
 
+  // CASO 3: Solo Imagen (arrastrable a donde sea)
   if (pendingImage) {
     orbitItems.push({
       type: 'image',
       img: pendingImage,
       color: selectedColor,
       angle: Math.random() * Math.PI * 2,
-      radius: 190 + Math.random() * 170,
+      radius: 190 + Math.random() * 150,
       yOffset: (Math.random() - 0.5) * 35 + 15,
-      speed: 0.22
+      speed: 0.22,
+      isPinned: false
     });
     pendingImage = null;
     document.getElementById('imgInput').value = '';
   }
 };
 
+// --- MÚSICA Y GRABADOR DE VIDEO ---
+const bgAudio = document.getElementById('bgAudio');
+let audioCtx = null;
+let audioDest = null;
+let audioSourceConnected = false;
+
 document.getElementById('musicInput').onchange = (e) => {
   const file = e.target.files[0];
   if (!file) return;
-  const audio = document.getElementById('bgAudio');
-  audio.src = URL.createObjectURL(file);
-  audio.play();
+  bgAudio.src = URL.createObjectURL(file);
+  bgAudio.play();
 };
 
 document.getElementById('clearBtn').onclick = () => { orbitItems.length = 0; };
 
+let mediaRecorder = null;
+let recordedChunks = [];
+let recInterval = null;
+let recSeconds = 0;
+const stopRecBtn = document.getElementById('stopRecBtn');
+const recTimerSpan = document.getElementById('recTimer');
+
 document.getElementById('exportBtn').onclick = () => {
-  panel.classList.add('hidden');
-  setTimeout(() => {
-    const link = document.createElement('a');
-    link.download = 'galaxia-corazon-hd.png';
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-  }, 250);
+  try {
+    const canvasStream = canvas.captureStream(60);
+    const tracks = [...canvasStream.getVideoTracks()];
+
+    if (bgAudio.src) {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        audioDest = audioCtx.createMediaStreamDestination();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!audioSourceConnected) {
+        const srcNode = audioCtx.createMediaElementSource(bgAudio);
+        srcNode.connect(audioDest);
+        srcNode.connect(audioCtx.destination);
+        audioSourceConnected = true;
+      }
+      if (bgAudio.paused) bgAudio.play();
+      tracks.push(...audioDest.stream.getAudioTracks());
+    }
+
+    const combinedStream = new MediaStream(tracks);
+    const mimeType = MediaRecorder.isTypeSupported('video/mp4')
+      ? 'video/mp4'
+      : (MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm');
+
+    recordedChunks = [];
+    mediaRecorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 8000000 });
+
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+    };
+
+    mediaRecorder.onstop = () => {
+      const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+      const blob = new Blob(recordedChunks, { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `galaxia-corazon-tiktok.${ext}`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    };
+
+    panel.classList.add('hidden');
+    toggleBtn.style.display = 'none';
+    stopRecBtn.style.display = 'flex';
+    recSeconds = 0;
+    recTimerSpan.textContent = '0s';
+
+    mediaRecorder.start(200);
+    recInterval = setInterval(() => {
+      recSeconds++;
+      recTimerSpan.textContent = `${recSeconds}s`;
+    }, 1000);
+
+  } catch (err) {
+    alert('Tu navegador no permite grabar directo desde la web. Oculta el menú con "✨ Agregar / Eliminar" y usa el grabador de pantalla de tu dispositivo.');
+  }
+};
+
+stopRecBtn.onclick = () => {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.stop();
+  }
+  clearInterval(recInterval);
+  stopRecBtn.style.display = 'none';
+  toggleBtn.style.display = 'block';
 };
 
 function hexToRgb(hex) {
@@ -600,6 +785,35 @@ function hexToRgb(hex) {
   return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
 }
 
+function drawCornerGlowOnCanvas(rgb) {
+  const rMax = Math.max(w, h) * 0.52;
+
+  const g1 = ctx.createRadialGradient(0, 0, 0, 0, 0, rMax);
+  g1.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+  g1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = g1;
+  ctx.fillRect(0, 0, w, h);
+
+  const g2 = ctx.createRadialGradient(w, 0, 0, w, 0, rMax);
+  g2.addColorStop(0, 'rgba(168, 85, 247, 0.18)');
+  g2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = g2;
+  ctx.fillRect(0, 0, w, h);
+
+  const g3 = ctx.createRadialGradient(0, h, 0, 0, h, rMax);
+  g3.addColorStop(0, 'rgba(236, 72, 153, 0.16)');
+  g3.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = g3;
+  ctx.fillRect(0, 0, w, h);
+
+  const g4 = ctx.createRadialGradient(w, h, 0, w, h, rMax);
+  g4.addColorStop(0, `rgba(${rgb}, 0.22)`);
+  g4.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = g4;
+  ctx.fillRect(0, 0, w, h);
+}
+
+// --- BUCLE DE RENDERIZADO HD A 60 FPS ---
 let lastTime = performance.now();
 let galaxyRot = 0;
 let heartRot = 0;
@@ -625,6 +839,7 @@ function animate(now) {
   ctx.fillRect(0, 0, w, h);
 
   const rgb = hexToRgb(selectedColor);
+  drawCornerGlowOnCanvas(rgb);
 
   const nebula = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.min(w, h) * 0.45 * camZoom);
   nebula.addColorStop(0, `rgba(${rgb}, 0.26)`);
@@ -652,7 +867,7 @@ function animate(now) {
     const a = galaxy3D[idx + 1] + galaxyRot * (1.2 - r / 900);
     const y0 = galaxy3D[idx + 2];
     const baseSize = galaxy3D[idx + 3];
-    const alphaBase = galaxy3D[idx + 4];
+    const cType = galaxy3D[idx + 4];
 
     const x3d = Math.cos(a) * r;
     const z3d = Math.sin(a) * r;
@@ -663,7 +878,7 @@ function animate(now) {
 
     const sz = Math.max(2.2, baseSize * proj.scale);
     const half = sz * 0.5;
-    const sprite = alphaBase === 0 ? spriteWhite : (alphaBase === 1 ? spriteCustom : spriteViolet);
+    const sprite = cType === 0 ? spriteWhite : (cType === 1 ? spriteCustom : spriteViolet);
     ctx.drawImage(sprite, proj.sx - half, proj.sy - half, sz, sz);
   }
 
@@ -688,31 +903,66 @@ function animate(now) {
     ctx.drawImage(i % 2 === 0 ? spriteWhite : spriteCustom, proj.sx - half, proj.sy - half, sz, sz);
   }
 
+  // 3. Renderizar textos, imágenes o combos (Foto + Texto) orbitando o movidos libremente
   ctx.globalCompositeOperation = 'source-over';
   for (let i = 0; i < orbitItems.length; i++) {
     const item = orbitItems[i];
-    item.angle += item.speed * dt;
+    let sx, sy, sc;
 
-    const x3d = Math.cos(item.angle) * item.radius;
-    const z3d = Math.sin(item.angle) * item.radius;
-    const proj = project3D(x3d, item.yOffset, z3d, cosY, sinY, cosP, sinP, camDist);
-    if (!proj) continue;
+    if (item.isPinned) {
+      // Flotación suave en la posición exacta donde lo arrastraste
+      sx = item.pinX;
+      sy = item.pinY + Math.sin(now * 0.0025 + i) * 5;
+      sc = Math.max(0.75, Math.min(1.6, camZoom));
+    } else {
+      item.angle += item.speed * dt;
+      const x3d = Math.cos(item.angle) * item.radius;
+      const z3d = Math.sin(item.angle) * item.radius;
+      const proj = project3D(x3d, item.yOffset, z3d, cosY, sinY, cosP, sinP, camDist);
+      if (!proj) continue;
+      sx = proj.sx;
+      sy = proj.sy;
+      sc = proj.scale;
+    }
+
+    item.lastScreenX = sx;
+    item.lastScreenY = sy;
 
     ctx.save();
-    ctx.translate(proj.sx, proj.sy);
-    ctx.scale(proj.scale, proj.scale);
+    ctx.translate(sx, sy);
+    ctx.scale(sc, sc);
     ctx.shadowColor = item.color;
     ctx.shadowBlur = 14;
 
-    if (item.type === 'text') {
+    if (item.type === 'combo') {
+      const iw = item.img.width * 0.72;
+      const ih = item.img.height * 0.72;
+      ctx.drawImage(item.img, -iw / 2, -ih / 2 - 14, iw, ih);
+
+      ctx.font = 'bold 17px sans-serif';
+      ctx.fillStyle = item.color;
+      ctx.textAlign = 'center';
+      item.lines.forEach((line, idxLine) => {
+        ctx.fillText(line, 0, (ih / 2) + 10 + idxLine * 21);
+      });
+
+      item.hitW = Math.max(iw * 0.6, 110) * sc;
+      item.hitH = (ih * 0.6 + item.lines.length * 14) * sc;
+    } else if (item.type === 'text') {
       ctx.font = 'bold 18px sans-serif';
       ctx.fillStyle = item.color;
       ctx.textAlign = 'center';
       ctx.fillText(item.text, 0, 0);
+
+      item.hitW = Math.max(90, item.text.length * 5.5) * sc;
+      item.hitH = 26 * sc;
     } else if (item.type === 'image') {
-      const iw = item.img.width * 0.7;
-      const ih = item.img.height * 0.7;
+      const iw = item.img.width * 0.72;
+      const ih = item.img.height * 0.72;
       ctx.drawImage(item.img, -iw / 2, -ih / 2, iw, ih);
+
+      item.hitW = (iw * 0.6) * sc;
+      item.hitH = (ih * 0.6) * sc;
     }
     ctx.restore();
   }
