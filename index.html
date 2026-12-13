@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Galaxia 360° HD + Mover Libre</title>
+<title>Galaxia 360° HD + Mover Panel y Cierre Permanente</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body {
@@ -74,31 +74,42 @@
     width: min(350px, calc(100vw - 32px));
     max-height: calc(100vh - 84px);
     overflow-y: auto;
-    background: rgba(8, 15, 28, 0.88);
+    background: rgba(8, 15, 28, 0.90);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(148, 197, 255, 0.22);
+    border: 1px solid rgba(148, 197, 255, 0.25);
     border-radius: 20px;
-    padding: 18px;
+    padding: 16px 18px 18px;
     z-index: 15;
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    transition: opacity 0.25s, transform 0.25s;
+    gap: 11px;
+    transition: opacity 0.25s;
     touch-action: auto;
   }
   .panel.hidden {
     opacity: 0;
     pointer-events: none;
-    transform: translateY(-10px);
   }
 
-  .panel-title {
+  /* Barra superior del panel para moverlo libremente */
+  .panel-drag-handle {
     text-align: center;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 700;
     color: #e2e8f0;
+    padding: 6px 8px 10px;
+    border-bottom: 1px solid rgba(148, 197, 255, 0.14);
+    cursor: move;
+    touch-action: none;
+  }
+  .panel-drag-hint {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    color: #7dd3fc;
+    margin-top: 2px;
   }
 
   .box {
@@ -110,7 +121,7 @@
 
   textarea {
     width: 100%;
-    min-height: 74px;
+    min-height: 70px;
     background: transparent;
     border: none;
     color: #fff;
@@ -183,7 +194,7 @@
   .action-btn {
     width: 100%;
     border: none;
-    padding: 12px;
+    padding: 11px;
     border-radius: 12px;
     font-size: 14px;
     font-weight: 700;
@@ -197,7 +208,15 @@
   .btn-add { background: linear-gradient(90deg, #60a5fa, #93c5fd); color: #040914; }
   .btn-music { background: rgba(30, 27, 75, 0.85); border: 1px solid rgba(165, 180, 252, 0.35); color: #e0e7ff; }
   .btn-tiktok { background: linear-gradient(90deg, #10b981, #34d399); color: #03150e; }
-  .btn-clear { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; font-size: 12px; padding: 8px; }
+  .btn-clear { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; font-size: 12.5px; padding: 9px; }
+  .btn-perm-close {
+    background: linear-gradient(90deg, #991b1b, #dc2626);
+    border: 1px solid rgba(254, 202, 202, 0.4);
+    color: #fff;
+    font-size: 13px;
+    padding: 11px;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.4);
+  }
 </style>
 </head>
 <body>
@@ -208,7 +227,10 @@
 <button class="toggle-btn" id="toggleMenu">✨ Agregar / Eliminar</button>
 
 <div class="panel" id="editorPanel">
-  <div class="panel-title">🩵 Editar Galaxia HD 360°</div>
+  <div class="panel-drag-handle" id="panelHandle">
+    🩵 Editar Galaxia HD 360°
+    <span class="panel-drag-hint">✋ Mantén aquí para mover este menú</span>
+  </div>
 
   <div class="box">
     <textarea id="infiniteText" placeholder="1. Escribe tu frase infinita aquí... (puedes arrastrarla a donde quieras)"></textarea>
@@ -246,6 +268,7 @@
 
   <button class="action-btn btn-tiktok" id="exportBtn">🎥 Grabar Video Listo para TikTok</button>
   <button class="action-btn btn-clear" id="clearBtn">🗑️ Limpiar textos e imágenes</button>
+  <button class="action-btn btn-perm-close" id="permCloseBtn">🔒 Presionar para cerrar permanente</button>
 </div>
 
 <audio id="bgAudio" loop crossorigin="anonymous"></audio>
@@ -268,6 +291,53 @@ function resize() {
 }
 window.addEventListener('resize', resize);
 resize();
+
+// --- MECANISMO 1: MOVER EL PANEL DE EDICIÓN LIBREMENTE ---
+const panel = document.getElementById('editorPanel');
+const panelHandle = document.getElementById('panelHandle');
+let draggingPanel = false;
+let panelOffX = 0, panelOffY = 0;
+
+function startPanelDrag(clientX, clientY) {
+  draggingPanel = true;
+  const rect = panel.getBoundingClientRect();
+  panel.style.right = 'auto';
+  panel.style.left = rect.left + 'px';
+  panel.style.top = rect.top + 'px';
+  panelOffX = clientX - rect.left;
+  panelOffY = clientY - rect.top;
+}
+
+function movePanelDrag(clientX, clientY) {
+  if (!draggingPanel) return;
+  const maxX = window.innerWidth - panel.offsetWidth;
+  const maxY = window.innerHeight - 60;
+  const newX = Math.max(0, Math.min(maxX, clientX - panelOffX));
+  const newY = Math.max(0, Math.min(maxY, clientY - panelOffY));
+  panel.style.left = newX + 'px';
+  panel.style.top = newY + 'px';
+}
+
+panelHandle.addEventListener('mousedown', (e) => startPanelDrag(e.clientX, e.clientY));
+window.addEventListener('mousemove', (e) => movePanelDrag(e.clientX, e.clientY));
+window.addEventListener('mouseup', () => { draggingPanel = false; });
+
+panelHandle.addEventListener('touchstart', (e) => {
+  if (e.touches.length === 1) startPanelDrag(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: true });
+window.addEventListener('touchmove', (e) => {
+  if (draggingPanel && e.touches.length === 1) {
+    movePanelDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }
+}, { passive: true });
+window.addEventListener('touchend', () => { draggingPanel = false; });
+
+// --- MECANISMO 2: CERRAR PERMANENTE EL EDITOR ---
+const toggleBtn = document.getElementById('toggleMenu');
+document.getElementById('permCloseBtn').onclick = () => {
+  panel.remove();
+  toggleBtn.remove();
+};
 
 function createGlowSprite(hexColor, size = 32) {
   const s = document.createElement('canvas');
@@ -358,7 +428,7 @@ function updateAndDrawShootingStar(dt) {
   ctx.restore();
 }
 
-// --- SISTEMA DE ELEMENTOS ARRASTRABLES (FOTO + TEXTO JUNTOS O SEPARADOS) ---
+// --- SISTEMA DE ELEMENTOS ARRASTRABLES (FOTO + TEXTO) ---
 const orbitItems = [];
 let draggedItem = null;
 let dragOffsetX = 0;
@@ -368,8 +438,8 @@ function findItemAt(px, py) {
   for (let i = orbitItems.length - 1; i >= 0; i--) {
     const item = orbitItems[i];
     if (item.lastScreenX === undefined) continue;
-    const hitW = item.hitW || 80;
-    const hitH = item.hitH || 45;
+    const hitW = item.hitW || 85;
+    const hitH = item.hitH || 50;
     if (
       px >= item.lastScreenX - hitW &&
       px <= item.lastScreenX + hitW &&
@@ -382,7 +452,7 @@ function findItemAt(px, py) {
   return null;
 }
 
-// --- CONTROLES 360°, ZOOM Y ARRASTRE DE ELEMENTOS ---
+// --- CONTROLES 360°, ZOOM Y ARRASTRE ---
 let camYaw = 0;
 let camPitch = 0.45;
 let camZoom = 1.0;
@@ -399,7 +469,7 @@ canvas.addEventListener('mousedown', (e) => {
   const hit = findItemAt(e.clientX, e.clientY);
   if (hit) {
     draggedItem = hit;
-    hit.isPinned = true; // Lo fija en pantalla para moverlo libremente a donde sea
+    hit.isPinned = true;
     if (hit.pinX === undefined) {
       hit.pinX = hit.lastScreenX;
       hit.pinY = hit.lastScreenY;
@@ -559,8 +629,6 @@ for (let i = 0; i < STAR_COUNT; i++) {
 
 let pendingImage = null;
 
-const panel = document.getElementById('editorPanel');
-const toggleBtn = document.getElementById('toggleMenu');
 toggleBtn.onclick = () => panel.classList.toggle('hidden');
 
 document.querySelectorAll('.color-dot').forEach(dot => {
@@ -614,7 +682,6 @@ function processImage(img, removeBg) {
   return off;
 }
 
-// Divide textos largos en líneas limpias para mostrarlos juntos con la foto
 function splitLines(text, maxLen = 28) {
   const words = text.split(/\s+/);
   const lines = [];
@@ -634,7 +701,6 @@ function splitLines(text, maxLen = 28) {
 document.getElementById('addBtn').onclick = () => {
   const rawText = document.getElementById('infiniteText').value.trim();
 
-  // CASO 1: Imagen + Texto juntos en un mismo bloque móvil
   if (pendingImage && rawText.length > 0) {
     orbitItems.push({
       type: 'combo',
@@ -653,7 +719,6 @@ document.getElementById('addBtn').onclick = () => {
     return;
   }
 
-  // CASO 2: Solo Texto (sin límite de longitud, arrastrable)
   if (rawText.length > 0) {
     const chunks = splitLines(rawText, 28);
     chunks.forEach((textPart, index) => {
@@ -671,7 +736,6 @@ document.getElementById('addBtn').onclick = () => {
     document.getElementById('infiniteText').value = '';
   }
 
-  // CASO 3: Solo Imagen (arrastrable a donde sea)
   if (pendingImage) {
     orbitItems.push({
       type: 'image',
@@ -754,8 +818,8 @@ document.getElementById('exportBtn').onclick = () => {
       setTimeout(() => URL.revokeObjectURL(url), 5000);
     };
 
-    panel.classList.add('hidden');
-    toggleBtn.style.display = 'none';
+    if (document.body.contains(panel)) panel.classList.add('hidden');
+    if (document.body.contains(toggleBtn)) toggleBtn.style.display = 'none';
     stopRecBtn.style.display = 'flex';
     recSeconds = 0;
     recTimerSpan.textContent = '0s';
@@ -767,7 +831,7 @@ document.getElementById('exportBtn').onclick = () => {
     }, 1000);
 
   } catch (err) {
-    alert('Tu navegador no permite grabar directo desde la web. Oculta el menú con "✨ Agregar / Eliminar" y usa el grabador de pantalla de tu dispositivo.');
+    alert('Tu navegador no permite grabar directo desde la web. Cierra el menú y usa el grabador de pantalla de tu dispositivo.');
   }
 };
 
@@ -777,7 +841,7 @@ stopRecBtn.onclick = () => {
   }
   clearInterval(recInterval);
   stopRecBtn.style.display = 'none';
-  toggleBtn.style.display = 'block';
+  if (document.body.contains(toggleBtn)) toggleBtn.style.display = 'block';
 };
 
 function hexToRgb(hex) {
@@ -813,7 +877,6 @@ function drawCornerGlowOnCanvas(rgb) {
   ctx.fillRect(0, 0, w, h);
 }
 
-// --- BUCLE DE RENDERIZADO HD A 60 FPS ---
 let lastTime = performance.now();
 let galaxyRot = 0;
 let heartRot = 0;
@@ -903,14 +966,12 @@ function animate(now) {
     ctx.drawImage(i % 2 === 0 ? spriteWhite : spriteCustom, proj.sx - half, proj.sy - half, sz, sz);
   }
 
-  // 3. Renderizar textos, imágenes o combos (Foto + Texto) orbitando o movidos libremente
   ctx.globalCompositeOperation = 'source-over';
   for (let i = 0; i < orbitItems.length; i++) {
     const item = orbitItems[i];
     let sx, sy, sc;
 
     if (item.isPinned) {
-      // Flotación suave en la posición exacta donde lo arrastraste
       sx = item.pinX;
       sy = item.pinY + Math.sin(now * 0.0025 + i) * 5;
       sc = Math.max(0.75, Math.min(1.6, camZoom));
