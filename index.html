@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Galaxia 360° HD + Mover Panel y Cierre Permanente</title>
+<title>Para Ti ✨ Galaxia 360°</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body {
@@ -43,29 +43,32 @@
     box-shadow: 0 4px 20px rgba(56, 189, 248, 0.45);
   }
 
-  .stop-rec-btn {
+  /* Controles discretos de Zoom (+, -, centrar) en la esquina inferior derecha */
+  .zoom-controls {
     position: fixed;
-    top: 16px;
-    left: 16px;
-    z-index: 25;
-    background: linear-gradient(135deg, #ef4444, #dc2626);
-    color: #fff;
-    font-weight: 700;
-    font-size: 14px;
-    border: 2px solid rgba(255,255,255,0.4);
-    padding: 10px 18px;
-    border-radius: 999px;
-    cursor: pointer;
-    box-shadow: 0 4px 20px rgba(239, 68, 68, 0.65);
-    display: none;
-    align-items: center;
+    bottom: 18px;
+    right: 18px;
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
     gap: 8px;
-    animation: pulseRec 1.2s infinite;
   }
-  @keyframes pulseRec {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.04); }
+  .zoom-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(8, 15, 28, 0.72);
+    border: 1px solid rgba(148, 197, 255, 0.28);
+    color: #bae6fd;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
+  .zoom-btn:active { transform: scale(0.92); }
 
   .panel {
     position: fixed;
@@ -74,14 +77,14 @@
     width: min(350px, calc(100vw - 32px));
     max-height: calc(100vh - 84px);
     overflow-y: auto;
-    background: rgba(8, 15, 28, 0.90);
+    background: rgba(8, 15, 28, 0.92);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border: 1px solid rgba(148, 197, 255, 0.25);
     border-radius: 20px;
     padding: 16px 18px 18px;
     z-index: 15;
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.75);
     display: flex;
     flex-direction: column;
     gap: 11px;
@@ -93,7 +96,6 @@
     pointer-events: none;
   }
 
-  /* Barra superior del panel para moverlo libremente */
   .panel-drag-handle {
     text-align: center;
     font-size: 16px;
@@ -207,7 +209,11 @@
 
   .btn-add { background: linear-gradient(90deg, #60a5fa, #93c5fd); color: #040914; }
   .btn-music { background: rgba(30, 27, 75, 0.85); border: 1px solid rgba(165, 180, 252, 0.35); color: #e0e7ff; }
-  .btn-tiktok { background: linear-gradient(90deg, #10b981, #34d399); color: #03150e; }
+  .btn-publish {
+    background: linear-gradient(90deg, #10b981, #34d399);
+    color: #03150e;
+    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);
+  }
   .btn-clear { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; font-size: 12.5px; padding: 9px; }
   .btn-perm-close {
     background: linear-gradient(90deg, #991b1b, #dc2626);
@@ -215,15 +221,37 @@
     color: #fff;
     font-size: 13px;
     padding: 11px;
-    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.4);
+  }
+
+  .music-hint {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(8, 15, 28, 0.78);
+    border: 1px solid rgba(148, 197, 255, 0.25);
+    color: #bae6fd;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    z-index: 12;
+    pointer-events: none;
+    display: none;
+    white-space: nowrap;
   }
 </style>
 </head>
 <body>
 
 <canvas id="galaxy"></canvas>
+<div class="music-hint" id="musicHint">🎵 Toca la pantalla para escuchar la música</div>
 
-<button class="stop-rec-btn" id="stopRecBtn">⏹️ Detener y Descargar Video (<span id="recTimer">0s</span>)</button>
+<div class="zoom-controls">
+  <button class="zoom-btn" id="zoomInBtn" title="Acercar">+</button>
+  <button class="zoom-btn" id="zoomOutBtn" title="Alejar">−</button>
+  <button class="zoom-btn" id="resetCamBtn" title="Centrar vista">⟲</button>
+</div>
+
 <button class="toggle-btn" id="toggleMenu">✨ Agregar / Eliminar</button>
 
 <div class="panel" id="editorPanel">
@@ -266,14 +294,21 @@
     <input type="file" id="musicInput" accept="audio/*" hidden>
   </label>
 
-  <button class="action-btn btn-tiktok" id="exportBtn">🎥 Grabar Video Listo para TikTok</button>
+  <button class="action-btn btn-publish" id="publishBtn">🚀 Guardar y Crear Link para TikTok</button>
   <button class="action-btn btn-clear" id="clearBtn">🗑️ Limpiar textos e imágenes</button>
   <button class="action-btn btn-perm-close" id="permCloseBtn">🔒 Presionar para cerrar permanente</button>
 </div>
 
-<audio id="bgAudio" loop crossorigin="anonymous"></audio>
+<audio id="bgAudio" loop></audio>
+
+<script id="savedState" type="application/json">null</script>
 
 <script>
+const GITHUB_OWNER = 'yamisletdelacruxj-collab';
+const GITHUB_REPO  = 'para-ti';
+const GITHUB_FILE  = 'index.html';
+const PUBLIC_URL   = `https://${GITHUB_OWNER}.github.io/${GITHUB_REPO}/`;
+
 const canvas = document.getElementById('galaxy');
 const ctx = canvas.getContext('2d', { alpha: false });
 
@@ -292,13 +327,15 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-// --- MECANISMO 1: MOVER EL PANEL DE EDICIÓN LIBREMENTE ---
+// --- MOVER PANEL DE EDICIÓN ---
 const panel = document.getElementById('editorPanel');
 const panelHandle = document.getElementById('panelHandle');
+const toggleBtn = document.getElementById('toggleMenu');
 let draggingPanel = false;
 let panelOffX = 0, panelOffY = 0;
 
 function startPanelDrag(clientX, clientY) {
+  if (!panel) return;
   draggingPanel = true;
   const rect = panel.getBoundingClientRect();
   panel.style.right = 'auto';
@@ -309,35 +346,31 @@ function startPanelDrag(clientX, clientY) {
 }
 
 function movePanelDrag(clientX, clientY) {
-  if (!draggingPanel) return;
+  if (!draggingPanel || !panel) return;
   const maxX = window.innerWidth - panel.offsetWidth;
   const maxY = window.innerHeight - 60;
-  const newX = Math.max(0, Math.min(maxX, clientX - panelOffX));
-  const newY = Math.max(0, Math.min(maxY, clientY - panelOffY));
-  panel.style.left = newX + 'px';
-  panel.style.top = newY + 'px';
+  panel.style.left = Math.max(0, Math.min(maxX, clientX - panelOffX)) + 'px';
+  panel.style.top = Math.max(0, Math.min(maxY, clientY - panelOffY)) + 'px';
 }
 
-panelHandle.addEventListener('mousedown', (e) => startPanelDrag(e.clientX, e.clientY));
+if (panelHandle) {
+  panelHandle.addEventListener('mousedown', (e) => startPanelDrag(e.clientX, e.clientY));
+  panelHandle.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) startPanelDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+}
 window.addEventListener('mousemove', (e) => movePanelDrag(e.clientX, e.clientY));
 window.addEventListener('mouseup', () => { draggingPanel = false; });
-
-panelHandle.addEventListener('touchstart', (e) => {
-  if (e.touches.length === 1) startPanelDrag(e.touches[0].clientX, e.touches[0].clientY);
-}, { passive: true });
 window.addEventListener('touchmove', (e) => {
-  if (draggingPanel && e.touches.length === 1) {
-    movePanelDrag(e.touches[0].clientX, e.touches[0].clientY);
-  }
+  if (draggingPanel && e.touches.length === 1) movePanelDrag(e.touches[0].clientX, e.touches[0].clientY);
 }, { passive: true });
 window.addEventListener('touchend', () => { draggingPanel = false; });
 
-// --- MECANISMO 2: CERRAR PERMANENTE EL EDITOR ---
-const toggleBtn = document.getElementById('toggleMenu');
-document.getElementById('permCloseBtn').onclick = () => {
-  panel.remove();
-  toggleBtn.remove();
-};
+function hideMenuPermanently() {
+  if (panel) panel.remove();
+  if (toggleBtn) toggleBtn.remove();
+}
+document.getElementById('permCloseBtn').onclick = hideMenuPermanently;
 
 function createGlowSprite(hexColor, size = 32) {
   const s = document.createElement('canvas');
@@ -428,13 +461,15 @@ function updateAndDrawShootingStar(dt) {
   ctx.restore();
 }
 
-// --- SISTEMA DE ELEMENTOS ARRASTRABLES (FOTO + TEXTO) ---
+// --- ELEMENTOS ---
 const orbitItems = [];
 let draggedItem = null;
 let dragOffsetX = 0;
 let dragOffsetY = 0;
+let isViewerMode = false;
 
 function findItemAt(px, py) {
+  if (isViewerMode) return null;
   for (let i = orbitItems.length - 1; i >= 0; i--) {
     const item = orbitItems[i];
     if (item.lastScreenX === undefined) continue;
@@ -452,20 +487,68 @@ function findItemAt(px, py) {
   return null;
 }
 
-// --- CONTROLES 360°, ZOOM Y ARRASTRE ---
+// --- CONTROLES 360°, DESPLAZAMIENTO (PAN) Y ZOOM PROFUNDO (0.15x a 8.0x) ---
 let camYaw = 0;
 let camPitch = 0.45;
 let camZoom = 1.0;
+let panX = 0, panY = 0;
+
 let targetYaw = 0;
 let targetPitch = 0.45;
 let targetZoom = 1.0;
+let targetPanX = 0, targetPanY = 0;
 
 let isDraggingCam = false;
+let isPanningCam = false;
 let lastX = 0, lastY = 0;
 let initialPinchDist = null;
 let initialZoom = 1.0;
+let lastMidX = 0, lastMidY = 0;
+
+function applyZoom(factor) {
+  targetZoom = Math.max(0.15, Math.min(8.0, targetZoom * factor));
+}
+
+document.getElementById('zoomInBtn').onclick = () => applyZoom(1.35);
+document.getElementById('zoomOutBtn').onclick = () => applyZoom(0.74);
+document.getElementById('resetCamBtn').onclick = () => {
+  targetZoom = 1.0;
+  targetPanX = 0;
+  targetPanY = 0;
+  targetPitch = 0.45;
+};
+
+canvas.addEventListener('dblclick', () => {
+  if (targetZoom > 1.8) {
+    targetZoom = 1.0;
+    targetPanX = 0;
+    targetPanY = 0;
+  } else {
+    targetZoom = 3.0;
+  }
+});
+
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+const bgAudio = document.getElementById('bgAudio');
+const musicHint = document.getElementById('musicHint');
+
+function tryAutoPlayAudio() {
+  if (bgAudio.src && bgAudio.paused) {
+    bgAudio.play().then(() => {
+      musicHint.style.display = 'none';
+    }).catch(() => {});
+  }
+}
 
 canvas.addEventListener('mousedown', (e) => {
+  tryAutoPlayAudio();
+  if (e.button === 2 || e.shiftKey) {
+    isPanningCam = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    return;
+  }
   const hit = findItemAt(e.clientX, e.clientY);
   if (hit) {
     draggedItem = hit;
@@ -489,6 +572,13 @@ window.addEventListener('mousemove', (e) => {
     draggedItem.pinY = e.clientY - dragOffsetY;
     return;
   }
+  if (isPanningCam) {
+    targetPanX += (e.clientX - lastX);
+    targetPanY += (e.clientY - lastY);
+    lastX = e.clientX;
+    lastY = e.clientY;
+    return;
+  }
   if (!isDraggingCam) return;
   targetYaw += (e.clientX - lastX) * 0.007;
   targetPitch += (e.clientY - lastY) * 0.007;
@@ -499,15 +589,16 @@ window.addEventListener('mousemove', (e) => {
 window.addEventListener('mouseup', () => {
   draggedItem = null;
   isDraggingCam = false;
+  isPanningCam = false;
 });
 
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
-  targetZoom *= e.deltaY > 0 ? 0.92 : 1.08;
-  targetZoom = Math.max(0.35, Math.min(3.5, targetZoom));
+  applyZoom(e.deltaY > 0 ? 0.86 : 1.16);
 }, { passive: false });
 
 canvas.addEventListener('touchstart', (e) => {
+  tryAutoPlayAudio();
   if (e.touches.length === 1) {
     const tx = e.touches[0].clientX;
     const ty = e.touches[0].clientY;
@@ -534,6 +625,8 @@ canvas.addEventListener('touchstart', (e) => {
       e.touches[0].clientY - e.touches[1].clientY
     );
     initialZoom = targetZoom;
+    lastMidX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+    lastMidY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
   }
 }, { passive: false });
 
@@ -558,14 +651,23 @@ canvas.addEventListener('touchmove', (e) => {
       e.touches[0].clientX - e.touches[1].clientX,
       e.touches[0].clientY - e.touches[1].clientY
     );
-    targetZoom = Math.max(0.35, Math.min(3.5, initialZoom * (dist / initialPinchDist)));
+    targetZoom = Math.max(0.15, Math.min(8.0, initialZoom * (dist / initialPinchDist)));
+
+    const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+    const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+    targetPanX += (midX - lastMidX);
+    targetPanY += (midY - lastMidY);
+    lastMidX = midX;
+    lastMidY = midY;
   }
 }, { passive: false });
 
-canvas.addEventListener('touchend', () => {
-  draggedItem = null;
-  isDraggingCam = false;
-  initialPinchDist = null;
+canvas.addEventListener('touchend', (e) => {
+  if (e.touches.length < 2) initialPinchDist = null;
+  if (e.touches.length === 0) {
+    draggedItem = null;
+    isDraggingCam = false;
+  }
 });
 
 function project3D(x, y, z, cosY, sinY, cosP, sinP, camDist) {
@@ -574,9 +676,9 @@ function project3D(x, y, z, cosY, sinY, cosP, sinP, camDist) {
   const y2 = y * cosP - z1 * sinP;
   const z2 = y * sinP + z1 * cosP + camDist;
 
-  if (z2 <= 30) return null;
+  if (z2 <= 12) return null;
   const scale = (fov * camZoom) / z2;
-  return { sx: cx + x1 * scale, sy: cy + y2 * scale, scale };
+  return { sx: cx + panX + x1 * scale, sy: cy + panY + y2 * scale, scale };
 }
 
 const HEART_COUNT = 1500;
@@ -628,8 +730,9 @@ for (let i = 0; i < STAR_COUNT; i++) {
 }
 
 let pendingImage = null;
+let savedAudioDataUrl = null;
 
-toggleBtn.onclick = () => panel.classList.toggle('hidden');
+if (toggleBtn) toggleBtn.onclick = () => panel.classList.toggle('hidden');
 
 document.querySelectorAll('.color-dot').forEach(dot => {
   dot.onclick = () => {
@@ -662,7 +765,7 @@ document.getElementById('imgInput').onchange = (e) => {
 
 function processImage(img, removeBg) {
   const off = document.createElement('canvas');
-  const maxDim = 175;
+  const maxDim = 240;
   const ratio = Math.min(maxDim / img.width, maxDim / img.height, 1);
   off.width = Math.round(img.width * ratio);
   off.height = Math.round(img.height * ratio);
@@ -705,6 +808,7 @@ document.getElementById('addBtn').onclick = () => {
     orbitItems.push({
       type: 'combo',
       img: pendingImage,
+      imgDataUrl: pendingImage.toDataURL('image/webp', 0.85),
       lines: splitLines(rawText, 30),
       color: selectedColor,
       angle: Math.random() * Math.PI * 2,
@@ -740,6 +844,7 @@ document.getElementById('addBtn').onclick = () => {
     orbitItems.push({
       type: 'image',
       img: pendingImage,
+      imgDataUrl: pendingImage.toDataURL('image/webp', 0.85),
       color: selectedColor,
       angle: Math.random() * Math.PI * 2,
       radius: 190 + Math.random() * 150,
@@ -752,97 +857,163 @@ document.getElementById('addBtn').onclick = () => {
   }
 };
 
-// --- MÚSICA Y GRABADOR DE VIDEO ---
-const bgAudio = document.getElementById('bgAudio');
-let audioCtx = null;
-let audioDest = null;
-let audioSourceConnected = false;
-
 document.getElementById('musicInput').onchange = (e) => {
   const file = e.target.files[0];
   if (!file) return;
-  bgAudio.src = URL.createObjectURL(file);
-  bgAudio.play();
+  if (file.size > 6 * 1024 * 1024) {
+    alert('⚠️ El audio pesa más de 6 MB. Usa una canción en MP3 más ligera para que cargue rápido en el link.');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    savedAudioDataUrl = ev.target.result;
+    bgAudio.src = savedAudioDataUrl;
+    bgAudio.play();
+  };
+  reader.readAsDataURL(file);
 };
 
 document.getElementById('clearBtn').onclick = () => { orbitItems.length = 0; };
 
-let mediaRecorder = null;
-let recordedChunks = [];
-let recInterval = null;
-let recSeconds = 0;
-const stopRecBtn = document.getElementById('stopRecBtn');
-const recTimerSpan = document.getElementById('recTimer');
+// --- PUBLICAR DIRECTAMENTE EN TU LINK DE GITHUB SIN EL MENÚ ---
+document.getElementById('publishBtn').onclick = async () => {
+  let token = localStorage.getItem('gh_pat_galaxia');
+  if (!token) {
+    token = prompt(
+      '🔑 Pega tu Token de GitHub (ghp_...) para guardar tus fotos, frases y música en tu enlace público:\n\n' +
+      '(En GitHub: Perfil > Settings > Developer settings > Personal access tokens > Tokens (classic) > Generate new token, marca "repo" y pega aquí el código)'
+    );
+    if (!token) return;
+    token = token.trim();
+    localStorage.setItem('gh_pat_galaxia', token);
+  }
 
-document.getElementById('exportBtn').onclick = () => {
+  const btn = document.getElementById('publishBtn');
+  const oldText = btn.textContent;
+  btn.textContent = '⏳ Guardando y ocultando menú en tu link...';
+  btn.disabled = true;
+
   try {
-    const canvasStream = canvas.captureStream(60);
-    const tracks = [...canvasStream.getVideoTracks()];
+    const exportData = {
+      viewerOnly: true,
+      selectedColor,
+      audioDataUrl: savedAudioDataUrl,
+      items: orbitItems.map(item => ({
+        type: item.type,
+        text: item.text || null,
+        lines: item.lines || null,
+        imgDataUrl: item.imgDataUrl || null,
+        color: item.color,
+        angle: item.angle,
+        radius: item.radius,
+        yOffset: item.yOffset,
+        speed: item.speed,
+        isPinned: item.isPinned || false,
+        pinX: item.pinX || 0,
+        pinY: item.pinY || 0
+      }))
+    };
 
-    if (bgAudio.src) {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        audioDest = audioCtx.createMediaStreamDestination();
-      }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      if (!audioSourceConnected) {
-        const srcNode = audioCtx.createMediaElementSource(bgAudio);
-        srcNode.connect(audioDest);
-        srcNode.connect(audioCtx.destination);
-        audioSourceConnected = true;
-      }
-      if (bgAudio.paused) bgAudio.play();
-      tracks.push(...audioDest.stream.getAudioTracks());
+    const docClone = document.documentElement.cloneNode(true);
+    const clonePanel = docClone.querySelector('#editorPanel');
+    const cloneToggle = docClone.querySelector('#toggleMenu');
+    if (clonePanel) clonePanel.remove();
+    if (cloneToggle) cloneToggle.remove();
+
+    const stateScript = docClone.querySelector('#savedState');
+    if (stateScript) stateScript.textContent = JSON.stringify(exportData);
+
+    const finalHtml = '<!DOCTYPE html>\n' + docClone.outerHTML;
+    const base64Content = btoa(unescape(encodeURIComponent(finalHtml)));
+
+    const apiUrl = `https://github.com{GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_FILE}`;
+    const getRes = await fetch(apiUrl, {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+    });
+
+    if (!getRes.ok) {
+      localStorage.removeItem('gh_pat_galaxia');
+      throw new Error('Token inválido o sin permiso "repo". Vuelve a intentarlo.');
     }
 
-    const combinedStream = new MediaStream(tracks);
-    const mimeType = MediaRecorder.isTypeSupported('video/mp4')
-      ? 'video/mp4'
-      : (MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm');
+    const fileData = await getRes.json();
 
-    recordedChunks = [];
-    mediaRecorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 8000000 });
+    const putRes = await fetch(apiUrl, {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        message: 'Publicar galaxia sin menu para TikTok',
+        content: base64Content,
+        sha: fileData.sha
+      })
+    });
 
-    mediaRecorder.ondataavailable = (e) => {
-      if (e.data && e.data.size > 0) recordedChunks.push(e.data);
-    };
+    if (!putRes.ok) throw new Error('No se pudo actualizar el archivo en GitHub.');
 
-    mediaRecorder.onstop = () => {
-      const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
-      const blob = new Blob(recordedChunks, { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `galaxia-corazon-tiktok.${ext}`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-    };
+    hideMenuPermanently();
 
-    if (document.body.contains(panel)) panel.classList.add('hidden');
-    if (document.body.contains(toggleBtn)) toggleBtn.style.display = 'none';
-    stopRecBtn.style.display = 'flex';
-    recSeconds = 0;
-    recTimerSpan.textContent = '0s';
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(PUBLIC_URL).catch(() => {});
+    }
 
-    mediaRecorder.start(200);
-    recInterval = setInterval(() => {
-      recSeconds++;
-      recTimerSpan.textContent = `${recSeconds}s`;
-    }, 1000);
-
+    alert(
+      '✅ ¡LISTO! El menú desapareció y todo quedó guardado en tu enlace:\n\n' +
+      PUBLIC_URL + '\n\n' +
+      'Espera 30 segundos y mándaselo por TikTok: abrirá sin menú para que explore en 360° y acerque/aleje todo al detalle.'
+    );
   } catch (err) {
-    alert('Tu navegador no permite grabar directo desde la web. Cierra el menú y usa el grabador de pantalla de tu dispositivo.');
+    alert('❌ Error: ' + err.message);
+  } finally {
+    if (btn) {
+      btn.textContent = oldText;
+      btn.disabled = false;
+    }
   }
 };
 
-stopRecBtn.onclick = () => {
-  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-    mediaRecorder.stop();
-  }
-  clearInterval(recInterval);
-  stopRecBtn.style.display = 'none';
-  if (document.body.contains(toggleBtn)) toggleBtn.style.display = 'block';
-};
+// --- CARGAR AUTOMÁTICAMENTE TODO LO GUARDADO ---
+(function restoreSavedProject() {
+  try {
+    const forceEdit = new URLSearchParams(window.location.search).get('editar') === '1';
+    const raw = document.getElementById('savedState').textContent;
+    if (!raw || raw === 'null') return;
+    const data = JSON.parse(raw);
+
+    if (data.viewerOnly && !forceEdit) {
+      isViewerMode = true;
+      hideMenuPermanently();
+    }
+
+    if (data.selectedColor) updateCustomSprite(data.selectedColor);
+
+    if (data.audioDataUrl) {
+      savedAudioDataUrl = data.audioDataUrl;
+      bgAudio.src = savedAudioDataUrl;
+      bgAudio.play().catch(() => {
+        musicHint.style.display = 'block';
+      });
+    }
+
+    if (Array.isArray(data.items)) {
+      data.items.forEach(saved => {
+        if (saved.imgDataUrl) {
+          const img = new Image();
+          img.onload = () => {
+            saved.img = img;
+            orbitItems.push(saved);
+          };
+          img.src = saved.imgDataUrl;
+        } else {
+          orbitItems.push(saved);
+        }
+      });
+    }
+  } catch (e) {}
+})();
 
 function hexToRgb(hex) {
   const num = parseInt(hex.slice(1), 16);
@@ -889,7 +1060,9 @@ function animate(now) {
 
   camYaw += (targetYaw - camYaw) * 0.12;
   camPitch += (targetPitch - camPitch) * 0.12;
-  camZoom += (targetZoom - camZoom) * 0.12;
+  camZoom += (targetZoom - camZoom) * 0.14;
+  panX += (targetPanX - panX) * 0.14;
+  panY += (targetPanY - panY) * 0.14;
 
   const cosY = Math.cos(camYaw);
   const sinY = Math.sin(camYaw);
@@ -904,7 +1077,7 @@ function animate(now) {
   const rgb = hexToRgb(selectedColor);
   drawCornerGlowOnCanvas(rgb);
 
-  const nebula = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.min(w, h) * 0.45 * camZoom);
+  const nebula = ctx.createRadialGradient(cx + panX, cy + panY, 8, cx + panX, cy + panY, Math.min(w, h) * 0.45 * camZoom);
   nebula.addColorStop(0, `rgba(${rgb}, 0.26)`);
   nebula.addColorStop(0.45, 'rgba(99, 102, 241, 0.10)');
   nebula.addColorStop(1, 'rgba(2, 4, 10, 0)');
@@ -937,9 +1110,9 @@ function animate(now) {
 
     const proj = project3D(x3d, y0, z3d, cosY, sinY, cosP, sinP, camDist);
     if (!proj) continue;
-    if (proj.sx < -15 || proj.sx > w + 15 || proj.sy < -15 || proj.sy > h + 15) continue;
+    if (proj.sx < -25 || proj.sx > w + 25 || proj.sy < -25 || proj.sy > h + 25) continue;
 
-    const sz = Math.max(2.2, baseSize * proj.scale);
+    const sz = Math.max(2.0, baseSize * proj.scale);
     const half = sz * 0.5;
     const sprite = cType === 0 ? spriteWhite : (cType === 1 ? spriteCustom : spriteViolet);
     ctx.drawImage(sprite, proj.sx - half, proj.sy - half, sz, sz);
@@ -961,7 +1134,7 @@ function animate(now) {
     const proj = project3D(x3d, hy0, z3d, cosY, sinY, cosP, sinP, camDist);
     if (!proj) continue;
 
-    const sz = Math.max(3.0, heart3D[idx + 3] * proj.scale);
+    const sz = Math.max(2.8, heart3D[idx + 3] * proj.scale);
     const half = sz * 0.5;
     ctx.drawImage(i % 2 === 0 ? spriteWhite : spriteCustom, proj.sx - half, proj.sy - half, sz, sz);
   }
@@ -972,9 +1145,11 @@ function animate(now) {
     let sx, sy, sc;
 
     if (item.isPinned) {
-      sx = item.pinX;
-      sy = item.pinY + Math.sin(now * 0.0025 + i) * 5;
-      sc = Math.max(0.75, Math.min(1.6, camZoom));
+      const relX = item.pinX - cx;
+      const relY = item.pinY - cy;
+      sx = cx + panX + relX * Math.pow(camZoom, 0.65);
+      sy = cy + panY + relY * Math.pow(camZoom, 0.65) + Math.sin(now * 0.0025 + i) * 5;
+      sc = Math.max(0.30, Math.min(5.0, camZoom));
     } else {
       item.angle += item.speed * dt;
       const x3d = Math.cos(item.angle) * item.radius;
@@ -996,8 +1171,8 @@ function animate(now) {
     ctx.shadowBlur = 14;
 
     if (item.type === 'combo') {
-      const iw = item.img.width * 0.72;
-      const ih = item.img.height * 0.72;
+      const iw = item.img.width * 0.65;
+      const ih = item.img.height * 0.65;
       ctx.drawImage(item.img, -iw / 2, -ih / 2 - 14, iw, ih);
 
       ctx.font = 'bold 17px sans-serif';
@@ -1018,8 +1193,8 @@ function animate(now) {
       item.hitW = Math.max(90, item.text.length * 5.5) * sc;
       item.hitH = 26 * sc;
     } else if (item.type === 'image') {
-      const iw = item.img.width * 0.72;
-      const ih = item.img.height * 0.72;
+      const iw = item.img.width * 0.65;
+      const ih = item.img.height * 0.65;
       ctx.drawImage(item.img, -iw / 2, -ih / 2, iw, ih);
 
       item.hitW = (iw * 0.6) * sc;
