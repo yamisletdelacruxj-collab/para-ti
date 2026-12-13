@@ -248,7 +248,7 @@
 <div class="zoom-controls">
   <button class="zoom-btn" id="zoomInBtn" title="Acercar">+</button>
   <button class="zoom-btn" id="zoomOutBtn" title="Alejar">−</button>
-  <button class="zoom-btn" id="resetCamBtn" title="Centrar vista">⟲</button>
+  <button class="zoom-btn" id="resetCamBtn" title="Ver todo / Salir de enfoque">⟲</button>
 </div>
 
 <button class="toggle-btn" id="toggleMenu">✨ Agregar / Eliminar</button>
@@ -260,7 +260,7 @@
   </div>
 
   <div class="box">
-    <textarea id="infiniteText" placeholder="1. Escribe tu frase infinita aquí... (girará junto con la galaxia)"></textarea>
+    <textarea id="infiniteText" placeholder="1. Escribe tu frase infinita aquí..."></textarea>
   </div>
 
   <div class="box">
@@ -283,7 +283,7 @@
 
   <label class="box checkbox-row">
     <input type="checkbox" id="removeBgCheck" checked>
-    <span>🪄 Quitar fondo a la imagen</span>
+    <span>🪄 Quitar fondo (sin dañar la cara)</span>
   </label>
 
   <button class="action-btn btn-add" id="addBtn">➕ Poner en la galaxia</button>
@@ -326,7 +326,6 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-// --- MOVER PANEL DE EDICIÓN ---
 const panel = document.getElementById('editorPanel');
 const panelHandle = document.getElementById('panelHandle');
 const toggleBtn = document.getElementById('toggleMenu');
@@ -396,7 +395,6 @@ function updateCustomSprite(color) {
   spriteCustom = createGlowSprite(color, 32);
 }
 
-// --- ESTRELLA FUGAZ AZUL CADA 25 SEGUNDOS ---
 let shootingStarTimer = 23.5;
 let shootingStar = null;
 
@@ -460,18 +458,17 @@ function updateAndDrawShootingStar(dt) {
   ctx.restore();
 }
 
-// --- ELEMENTOS EN EL ESPACIO 3D DE LA GALAXIA ---
 const orbitItems = [];
 let draggedItem = null;
 let dragOffsetX = 0;
 let dragOffsetY = 0;
 let isViewerMode = false;
-let isHoldingItemToRead = false; // Pausa al mantener tocado sobre un texto/imagen
+let focusedItem = null;
 
 function findItemAt(px, py) {
   for (let i = orbitItems.length - 1; i >= 0; i--) {
     const item = orbitItems[i];
-    if (item.lastScreenX === undefined) continue;
+    if (item.lastScreenX === undefined || (item.alpha !== undefined && item.alpha < 0.25)) continue;
     const hitW = item.hitW || 85;
     const hitH = item.hitH || 50;
     if (
@@ -486,7 +483,21 @@ function findItemAt(px, py) {
   return null;
 }
 
-// --- CONTROLES 360°, DESPLAZAMIENTO Y ZOOM PROFUNDO ---
+function findClosestItemToCenter() {
+  let best = null;
+  let bestDist = Infinity;
+  for (let i = 0; i < orbitItems.length; i++) {
+    const item = orbitItems[i];
+    if (item.lastScreenX === undefined) continue;
+    const d = Math.hypot(item.lastScreenX - cx, item.lastScreenY - cy);
+    if (d < bestDist) {
+      bestDist = d;
+      best = item;
+    }
+  }
+  return best;
+}
+
 let camYaw = 0;
 let camPitch = 0.45;
 let camZoom = 1.0;
@@ -504,34 +515,53 @@ let initialPinchDist = null;
 let initialZoom = 1.0;
 let lastMidX = 0, lastMidY = 0;
 
-function applyZoom(factor) {
-  targetZoom = Math.max(0.15, Math.min(8.0, targetZoom * factor));
+function focusOnItem(item) {
+  if (!item) return;
+  focusedItem = item;
+  targetZoom = 2.6;
+  targetPanX = 0;
+  targetPanY = 0;
 }
 
-document.getElementById('zoomInBtn').onclick = () => applyZoom(1.35);
-document.getElementById('zoomOutBtn').onclick = () => applyZoom(0.74);
-document.getElementById('resetCamBtn').onclick = () => {
+function exitFocusMode() {
+  focusedItem = null;
   targetZoom = 1.0;
   targetPanX = 0;
   targetPanY = 0;
+}
+
+function applyZoom(factor, focusHintX = cx, focusHintY = cy) {
+  const nextZoom = Math.max(0.15, Math.min(7.5, targetZoom * factor));
+  if (nextZoom >= 1.55 && !focusedItem && orbitItems.length > 0) {
+    const nearPointer = findItemAt(focusHintX, focusHintY) || findClosestItemToCenter();
+    if (nearPointer) focusedItem = nearPointer;
+  } else if (nextZoom < 1.45) {
+    focusedItem = null;
+  }
+  targetZoom = nextZoom;
+}
+
+document.getElementById('zoomInBtn').onclick = () => applyZoom(1.38, cx, cy);
+document.getElementById('zoomOutBtn').onclick = () => applyZoom(0.72, cx, cy);
+document.getElementById('resetCamBtn').onclick = () => {
+  exitFocusMode();
   targetPitch = 0.45;
 };
 
-// Doble clic o doble toque en un texto/imagen enfoca y detiene para leer
 canvas.addEventListener('dblclick', (e) => {
   const hit = findItemAt(e.clientX, e.clientY);
-  if (hit && targetZoom <= 1.8) {
-    targetZoom = 2.8;
-    targetPanX = cx - hit.lastScreenX;
-    targetPanY = cy - hit.lastScreenY;
+  if (hit) {
+    if (focusedItem === hit) {
+      exitFocusMode();
+    } else {
+      focusOnItem(hit);
+    }
     return;
   }
-  if (targetZoom > 1.6) {
-    targetZoom = 1.0;
-    targetPanX = 0;
-    targetPanY = 0;
+  if (focusedItem || targetZoom > 1.5) {
+    exitFocusMode();
   } else {
-    targetZoom = 2.8;
+    applyZoom(2.4, e.clientX, e.clientY);
   }
 });
 
@@ -548,7 +578,6 @@ function tryAutoPlayAudio() {
   }
 }
 
-// Convertir coordenadas de pantalla a coordenadas 3D dentro del disco de la galaxia
 function screenToGalaxyCoords(sx, sy, yPlane = 15) {
   const cosY = Math.cos(camYaw);
   const sinY = Math.sin(camYaw);
@@ -560,26 +589,27 @@ function screenToGalaxyCoords(sx, sy, yPlane = 15) {
   const nx = (sx - (cx + panX)) / fz;
   const ny = (sy - (cy + panY)) / fz;
 
-  // Resolver intersección con el plano Y = yPlane de la galaxia
   const denom = cosP - ny * sinP;
   if (Math.abs(denom) < 0.08) return null;
 
   const z1 = (yPlane * (cosP - ny * sinP) - ny * camDist) / denom;
   const x1 = nx * (yPlane * sinP + z1 * cosP + camDist);
 
-  // Invertir rotación Yaw para obtener (x3d, z3d) locales de la galaxia
   const x3d = x1 * cosY + z1 * sinY;
   const z3d = -x1 * sinY + z1 * cosY;
 
   const r = Math.min(620, Math.hypot(x3d, z3d));
   const worldAngle = Math.atan2(z3d, x3d);
-  // Restamos la rotación acumulada de la galaxia para que quede anclado al disco
   const localAngle = worldAngle - galaxyRot;
   return { radius: r, angle: localAngle };
 }
 
+let pointerDownPos = { x: 0, y: 0 };
+let pointerDownItem = null;
+
 canvas.addEventListener('mousedown', (e) => {
   tryAutoPlayAudio();
+  pointerDownPos = { x: e.clientX, y: e.clientY };
   if (e.button === 2 || e.shiftKey) {
     isPanningCam = true;
     lastX = e.clientX;
@@ -587,15 +617,11 @@ canvas.addEventListener('mousedown', (e) => {
     return;
   }
   const hit = findItemAt(e.clientX, e.clientY);
-  if (hit) {
-    if (isViewerMode) {
-      // En modo visitante, mantener presionado detiene la galaxia para leer cómodo
-      isHoldingItemToRead = true;
-    } else {
-      draggedItem = hit;
-      dragOffsetX = e.clientX - hit.lastScreenX;
-      dragOffsetY = e.clientY - hit.lastScreenY;
-    }
+  pointerDownItem = hit;
+  if (hit && !isViewerMode) {
+    draggedItem = hit;
+    dragOffsetX = e.clientX - hit.lastScreenX;
+    dragOffsetY = e.clientY - hit.lastScreenY;
     return;
   }
   isDraggingCam = true;
@@ -628,16 +654,24 @@ window.addEventListener('mousemove', (e) => {
   lastY = e.clientY;
 });
 
-window.addEventListener('mouseup', () => {
+window.addEventListener('mouseup', (e) => {
+  const movedDist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+  if (movedDist < 6 && pointerDownItem) {
+    if (focusedItem === pointerDownItem) {
+      exitFocusMode();
+    } else {
+      focusOnItem(pointerDownItem);
+    }
+  }
   draggedItem = null;
-  isHoldingItemToRead = false;
+  pointerDownItem = null;
   isDraggingCam = false;
   isPanningCam = false;
 });
 
 canvas.addEventListener('wheel', (e) => {
   e.preventDefault();
-  applyZoom(e.deltaY > 0 ? 0.86 : 1.16);
+  applyZoom(e.deltaY > 0 ? 0.86 : 1.16, e.clientX, e.clientY);
 }, { passive: false });
 
 canvas.addEventListener('touchstart', (e) => {
@@ -645,15 +679,13 @@ canvas.addEventListener('touchstart', (e) => {
   if (e.touches.length === 1) {
     const tx = e.touches[0].clientX;
     const ty = e.touches[0].clientY;
+    pointerDownPos = { x: tx, y: ty };
     const hit = findItemAt(tx, ty);
-    if (hit) {
-      if (isViewerMode) {
-        isHoldingItemToRead = true;
-      } else {
-        draggedItem = hit;
-        dragOffsetX = tx - hit.lastScreenX;
-        dragOffsetY = ty - hit.lastScreenY;
-      }
+    pointerDownItem = hit;
+    if (hit && !isViewerMode) {
+      draggedItem = hit;
+      dragOffsetX = tx - hit.lastScreenX;
+      dragOffsetY = ty - hit.lastScreenY;
       return;
     }
     isDraggingCam = true;
@@ -661,7 +693,7 @@ canvas.addEventListener('touchstart', (e) => {
     lastY = ty;
   } else if (e.touches.length === 2) {
     draggedItem = null;
-    isHoldingItemToRead = false;
+    pointerDownItem = null;
     isDraggingCam = false;
     initialPinchDist = Math.hypot(
       e.touches[0].clientX - e.touches[1].clientX,
@@ -699,10 +731,17 @@ canvas.addEventListener('touchmove', (e) => {
       e.touches[0].clientX - e.touches[1].clientX,
       e.touches[0].clientY - e.touches[1].clientY
     );
-    targetZoom = Math.max(0.15, Math.min(8.0, initialZoom * (dist / initialPinchDist)));
-
     const midX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
     const midY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+
+    const newZ = Math.max(0.15, Math.min(7.5, initialZoom * (dist / initialPinchDist)));
+    if (newZ >= 1.55 && !focusedItem && orbitItems.length > 0) {
+      focusedItem = findItemAt(midX, midY) || findClosestItemToCenter();
+    } else if (newZ < 1.45) {
+      focusedItem = null;
+    }
+    targetZoom = newZ;
+
     targetPanX += (midX - lastMidX);
     targetPanY += (midY - lastMidY);
     lastMidX = midX;
@@ -711,10 +750,21 @@ canvas.addEventListener('touchmove', (e) => {
 }, { passive: false });
 
 canvas.addEventListener('touchend', (e) => {
+  if (e.touches.length === 0 && pointerDownItem && e.changedTouches.length > 0) {
+    const t = e.changedTouches[0];
+    const movedDist = Math.hypot(t.clientX - pointerDownPos.x, t.clientY - pointerDownPos.y);
+    if (movedDist < 8) {
+      if (focusedItem === pointerDownItem) {
+        exitFocusMode();
+      } else {
+        focusOnItem(pointerDownItem);
+      }
+    }
+  }
   if (e.touches.length < 2) initialPinchDist = null;
   if (e.touches.length === 0) {
     draggedItem = null;
-    isHoldingItemToRead = false;
+    pointerDownItem = null;
     isDraggingCam = false;
   }
 });
@@ -814,21 +864,56 @@ document.getElementById('imgInput').onchange = (e) => {
 
 function processImage(img, removeBg) {
   const off = document.createElement('canvas');
-  const maxDim = 240;
+  const maxDim = 250;
   const ratio = Math.min(maxDim / img.width, maxDim / img.height, 1);
-  off.width = Math.round(img.width * ratio);
-  off.height = Math.round(img.height * ratio);
+  const iw = Math.round(img.width * ratio);
+  const ih = Math.round(img.height * ratio);
+  off.width = iw;
+  off.height = ih;
   const oCtx = off.getContext('2d');
-  oCtx.drawImage(img, 0, 0, off.width, off.height);
+  oCtx.drawImage(img, 0, 0, iw, ih);
 
   if (removeBg) {
-    const imgData = oCtx.getImageData(0, 0, off.width, off.height);
+    const imgData = oCtx.getImageData(0, 0, iw, ih);
     const d = imgData.data;
-    const bgR = d[0], bgG = d[1], bgB = d[2];
-    for (let i = 0; i < d.length; i += 4) {
-      const diff = Math.abs(d[i] - bgR) + Math.abs(d[i+1] - bgG) + Math.abs(d[i+2] - bgB);
-      if (diff < 65) d[i + 3] = 0;
+    const visited = new Uint8Array(iw * ih);
+    const queue = new Int32Array(iw * ih);
+    let head = 0, tail = 0;
+
+    const corners = [0, (iw - 1) * 4, ((ih - 1) * iw) * 4, (iw * ih - 1) * 4];
+    let bgR = 0, bgG = 0, bgB = 0;
+    for (const c of corners) {
+      bgR += d[c]; bgG += d[c + 1]; bgB += d[c + 2];
     }
+    bgR /= 4; bgG /= 4; bgB /= 4;
+
+    const tol = 58;
+    function tryPush(x, y) {
+      if (x < 0 || x >= iw || y < 0 || y >= ih) return;
+      const p = y * iw + x;
+      if (visited[p]) return;
+      const idx = p * 4;
+      const diff = Math.abs(d[idx] - bgR) + Math.abs(d[idx + 1] - bgG) + Math.abs(d[idx + 2] - bgB);
+      if (diff <= tol) {
+        visited[p] = 1;
+        queue[tail++] = p;
+      }
+    }
+
+    for (let x = 0; x < iw; x++) { tryPush(x, 0); tryPush(x, ih - 1); }
+    for (let y = 0; y < ih; y++) { tryPush(0, y); tryPush(iw - 1, y); }
+
+    while (head < tail) {
+      const p = queue[head++];
+      d[p * 4 + 3] = 0;
+      const px = p % iw;
+      const py = (p - px) / iw;
+      tryPush(px + 1, py);
+      tryPush(px - 1, py);
+      tryPush(px, py + 1);
+      tryPush(px, py - 1);
+    }
+
     oCtx.putImageData(imgData, 0, 0);
   }
   return off;
@@ -853,17 +938,17 @@ function splitLines(text, maxLen = 28) {
 document.getElementById('addBtn').onclick = () => {
   const rawText = document.getElementById('infiniteText').value.trim();
 
-  // Cada elemento queda anclado al disco de la galaxia y gira exactamente al mismo ritmo
   if (pendingImage && rawText.length > 0) {
     orbitItems.push({
       type: 'combo',
       img: pendingImage,
-      imgDataUrl: pendingImage.toDataURL('image/webp', 0.85),
+      imgDataUrl: pendingImage.toDataURL('image/png'),
       lines: splitLines(rawText, 30),
       color: selectedColor,
       angle: Math.random() * Math.PI * 2 - galaxyRot,
       radius: 170 + Math.random() * 110,
-      yOffset: 10
+      yOffset: 10,
+      alpha: 1
     });
     pendingImage = null;
     document.getElementById('imgInput').value = '';
@@ -880,7 +965,8 @@ document.getElementById('addBtn').onclick = () => {
         color: selectedColor,
         angle: (index * 0.85) - galaxyRot,
         radius: 175 + (index % 5) * 65,
-        yOffset: ((index % 3) - 1) * 22 + 15
+        yOffset: ((index % 3) - 1) * 22 + 15,
+        alpha: 1
       });
     });
     document.getElementById('infiniteText').value = '';
@@ -890,11 +976,12 @@ document.getElementById('addBtn').onclick = () => {
     orbitItems.push({
       type: 'image',
       img: pendingImage,
-      imgDataUrl: pendingImage.toDataURL('image/webp', 0.85),
+      imgDataUrl: pendingImage.toDataURL('image/png'),
       color: selectedColor,
       angle: Math.random() * Math.PI * 2 - galaxyRot,
       radius: 190 + Math.random() * 150,
-      yOffset: (Math.random() - 0.5) * 35 + 15
+      yOffset: (Math.random() - 0.5) * 35 + 15,
+      alpha: 1
     });
     pendingImage = null;
     document.getElementById('imgInput').value = '';
@@ -917,9 +1004,11 @@ document.getElementById('musicInput').onchange = (e) => {
   reader.readAsDataURL(file);
 };
 
-document.getElementById('clearBtn').onclick = () => { orbitItems.length = 0; };
+document.getElementById('clearBtn').onclick = () => {
+  orbitItems.length = 0;
+  focusedItem = null;
+};
 
-// --- PUBLICAR DIRECTAMENTE EN TU LINK DE GITHUB SIN EL MENÚ ---
 document.getElementById('publishBtn').onclick = async () => {
   let token = localStorage.getItem('gh_pat_galaxia');
   if (!token) {
@@ -1003,7 +1092,7 @@ document.getElementById('publishBtn').onclick = async () => {
     alert(
       '✅ ¡LISTO! El menú desapareció y todo quedó guardado en tu enlace:\n\n' +
       PUBLIC_URL + '\n\n' +
-      'Espera 30 segundos y mándaselo por TikTok: abrirá sin menú para que explore en 360° y acerque/aleje todo al detalle.'
+      'Espera 30 segundos y mándaselo por TikTok: abrirá sin menú y al tocar o acercar cualquier imagen/frase se enfocará sola.'
     );
   } catch (err) {
     alert('❌ Error: ' + err.message);
@@ -1015,7 +1104,6 @@ document.getElementById('publishBtn').onclick = async () => {
   }
 };
 
-// --- CARGAR AUTOMÁTICAMENTE TODO LO GUARDADO ---
 (function restoreSavedProject() {
   try {
     const forceEdit = new URLSearchParams(window.location.search).get('editar') === '1';
@@ -1040,6 +1128,7 @@ document.getElementById('publishBtn').onclick = async () => {
 
     if (Array.isArray(data.items)) {
       data.items.forEach(saved => {
+        saved.alpha = 1;
         if (saved.imgDataUrl) {
           const img = new Image();
           img.onload = () => {
@@ -1103,17 +1192,10 @@ function animate(now) {
   panX += (targetPanX - panX) * 0.14;
   panY += (targetPanY - panY) * 0.14;
 
-  // --- DETENER SUAVEMENTE LA GALAXIA, FOTOS Y TEXTO AL ACERCARSE PARA LEER O VER DE CERCA ---
-  let desiredSpeed = 1.0;
-  if (draggedItem || isHoldingItemToRead || camZoom >= 1.65) {
-    desiredSpeed = 0.0; // Se detiene por completo al acercarse o tocar
-  } else if (camZoom > 1.2) {
-    desiredSpeed = Math.max(0, 1 - (camZoom - 1.2) / 0.45); // Frenado progresivo al acercar
-  }
-  orbitSpeedMultiplier += (desiredSpeed - orbitSpeedMultiplier) * 0.12;
+  const desiredSpeed = (draggedItem || focusedItem || camZoom >= 1.55) ? 0.0 : 1.0;
+  orbitSpeedMultiplier += (desiredSpeed - orbitSpeedMultiplier) * 0.14;
 
-  const baseSpin = 0.22 * orbitSpeedMultiplier;
-  galaxyRot += dt * baseSpin;
+  galaxyRot += dt * 0.22 * orbitSpeedMultiplier;
   heartRot += dt * 0.75 * orbitSpeedMultiplier;
 
   const cosY = Math.cos(camYaw);
@@ -1152,7 +1234,7 @@ function animate(now) {
   for (let i = 0; i < GALAXY_COUNT; i++) {
     const idx = i * 5;
     const r = galaxy3D[idx];
-    const a = galaxy3D[idx + 1] + galaxyRot; // Gira sincronizado al mismo ritmo que fotos y texto
+    const a = galaxy3D[idx + 1] + galaxyRot;
     const y0 = galaxy3D[idx + 2];
     const baseSize = galaxy3D[idx + 3];
     const cType = galaxy3D[idx + 4];
@@ -1191,24 +1273,32 @@ function animate(now) {
     ctx.drawImage(i % 2 === 0 ? spriteWhite : spriteCustom, proj.sx - half, proj.sy - half, sz, sz);
   }
 
-  // --- TEXTOS E IMÁGENES GIRAN EXACTAMENTE AL MISMO RITMO DE LA GALAXIA ---
   ctx.globalCompositeOperation = 'source-over';
   for (let i = 0; i < orbitItems.length; i++) {
     const item = orbitItems[i];
+    if (item.alpha === undefined) item.alpha = 1;
+
+    const isFocused = (focusedItem === item);
+    const targetAlpha = (!focusedItem || isFocused) ? 1.0 : 0.0;
+    item.alpha += (targetAlpha - item.alpha) * 0.16;
+
     const currentAngle = item.angle + galaxyRot;
     const x3d = Math.cos(currentAngle) * item.radius;
     const z3d = Math.sin(currentAngle) * item.radius;
     const proj = project3D(x3d, item.yOffset, z3d, cosY, sinY, cosP, sinP, camDist);
     if (!proj) continue;
 
-    const sx = proj.sx;
-    const sy = proj.sy;
-    const sc = proj.scale;
+    const sx = isFocused ? (cx + panX) : proj.sx;
+    const sy = isFocused ? (cy + panY) : proj.sy;
+    const sc = isFocused ? Math.max(1.45, Math.min(3.2, camZoom * 0.85)) : proj.scale;
 
-    item.lastScreenX = sx;
-    item.lastScreenY = sy;
+    item.lastScreenX = proj.sx;
+    item.lastScreenY = proj.sy;
+
+    if (item.alpha <= 0.02) continue;
 
     ctx.save();
+    ctx.globalAlpha = item.alpha;
     ctx.translate(sx, sy);
     ctx.scale(sc, sc);
     ctx.shadowColor = item.color;
